@@ -2,7 +2,7 @@
 
 Plain A11y itself is released under the MIT License (see `LICENSE`). The extension package includes the following third-party software, unchanged.
 
-## axe-core 4.14.0
+## axe-core 4.14.1
 
 - Licence: Mozilla Public License 2.0 (MPL-2.0). The full text is in `licenses/axe-core-MPL-2.0.txt`.
 - Copyright: Deque Systems, Inc.

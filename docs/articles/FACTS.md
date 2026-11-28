@@ -8,7 +8,7 @@ One page with the numbers and claims that the drafts use, and the command that p
 | --- | --- | --- |
 | First commit of the extension | 27 October 2026 | `git log --reverse --format=%ad --date=short \| head -1` |
 | In the Chrome Web Store | 30 October 2026, version 0.1.0 | the store page, see the log |
-| axe-core | 4.14.0, pinned; 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` |
+| axe-core | 4.14.1, pinned; 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` |
 | Rules with a plain-language entry | 94 (90 default, `target-size`, 3 AAA) | `tests/dictionary.test.ts` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | `axe-core`, `react`, `react-dom` | `package.json` |
