@@ -2,7 +2,12 @@
 
 All notable changes to the extension, newest first. The website has its own repository and history, and a short version of this list for users at https://a11y-ext.bereg.dev/changelog.
 
-How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one.
+How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
+
+## Unreleased
+
+### Privacy
+- The privacy policy covers both versions, Chrome and Firefox: it names both stores, uses the browser-neutral storage names (`storage.session`, `storage.local`) and says that the Firefox manifest declares that no data is collected. The same text is on the website page `/privacy`. No change in what the extension does.
 
 ## 0.2.1 - 2026-11-14
 
