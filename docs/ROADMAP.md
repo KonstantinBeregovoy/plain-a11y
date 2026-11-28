@@ -61,6 +61,23 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Next/previous element** when one issue affects several elements.
 - Your own checks (custom rules and check sets). Format to be agreed later.
 
+## Once a month: rechecks
+
+Done by the agent at the start of a month, or when the owner asks. Each change found becomes its own pull request; a pinned version is raised only after the owner says yes.
+
+1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the reviewer notes in `docs/FIREFOX.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
+2. **Experimental axe rules** (the table below): has any of them lost the `experimental` tag?
+3. **Browser support of the CSS properties our own checks read** (the second table below). Look up their status in Web Platform Baseline (https://webstatus.dev). When a property becomes Baseline, the check that reads it may be widened.
+
+Last recheck: 28 November 2026 (axe-core 4.14.0 → 4.14.1, the same 105 rules, the same six experimental rules).
+
+### CSS properties our own checks read
+
+None yet. A row is added here with each own check that reads a CSS property which is not yet Baseline.
+
+| Property | Used by | Status on the last recheck |
+| --- | --- | --- |
+
 ## Experimental axe rules: recheck later
 
 These rules are off by default in axe because they are experimental. We do not enable them. Recheck them whenever axe-core is updated: if a rule no longer carries the `experimental` tag, evaluate it for inclusion (run it on real pages, look for false positives, then write a dictionary entry).

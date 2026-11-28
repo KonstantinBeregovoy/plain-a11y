@@ -40,7 +40,7 @@ You need a free Firefox account and a developer profile on <https://addons.mozil
 ### Notes for the reviewer (paste into the form)
 
 ```
-Plain A11y is built from the attached sources with WXT (Vite) and unmodified axe-core 4.14.0 (MPL-2.0, in package-lock.json).
+Plain A11y is built from the attached sources with WXT (Vite) and unmodified axe-core 4.14.1 (MPL-2.0, in package-lock.json).
 
 Build (tested with Node.js 22 and npm 10):
 1. npm ci
