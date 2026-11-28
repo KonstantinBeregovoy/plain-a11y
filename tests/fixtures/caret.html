@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with styled text cursors</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label { display: block; margin-top: 16px; }
+      input, textarea, [contenteditable] { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 24px; }
+      .dark { background: #1a1a1a; color: #ffffff; padding: 8px; }
+      .dark input { background: #1a1a1a; color: #ffffff; border-color: #aaaaaa; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Text cursors, styled and not</h1>
+
+      <!-- No caret style: nothing to report. -->
+      <label for="plain">Plain field</label>
+      <input id="plain" type="text" />
+
+      <!-- plain-caret-hidden: the caret is transparent. -->
+      <label for="hidden">Code from the message</label>
+      <input id="hidden" type="text" style="caret-color: transparent" />
+
+      <!-- plain-caret-contrast: a pale caret (#dddddd) on a white field, 1.36:1. -->
+      <label for="pale">Pale cursor</label>
+      <input id="pale" type="email" style="caret-color: #dddddd" />
+
+      <!-- Passes: a red caret (#cc0000) on white, 5.89:1. -->
+      <label for="red">Red cursor</label>
+      <input id="red" type="search" style="caret-color: #cc0000" />
+
+      <!-- plain-caret-contrast: a dark caret (#333333) on a dark field. -->
+      <div class="dark">
+        <label for="dark">Dark field</label>
+        <input id="dark" type="text" style="caret-color: #333333" />
+      </div>
+
+      <!-- plain-caret-animation: the page animates the caret itself. -->
+      <label for="note">Note</label>
+      <textarea id="note" style="caret-animation: manual"></textarea>
+
+      <!-- Passes: an editable region with the caret in the text color. -->
+      <p id="editable-label">Editable text</p>
+      <div contenteditable="true" role="textbox" aria-labelledby="editable-label" style="caret-color: #000000">
+        <p>Inner paragraphs are not checked on their own.</p>
+      </div>
+
+      <!-- Not a text field: a checkbox has no caret. -->
+      <label><input type="checkbox" style="caret-color: transparent" /> A checkbox</label>
+    </main>
+  </body>
+</html>
