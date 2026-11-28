@@ -32,7 +32,9 @@ Put a finding into the issues. Move focus or change the page. Read style sheets.
 3. Tests: 183 Vitest tests pass (170 before; 13 new in `tests/caret.test.ts`; the dictionary tests now add the own rules to axe first). 35 browser tests pass (33 before; new: the caret page, and no `plain-` result on `basic.html` and `clean.html`). `typecheck`, `build`, `zip` (283.28 kB), `zip:firefox` pass.
 4. Mutations (source changed, tests run, file restored): the contrast limit 2.9 instead of 3 fails 1 Vitest test; `reviewOnFail: false` for the hidden cursor fails 1 browser test; a text area not counted as a field fails 1 browser test.
 5. Firefox Developer Edition 162.0 (temporary install of `.output/firefox-mv3` with a host permission standing in for the click on the icon, driven over WebDriver BiDi by a script outside the repository): on `caret.html` no issues, under the manual review `plain-caret-hidden` (`#hidden`) and `plain-caret-contrast` (`#pale`, `#dark`); no `plain-caret-animation`, because Firefox does not know `caret-animation`, as expected. `basic.html`, `clean.html`, `review.html`, `aaa.html` and `mismatch.html` give the same results as in Chromium.
-6. Not done or not checked: the real click on the toolbar button in Firefox; a real screen reader pass of the new texts in the popup (they are ordinary review items); the store texts still say the check is done by axe-core, which stays true (the own rules run inside axe), so they are not changed; the changelog entry is under “Unreleased” (Added).
+6. Not done or not checked: the real click on the toolbar button in Firefox; a real screen reader pass of the new texts in the popup (they are ordinary review items); the changelog entry is under “Unreleased” (Added).
 
-## Questions
-- The role of the three entries is design (the cursor color and animation are a visual decision). Change it to code if the owner prefers.
+## Owner's answers (29 November 2026)
+- The role of the three entries stays design.
+- The full description in `store/listing.md` now says that a few checks of our own run besides axe-core and only ask for a manual review. It is the text for both stores (`docs/FIREFOX.md` reuses it); the owner pastes it into the Chrome Web Store and AMO at the release.
+- The website does not change for this stage.
