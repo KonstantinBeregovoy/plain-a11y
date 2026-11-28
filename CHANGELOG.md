@@ -9,10 +9,13 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 ### Changed
 - The check runs axe-core 4.14.1 instead of 4.14.0. A release with bug fixes only: fewer false alarms for empty table headers, links inside text, the size of click targets and `aria-controls`. Two fixes can find more: invalid zoom settings in the viewport tag, and the position of fixed and absolutely placed elements, which can change contrast and target size results either way. The same rules as before.
 
+### Privacy
+- The privacy policy covers both versions, Chrome and Firefox: it names both stores, uses the browser-neutral storage names (`storage.session`, `storage.local`) and says that the Firefox manifest declares that no data is collected. The same text is on the website page `/privacy`. No change in what the extension does.
+
 ### Internal
 - `docs/ROADMAP.md` has a list of checks to repeat once a month: a new axe-core version, the experimental axe rules, and the browser support of the CSS properties that our own checks read.
 
-## 0.2.1 - under review
+## 0.2.1 - 2026-11-14
 
 ### Added
 - Plain A11y for desktop Firefox 140 or newer (addons.mozilla.org). The same checks and the same three permissions; the manifest says that no data is collected. How to try the build and what was checked: `docs/FIREFOX.md` (`tasks/TASK-26.md`).
