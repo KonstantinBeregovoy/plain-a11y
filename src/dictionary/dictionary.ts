@@ -864,6 +864,34 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Ask developers to remove the automatic refresh or redirect. Let people go to the new page themselves.',
     role: 'code',
   },
+  // Our own review-only checks (TASK-28), not axe rules.
+  {
+    id: 'plain-caret-hidden',
+    title: 'The text cursor in a field is made invisible',
+    whoIsAffected:
+      'Keyboard users and people with low vision: they cannot see where the text they type will appear.',
+    howToFix:
+      'Check that the field shows where typing happens in another clear way. If it does not, remove the transparent cursor color.',
+    role: 'design',
+  },
+  {
+    id: 'plain-caret-contrast',
+    title: 'The text cursor in a field is hard to see',
+    whoIsAffected:
+      'People with low vision: a pale cursor on a light field, or a dark one on a dark field, is easy to lose.',
+    howToFix:
+      'Pick a cursor color that stands out clearly from the field background, or keep the text color. Also give the field a clear focus outline.',
+    role: 'design',
+  },
+  {
+    id: 'plain-caret-animation',
+    title: 'The site makes the text cursor blink by itself',
+    whoIsAffected:
+      'People who are sensitive to flashing, and people who turned off cursor blinking in their system settings.',
+    howToFix:
+      'Make sure the cursor never changes more than three times a second and stops moving when reduced motion is on. Better still, leave the blinking to the browser.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));
