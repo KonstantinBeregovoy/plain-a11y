@@ -6,6 +6,9 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 
 ## Unreleased
 
+### Added
+- Three checks of the text cursor (caret) in text fields, the first checks of our own beyond axe-core. A page that leaves the cursor alone gets nothing. A page that changes it gets an item under “Needs manual review”, never an issue: the cursor made invisible, a cursor with its own color that stands out less than 3:1 from the field, and a cursor that the page animates itself (`tasks/TASK-28.md`).
+
 ### Changed
 - The check runs axe-core 4.14.1 instead of 4.14.0. A release with bug fixes only: fewer false alarms for empty table headers, links inside text, the size of click targets and `aria-controls`. Two fixes can find more: invalid zoom settings in the viewport tag, and the position of fixed and absolutely placed elements, which can change contrast and target size results either way. The same rules as before.
 

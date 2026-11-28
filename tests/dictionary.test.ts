@@ -1,7 +1,11 @@
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import { AAA_RULE_IDS } from '../src/content/axeOptions';
+import { OWN_RULE_IDS, OWN_RULES_SPEC } from '../src/content/ownRules';
 import { describeRule, dictionary } from '../src/dictionary/dictionary';
+
+// The content script adds our own rules to axe before a check (TASK-28); do the same here.
+axe.configure(OWN_RULES_SPEC);
 
 const ROLES = ['design', 'content', 'code'];
 const REQUIRED_IDS = [
@@ -139,6 +143,9 @@ describe('dictionary coverage by part', () => {
         'link-name:content',
         'object-alt:content',
         'page-has-heading-one:content',
+        'plain-caret-animation:design',
+        'plain-caret-contrast:design',
+        'plain-caret-hidden:design',
         'role-img-alt:content',
         'svg-img-alt:content',
         'target-size:design',
@@ -150,12 +157,14 @@ describe('dictionary coverage by part', () => {
   it('has an entry for every rule axe runs by default, plus the ones we switch on (TASK-13)', () => {
     // Rules we switch on ourselves: target-size (TASK-9) and the AAA rules (TASK-15).
     // Add any rule switched on later here together with its dictionary entry.
+    // Our own rules (TASK-28) are on as soon as they are added.
     const EXTRA = ['target-size', ...AAA_RULE_IDS];
     const enabled = axe
       .getRules()
       .filter((rule) => rule.enabled)
       .map((rule) => rule.ruleId);
-    expect(enabled).toHaveLength(90);
+    expect(enabled.filter((id) => !OWN_RULE_IDS.includes(id))).toHaveLength(90);
+    expect(enabled.filter((id) => OWN_RULE_IDS.includes(id)).sort()).toEqual([...OWN_RULE_IDS].sort());
     const expected = [...enabled, ...EXTRA].sort();
     expect(dictionary.map((entry) => entry.id).sort()).toEqual(expected);
   });

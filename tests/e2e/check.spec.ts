@@ -44,6 +44,28 @@ test.describe('the check, through the real path', () => {
     expect(result.items.map((item) => item.id)).not.toContain('color-contrast-enhanced');
   });
 
+  test('puts styled text cursors into the review, one item per kind and only for text fields (TASK-28)', async ({ tools }) => {
+    const page = await tools.open('caret.html');
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    expect(ids(result.review)).toEqual(['plain-caret-animation', 'plain-caret-contrast', 'plain-caret-hidden']);
+    const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
+    expect(targets['plain-caret-hidden']).toEqual(['#hidden']);
+    expect(targets['plain-caret-contrast']).toEqual(['#pale', '#dark']);
+    expect(targets['plain-caret-animation']).toEqual(['#note']);
+  });
+
+  test('finds no cursor problem on pages that do not style the cursor', async ({ tools }) => {
+    for (const name of ['basic.html', 'clean.html']) {
+      const page = await tools.open(name);
+      const popup = await tools.popup();
+      const result = await tools.check(page, popup);
+      const all = [...result.items, ...result.review, ...result.aaa].map((item) => item.id);
+      expect(all.filter((id) => id.startsWith('plain-')), name).toEqual([]);
+    }
+  });
+
   test('can be run again on the same tab without injecting a second listener', async ({ tools }) => {
     const page = await tools.open('basic.html');
     const popup = await tools.popup();
