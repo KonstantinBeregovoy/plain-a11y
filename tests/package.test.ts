@@ -68,6 +68,17 @@ describe('release texts', () => {
     expect(policy).not.toContain('chrome.storage');
   });
 
+  it('gives AMO the same summary and full description as the Chrome Web Store', () => {
+    const section = (text: string, heading: string) => text.split(`## ${heading}`)[1]?.split('\n## ')[0]?.trim() ?? '';
+    const chrome = readFileSync('store/listing.md', 'utf8');
+    const firefox = readFileSync('store/firefox.md', 'utf8');
+    const summary = section(firefox, 'Summary');
+    expect(summary).toBeTruthy();
+    expect(section(chrome, 'Short description (up to 132 characters)')).toContain(summary);
+    expect(section(firefox, 'Full description')).toBe(section(chrome, 'Full description'));
+    expect(section(firefox, 'Full description')).toBeTruthy();
+  });
+
   it('says the same about the kept result in the store text, with no promise that nothing is stored', () => {
     const listing = readFileSync('store/listing.md', 'utf8');
     expect(listing).toContain('storage.session');
@@ -150,6 +161,8 @@ describe('package constraints', () => {
       'README.md',
       'PRIVACY.md',
       'store/listing.md',
+      'store/firefox.md',
+      'docs/FIREFOX.md',
       'docs/a11y-checklist.md',
       'docs/ROADMAP.md',
       'docs/PROJECT_LOG.md',

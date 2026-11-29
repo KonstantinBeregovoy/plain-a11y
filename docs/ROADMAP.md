@@ -52,7 +52,7 @@ All of these are finished. The results and deviations are at the end of each tas
 
 ## Next: important features (in this order)
 
-1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there.
+1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
 2. **Compare two checks.** Show what was fixed and what appeared between two runs. Needs the previous result to be stored.
 
 ## Backlog (not now)
@@ -67,11 +67,15 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Next/previous element** when one issue affects several elements.
 - User-defined checks and check sets. Format to be agreed later. (Our own built-in checks started with stage 28.)
 
+## Far plans
+
+- **Design inspection mode.** Sizes, spacing and fonts of the page.
+
 ## Once a month: rechecks
 
 Done by the agent at the start of a month, or when the owner asks. Each change found becomes its own pull request; a pinned version is raised only after the owner says yes.
 
-1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the reviewer notes in `docs/FIREFOX.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
+1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the notes for the reviewer in `store/firefox.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
 2. **Experimental axe rules** (the table below): has any of them lost the `experimental` tag?
 3. **Browser support of the CSS properties our own checks read** (the second table below). Look up their status in Web Platform Baseline (https://webstatus.dev). When a property becomes Baseline, the check that reads it may be widened.
 
