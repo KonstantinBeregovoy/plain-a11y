@@ -32,25 +32,10 @@ You need a free Firefox account and a developer profile on <https://addons.mozil
 2. Developer Hub → “Submit a New Add-on”. Choose how to distribute: “On this site” (a public listing). “On your own” only signs the file and gives it back, with no listing.
 3. Upload `.output/plain-a11y-<version>-firefox.zip`. AMO checks it automatically. Expect warnings from `axe-core` and React (see “About the warnings” below) and none from our own code.
 4. Compatibility: tick Firefox for desktop only. Do not tick Firefox for Android until that version has been checked.
-5. “Do you need to submit source code?” → Yes. Upload `.output/plain-a11y-<version>-sources.zip` and paste the reviewer notes below.
-6. The listing. Reuse the texts of `store/listing.md` (name, summary, full description). Add: the website `https://a11y-ext.bereg.dev/` as the homepage, the privacy policy `https://a11y-ext.bereg.dev/privacy`, the support address from the website, the license MIT, the five screenshots listed in `store/listing.md` and a category that fits (for example Web Development). The data collection answer comes from the manifest: no data is collected.
+5. “Do you need to submit source code?” → Yes. Upload `.output/plain-a11y-<version>-sources.zip` and paste the notes for the reviewer from `store/firefox.md`.
+6. The listing: all texts and fields are in `store/firefox.md`.
 7. Submit and wait for the review. Mozilla reviews automatically first and may also review by a person; do not count on a fixed time.
 8. For every next version: raise `version` in `package.json`, run `npm run zip:firefox` and upload both archives again as a new version of the same add-on. Keep the version number the same as in the Chrome Web Store.
-
-### Notes for the reviewer (paste into the form)
-
-```
-Plain A11y is built from the attached sources with WXT (Vite) and unmodified axe-core 4.14.1 (MPL-2.0, in package-lock.json).
-
-Build (tested with Node.js 22 and npm 10):
-1. npm ci
-2. npm run build:firefox
-The output is in .output/firefox-mv3 and is identical, file by file, to the uploaded package.
-
-Permissions: activeTab, scripting, storage. No host permissions, no network requests, no remote code, no data is collected or sent anywhere. The last result of a tab is kept in storage.session (browser memory) and the role filter in storage.local.
-
-The warnings about Function() and innerHTML come from the bundled third-party libraries (axe-core and React), not from the extension's own code. The extension's own sources are in src/.
-```
 
 ### About the warnings
 
