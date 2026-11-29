@@ -52,7 +52,7 @@ All of these are finished. The results and deviations are at the end of each tas
 
 ## Next: important features (in this order)
 
-1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. Plan with options and open questions: `tasks/TASK-29.md`.
+1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
 2. **Compare two checks.** Show what was fixed and what appeared between two runs. Needs the previous result to be stored.
 
 ## Backlog (not now)
@@ -66,6 +66,10 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
 - User-defined checks and check sets. Format to be agreed later. (Our own built-in checks started with stage 28.)
+
+## Far plans
+
+- **Design inspection mode.** Sizes, spacing and fonts of the page.
 
 ## Once a month: rechecks
 
