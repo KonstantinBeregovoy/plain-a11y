@@ -22,6 +22,12 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
+## Done: stage 28
+
+| Stage | What |
+| --- | --- |
+| 28 | The first own checks: three review-only rules for the text cursor (made transparent, its own color below 3:1, animated by the page). See `tasks/TASK-28.md`. |
+
 ## Done: stages 22 to 25
 
 | Stage | What |
@@ -59,7 +65,27 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Firefox for Android.** After the desktop Firefox version, as its own item with its own checks: the popup on a small screen, touch, and how `activeTab` behaves there. Not part of the desktop Firefox work.
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
-- Your own checks (custom rules and check sets). Format to be agreed later.
+- User-defined checks and check sets. Format to be agreed later. (Our own built-in checks started with stage 28.)
+
+## Once a month: rechecks
+
+Done by the agent at the start of a month, or when the owner asks. Each change found becomes its own pull request; a pinned version is raised only after the owner says yes.
+
+1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the reviewer notes in `docs/FIREFOX.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
+2. **Experimental axe rules** (the table below): has any of them lost the `experimental` tag?
+3. **Browser support of the CSS properties our own checks read** (the second table below). Look up their status in Web Platform Baseline (https://webstatus.dev). When a property becomes Baseline, the check that reads it may be widened.
+
+Last recheck: 28 November 2026 (axe-core 4.14.0 → 4.14.1, the same 105 rules, the same six experimental rules).
+
+### CSS properties our own checks read
+
+A row is added here with each own check that reads a CSS property which is not yet Baseline.
+
+| Property | Used by | Status on the last recheck |
+| --- | --- | --- |
+| `caret-color` | `plain-caret-hidden`, `plain-caret-contrast` | Read in all browsers we support. No change needed. |
+| `caret-animation` | `plain-caret-animation` | Not Baseline. The source article (16 November 2026) says Chromium only; Chromium 156 of the browser tests reads it without a flag. Where a browser does not know it, the check finds nothing. |
+| `caret-shape` | not checked yet | Not Baseline. The source article says Chromium behind a flag; Chromium 156 reads it. Recheck whether a `block` or `underscore` caret needs a check (its contrast against the covered text). |
 
 ## Experimental axe rules: recheck later
 

@@ -10,6 +10,7 @@ import {
 import { buildCheckResult } from '../report/violations';
 import { AAA_RULE_IDS, AXE_RUN_OPTIONS } from './axeOptions';
 import { createHighlighter } from './highlight';
+import { OWN_RULES_SPEC } from './ownRules';
 
 declare global {
   interface Window {
@@ -24,6 +25,9 @@ export default defineContentScript({
     // The script is injected on every check, but one listener is enough.
     if (window.__plainA11yReady) return;
     window.__plainA11yReady = true;
+
+    // Our own review-only rules (TASK-28), added once, like the listener.
+    axe.configure(OWN_RULES_SPEC);
 
     const highlighter = createHighlighter(document);
 

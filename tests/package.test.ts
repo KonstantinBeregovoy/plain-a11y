@@ -56,8 +56,16 @@ describe('release texts', () => {
     expect(policy).toMatch(/does not save it and does not send it/);
     expect(policy).toMatch(/yellow mark/);
     expect(policy).toContain('**Last result of a tab.**');
-    expect(policy).toContain('chrome.storage.session');
+    expect(policy).toContain('(`storage.session`)');
     expect(policy).toMatch(/removed when the tab loads another page, when the tab is closed and when the browser is closed/);
+  });
+
+  it('covers both stores in the privacy policy, with no Chrome-only storage names', () => {
+    const policy = readFileSync('PRIVACY.md', 'utf8');
+    expect(policy).toMatch(/Chrome Web Store/);
+    expect(policy).toMatch(/Firefox \(addons\.mozilla\.org\)/);
+    expect(policy).toContain('`data_collection_permissions` is `none`');
+    expect(policy).not.toContain('chrome.storage');
   });
 
   it('says the same about the kept result in the store text, with no promise that nothing is stored', () => {

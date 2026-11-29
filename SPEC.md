@@ -16,6 +16,7 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - React for the popup
 - WXT as the build tool
 - axe-core for the check; do not write own rules in stages 1-4
+- Own checks (from stage 28) are added to axe as rules with `axe.configure`, with ids that start with `plain-`. They are review-only: what they find goes to “Needs manual review”, never to the issues. Each one has a dictionary entry and a fixture page in `tests/fixtures`.
 - Vitest for tests
 
 ## Hard limits
@@ -38,4 +39,4 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 axe rule id, title, whoIsAffected, howToFix, role (design, content or code).
 
 ## Out of scope
-Own checks beyond axe-core, interface translation, cloud sync. These are separate stages after the base.
+Own checks beyond axe-core other than the review-only ones described above, user-defined check sets, interface translation, cloud sync. These are separate stages after the base.
