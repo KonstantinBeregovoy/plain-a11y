@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { comparisonLine } from '../report/compare';
 import { groupByRole, groupReport } from '../report/groupReport';
 import { summarize, summaryLine } from '../report/summary';
 import { toMarkdown } from '../report/toMarkdown';
 import { IssueGroups } from './IssueGroups';
 import { AaaSection } from './AaaSection';
+import { FixedSection } from './FixedSection';
 import { ReviewSection } from './ReviewSection';
 import { RoleFilterField } from './RoleFilterField';
 import { useCheck } from './useCheck';
@@ -46,6 +48,11 @@ export function App() {
       { url: state.url, date: state.checkedAt },
       state.review,
       showAaa ? state.aaa : [],
+      state.comparison && {
+        comparison: state.comparison,
+        time: formatTime(new Date(state.comparison.previousCheckedAt)),
+        includeAaa: showAaa,
+      },
     );
     // Clear the message first so that copying again is announced again.
     setNotice('');
@@ -81,6 +88,14 @@ export function App() {
         {state.status === 'done' && (
           <p>{summaryLine(summarize(state))}</p>
         )}
+        {state.status === 'done' && state.comparison && (
+          <p>
+            {comparisonLine(
+              state.comparison,
+              formatTime(new Date(state.comparison.previousCheckedAt)),
+            )}
+          </p>
+        )}
         {state.status === 'done' && state.restored && (
           <p>
             Showing the result of the check at {formatTime(state.checkedAt)}. Press “Check page” to
@@ -98,7 +113,8 @@ export function App() {
         </button>
       )}
       {state.status === 'done' &&
-        state.items.length + state.review.length + state.aaa.length > 0 && (
+        (state.items.length + state.review.length + state.aaa.length > 0 ||
+          state.comparison !== undefined) && (
         <>
           <RoleFilterField value={roleFilter} onChange={changeRoleFilter} />
           {groups.length + reviewRoles.length + aaaRoles.length === 0 && (
@@ -108,11 +124,13 @@ export function App() {
             groups={groups}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            changes={state.comparison?.issues}
           />
           <ReviewSection
             roles={reviewRoles}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            changes={state.comparison?.review}
           />
           <AaaSection
             roles={aaaRoles}
@@ -120,7 +138,16 @@ export function App() {
             onChangeShown={setAaaShown}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            changes={state.comparison?.aaa}
           />
+          {state.comparison && (
+            <FixedSection
+              comparison={state.comparison}
+              time={formatTime(new Date(state.comparison.previousCheckedAt))}
+              includeAaa={showAaa}
+              role={role}
+            />
+          )}
         </>
       )}
     </main>

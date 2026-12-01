@@ -6,6 +6,7 @@ import {
   type LastResultResponse,
   type RunCheckRequest,
 } from '../report/messages';
+import type { Comparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
 
 export type CheckState =
@@ -20,6 +21,8 @@ export type CheckState =
       checkedAt: Date;
       /** The result was kept from an earlier opening of the popup, not just checked. */
       restored?: boolean;
+      /** The comparison with the previous check of the same page, when there was one. */
+      comparison?: Comparison;
     }
   | { status: 'error'; message: string };
 
@@ -48,6 +51,7 @@ export function useCheck(beforeCheck: () => Promise<void>) {
                 url: result.url,
                 checkedAt: new Date(result.checkedAt),
                 restored: true,
+                comparison: result.comparison,
               }
             : current,
         );
@@ -79,6 +83,7 @@ export function useCheck(beforeCheck: () => Promise<void>) {
               aaa: response.aaa,
               url: response.url,
               checkedAt: new Date(),
+              comparison: response.comparison,
             }
           : { status: 'error', message: response.error },
       );
