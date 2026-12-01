@@ -1,4 +1,4 @@
-# TASK-30: Compare two checks (plan)
+# TASK-30: Compare two checks
 
 Goal: after fixing something and checking again, a person sees what was fixed, what is still there and what appeared, instead of reading the whole list again.
 
@@ -55,3 +55,12 @@ Suggestion: compare by rule and show element numbers; mark single elements as ne
 
 ## Questions for the owner
 All answered, see “Owner's decisions”.
+
+## Results (1 December 2026)
+1. `src/report/compare.ts`: the comparison by rule for the three lists (fixed rules as they were, new rule ids, the old number of elements of rules in both), the rule for the same page (only the part after `#` is ignored), the line and the list of fixed problems. Unit tests in `tests/compare.test.ts`.
+2. The previous check: a second key per tab, `previous:<tab>`, in `storage.session` (`src/background/lastResult.ts`). It is not dropped when the tab loads a page, only when the tab is closed; the next check replaces it. A new check is compared with it only when it was a check of the same page, so a check of another page in between starts again. The comparison is kept with the shown result, so it comes back when the popup is opened again. Deviation from step 2 of the plan: the previous check is not dropped on navigation at all, because the rule for the same page already keeps another page from being compared.
+3. The popup: the line “Since the check at 14:05, issues: 1 fixed, 4 new, 1 still there.” in the status area, a “New” mark (text) before the title of a new problem, “Elements: 2 (was 5).” when the number changed, and a section “Fixed since the previous check” at the end. The role filter applies to it; fixed AAA recommendations are listed only when the AAA block is shown.
+4. The Markdown report: the same line under the header, “(new)” after new items, and a section “Fixed since the previous check” with checked items.
+5. Not done: marking single elements as new or fixed. Selectors change when the page changes, so the comparison stays by rule and by the number of elements.
+6. Checked: `npm run typecheck`, `npm run test` (206), `npm run build`, `npm run test:e2e` (42, of them 7 new in `tests/e2e/compare.spec.ts`). Two mutations each failed the browser tests: not removing the previous check when the tab is closed, and not ignoring the part after `#`. In Firefox Developer Edition 162 (a temporary install driven by a script outside the repository): the first check has no comparison; a fix on the page gives one fixed; after a reload the previous check is still there and the shown result is gone; the part after `#` is ignored; another query gives no comparison; closing the tab removes both keys.
+7. Release texts: `CHANGELOG.md` (Unreleased: Added, Privacy), the full description and the `storage` justification in `store/listing.md` and `store/firefox.md`, `PRIVACY.md`, `README.md`, and the website (privacy page, home page) in its own pull request.

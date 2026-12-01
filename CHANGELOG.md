@@ -4,6 +4,14 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## Unreleased
+
+### Added
+- Compare two checks. When the same page is checked again in the same tab, also after a reload (the part after `#` does not count), the popup says how many issues were fixed, are new and are still there, marks new problems with “New”, shows the old number of elements, and lists what was fixed. The copied report has the same (`tasks/TASK-30.md`).
+
+### Privacy
+- The last check of each tab is also kept in the memory of the browser (`storage.session`) until the tab is closed, so that the next check of the same page can be compared with it. Nothing new is sent anywhere or written to disk. The privacy policy says so.
+
 ## 0.2.2 - 2026-12-01
 
 Out on addons.mozilla.org on 2026-12-01; still under review in the Chrome Web Store.
