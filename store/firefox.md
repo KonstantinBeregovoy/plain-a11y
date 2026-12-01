@@ -43,6 +43,18 @@ The interface and the dictionary are in English only for now.
 | Data collection | Comes from the manifest: no data is collected |
 | Screenshots | The same five as for Chrome, in the same order: see “Graphics” in `store/listing.md` |
 
+## Release notes (for the current version)
+
+Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
+
+Version 0.2.2:
+
+```
+- Three checks of the text cursor in text fields. A page that leaves the cursor alone gets nothing. A page that changes it gets an item under "Needs manual review", never an issue: the cursor made invisible, a cursor color that stands out less than 3:1 from the field, and a cursor that the page animates itself.
+- The check runs axe-core 4.14.1 instead of 4.14.0, a release with bug fixes only and the same rules. Some results for contrast and target size can change, in either direction.
+- The privacy policy covers both versions, Chrome and Firefox. No change in what the extension does.
+```
+
 ## Notes for the reviewer (paste into the form)
 
 ```
