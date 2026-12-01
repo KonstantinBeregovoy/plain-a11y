@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  compareWithPrevious,
+  forgetPrevious,
   forgetResult,
+  loadPrevious,
   loadResult,
+  previousKey,
   resultKey,
+  savePrevious,
   saveResult,
   startsNewPage,
   type SessionStore,
@@ -103,5 +108,46 @@ describe('the signal that a tab shows another page', () => {
   it('is not the end of a load, a title or an icon change', () => {
     expect(startsNewPage({ status: 'complete' })).toBe(false);
     expect(startsNewPage({})).toBe(false);
+  });
+});
+
+describe('the previous check of a tab, for the comparison', () => {
+  const later: StoredCheck = { ...CHECK, checkedAt: CHECK.checkedAt + 60_000, items: [] };
+
+  it('is kept under its own key, without a comparison of its own, and removed per tab', async () => {
+    const store = memoryStore();
+    await savePrevious(7, { ...later, comparison: compareWithPrevious(CHECK, later) }, store);
+    expect(store.data.has(previousKey(7))).toBe(true);
+    expect(store.data.has(resultKey(7))).toBe(false);
+    expect(await loadPrevious(7, store)).toEqual(later);
+    expect(await loadPrevious(8, store)).toBeNull();
+    await forgetPrevious(7, store);
+    expect(await loadPrevious(7, store)).toBeNull();
+  });
+
+  it('is not touched when the shown result is dropped', async () => {
+    const store = memoryStore();
+    await savePrevious(7, CHECK, store);
+    await saveResult(7, CHECK, store);
+    await forgetResult(7, store);
+    expect(await loadPrevious(7, store)).toEqual(CHECK);
+  });
+
+  it('gives a comparison only for the same page, ignoring the part after #', () => {
+    expect(compareWithPrevious(null, later)).toBeUndefined();
+    expect(compareWithPrevious(CHECK, { ...later, url: 'https://example.com/other' })).toBeUndefined();
+    expect(compareWithPrevious(CHECK, { ...later, url: 'https://example.com/page?x=1' })).toBeUndefined();
+    const comparison = compareWithPrevious(CHECK, { ...later, url: 'https://example.com/page#top' });
+    expect(comparison?.previousCheckedAt).toBe(CHECK.checkedAt);
+    expect(comparison?.issues.fixed.map((item) => item.id)).toEqual(['image-alt']);
+  });
+
+  it('keeps a stored comparison with the result, and ignores a damaged one', async () => {
+    const store = memoryStore();
+    const comparison = compareWithPrevious(CHECK, later);
+    await saveResult(7, { ...later, comparison }, store);
+    expect((await loadResult(7, store))?.comparison).toEqual(comparison);
+    store.data.set(resultKey(7), { ...later, comparison: { broken: true } });
+    expect(await loadResult(7, store)).toBeNull();
   });
 });
