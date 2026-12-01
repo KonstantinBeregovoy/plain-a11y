@@ -1,8 +1,8 @@
-# TASK-30: Compare two checks (plan, needs the owner's decisions)
+# TASK-30: Compare two checks (plan)
 
 Goal: after fixing something and checking again, a person sees what was fixed, what is still there and what appeared, instead of reading the whole list again.
 
-Status: a plan, written on 1 December 2026. No code until the owner has answered the questions at the end. It is the second item of “Next” in `docs/ROADMAP.md`; the first item (`tasks/TASK-29.md`) is postponed by the owner.
+Status: a plan, written on 1 December 2026. The owner answered the questions on 1 December 2026 (see “Owner's decisions”). It is the second item of “Next” in `docs/ROADMAP.md`; the first item (`tasks/TASK-29.md`) is postponed by the owner.
 
 ## What exists now
 - After a check, the service worker keeps the result of the tab in `storage.session` (`src/background/lastResult.ts`): the address, the time and the three lists (issues, manual review, AAA). A new check replaces it.
@@ -32,7 +32,14 @@ Suggestion: compare by rule and show element numbers; mark single elements as ne
 - **The icon** keeps counting the current check only.
 - **The check of a part of the page** (`tasks/TASK-29.md`, later): only checks of the same scope may be compared. Until then every check is of the whole page.
 
-## Steps (after the decisions)
+## Owner's decisions (1 December 2026)
+1. The previous check is chosen automatically (option A): the last check of the same address in this tab, also across a reload.
+2. The same address: the part after `#` is ignored; the query (`?…`) counts.
+3. The popup shows the line with the numbers, the “New” marks and a list of what was fixed.
+4. The Markdown report includes the comparison.
+5. One pull request for the stage, with the release texts.
+
+## Steps
 1. A pure function that compares two kept results and returns fixed, new and still-there per group, with unit tests (same rule, a rule gone, a new rule, more or fewer elements, an empty previous check).
 2. Keep the previous result as decided (option A or B) and drop it on the same events as now except a reload of the same address; unit tests for the drop rule.
 3. The line and the marks in the popup, accessible (the line is text, not only color; the marks have text; keyboard and screen reader as now).
@@ -47,8 +54,4 @@ Suggestion: compare by rule and show element numbers; mark single elements as ne
 - The popup passes the existing accessibility tests and the axe audit in light and dark.
 
 ## Questions for the owner
-1. Which check is the previous one: A (automatic) or B (a button)?
-2. For “the same page”: does the address have to be exactly the same, or are the part after `#` and the query (`?…`) ignored? Simple rule: ignore only the part after `#`.
-3. In the popup: only the line with the numbers and the “New” marks, or also a list of what was fixed?
-4. Should the Markdown report include the comparison?
-5. One pull request for the stage?
+All answered, see “Owner's decisions”.
