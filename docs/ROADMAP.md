@@ -53,7 +53,7 @@ All of these are finished. The results and deviations are at the end of each tas
 ## Next: important features (in this order)
 
 1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
-2. **Compare two checks.** Show what was fixed and what appeared between two runs. Needs the previous result to be stored.
+2. **Compare two checks.** Show what was fixed and what appeared between two runs. Needs the previous result to be stored. Plan and open questions: `tasks/TASK-30.md`.
 
 ## Backlog (not now)
 
