@@ -1,4 +1,5 @@
 import { describeRule } from '../dictionary/dictionary';
+import { comparisonLine, fixedEntries, type Comparison } from './compare';
 import {
   ROLE_LABELS,
   ROLE_ORDER,
@@ -14,6 +15,15 @@ export interface ReportMeta {
   url: string;
   /** Date of the check in local time. */
   date: Date;
+}
+
+/** The comparison with the previous check of the same page, for the report. */
+export interface ReportComparison {
+  comparison: Comparison;
+  /** The time of the previous check, already formatted. */
+  time: string;
+  /** Whether fixed AAA recommendations are listed (only when the AAA block is shown). */
+  includeAaa: boolean;
 }
 
 /**
@@ -45,6 +55,7 @@ export function toMarkdown(
   meta: ReportMeta,
   review: readonly ViolationItem[] = [],
   aaa: readonly ViolationItem[] = [],
+  compared?: ReportComparison,
 ): string {
   const lines = [
     '# Accessibility report',
@@ -53,6 +64,11 @@ export function toMarkdown(
     `Date: ${formatDate(meta.date)}`,
     '',
   ];
+  if (compared) {
+    lines.push(comparisonLine(compared.comparison, compared.time), '');
+  }
+  const isNew = (group: 'issues' | 'review' | 'aaa', id: string) =>
+    compared?.comparison[group].added.includes(id) ? ' (new)' : '';
 
   if (items.length === 0) {
     const reviewNote =
@@ -85,7 +101,7 @@ export function toMarkdown(
     for (const { item, rule } of ofRole) {
       const severity = SEVERITY_LABELS[toSeverity(item.impact)];
       const fix = rule.howToFix ? ` How to fix: ${rule.howToFix}` : '';
-      lines.push(`- [ ] ${severity}: ${rule.title}.${fix}`);
+      lines.push(`- [ ] ${severity}: ${rule.title}${isNew('issues', item.id)}.${fix}`);
     }
     lines.push('');
   }
@@ -98,9 +114,9 @@ export function toMarkdown(
       '',
     );
     for (const { role, issues: ofRole } of groupByRole(review)) {
-      for (const { rule } of ofRole) {
+      for (const { item, rule } of ofRole) {
         const fix = rule.howToFix ? ` If confirmed, how to fix: ${rule.howToFix}` : '';
-        lines.push(`- [ ] ${ROLE_LABELS[role]}: ${rule.title}.${fix}`);
+        lines.push(`- [ ] ${ROLE_LABELS[role]}: ${rule.title}${isNew('review', item.id)}.${fix}`);
       }
     }
     lines.push('');
@@ -114,10 +130,31 @@ export function toMarkdown(
       '',
     );
     for (const { role, issues: ofRole } of groupByRole(aaa)) {
-      for (const { rule } of ofRole) {
+      for (const { item, rule } of ofRole) {
         const fix = rule.howToFix ? ` How to fix: ${rule.howToFix}` : '';
-        lines.push(`- [ ] ${ROLE_LABELS[role]}: ${rule.title}.${fix}`);
+        lines.push(`- [ ] ${ROLE_LABELS[role]}: ${rule.title}${isNew('aaa', item.id)}.${fix}`);
       }
+    }
+    lines.push('');
+  }
+
+  const fixed = compared ? fixedEntries(compared.comparison, compared.includeAaa) : [];
+  if (compared && fixed.length > 0) {
+    lines.push(
+      '## Fixed since the previous check',
+      '',
+      `Found by the check at ${compared.time} and not found now.`,
+      '',
+    );
+    for (const { item, group } of fixed) {
+      const { title } = describeRule(item.id, item.help);
+      const was =
+        group === 'review'
+          ? 'Needs manual review'
+          : group === 'aaa'
+            ? 'AAA recommendation'
+            : SEVERITY_LABELS[toSeverity(item.impact)];
+      lines.push(`- [x] ${was}: ${title}.`);
     }
     lines.push('');
   }
