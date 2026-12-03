@@ -56,25 +56,26 @@ test.describe('the check, through the real path', () => {
     expect(targets['plain-caret-animation']).toEqual(['#note']);
   });
 
-  test('reports buttons named by icons: no name is an issue, a name only from an SVG title goes to the review (TASK-30)', async ({ tools }) => {
+  test('reports buttons and links named by icons: no name is an issue, a name only from an SVG title goes to the review (TASK-30)', async ({ tools }) => {
     const page = await tools.open('button-names.html');
     const popup = await tools.popup();
     const result = await tools.check(page, popup);
-    expect(ids(result.items)).toEqual(['button-name', 'image-alt']);
+    expect(ids(result.items)).toEqual(['button-name', 'image-alt', 'link-name']);
     const targets = Object.fromEntries(result.items.map((item) => [item.id, item.targets]));
     expect(targets['button-name']).toEqual(['#case-b', '#case-c', '#case-f', '#case-i', '#case-i2', '#case-i3']);
     expect(targets['image-alt']).toEqual(['#case-c > img']);
-    expect(ids(result.review)).toEqual(['plain-button-svg-title']);
-    expect(result.review[0]?.targets).toEqual(['#case-d', '#case-d2']);
+    expect(targets['link-name']).toEqual(['#case-l3']);
+    expect(ids(result.review)).toEqual(['plain-svg-title-name']);
+    expect(result.review[0]?.targets).toEqual(['#case-d', '#case-d2', '#case-d4', '#case-l1', '#case-l4']);
   });
 
-  test('finds no icon button to review on the other pages', async ({ tools }) => {
+  test('finds no icon name to review on the other pages', async ({ tools }) => {
     for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html']) {
       const page = await tools.open(name);
       const popup = await tools.popup();
       const result = await tools.check(page, popup);
       const all = [...result.items, ...result.review, ...result.aaa].map((item) => item.id);
-      expect(all, name).not.toContain('plain-button-svg-title');
+      expect(all, name).not.toContain('plain-svg-title-name');
     }
   });
 

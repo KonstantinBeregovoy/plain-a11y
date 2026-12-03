@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Button names from icons</title>
-    <!-- TASK-30: how buttons named by icons are checked. -->
+    <title>Button and link names from icons</title>
+    <!-- TASK-30: how buttons and links named by icons are checked. -->
     <style>
       /* Every button is large enough, so target-size stays quiet. */
-      button, [role="button"] { display: inline-block; min-width: 32px; min-height: 32px; margin: 8px; }
+      button, [role="button"], a, [role="link"] { display: inline-block; min-width: 32px; min-height: 32px; margin: 8px; }
       img, svg { width: 16px; height: 16px; }
       /* Case i2: an icon font glyph from the Private Use Area, the usual way icon fonts work. */
       .icon-font-trash::before { content: "\e900"; }
@@ -16,7 +16,7 @@
   </head>
   <body>
     <main>
-      <h1>Buttons whose name comes from an icon</h1>
+      <h1>Buttons and links whose name comes from an icon</h1>
 
       <!-- a) expected: OK, name "Delete" -->
       <p>a <button type="button" id="case-a"><img src="x.svg" alt="Delete"></button></p>
@@ -27,7 +27,7 @@
       <!-- c) expected: ERROR, missing alt -->
       <p>c <button type="button" id="case-c"><img src="x.svg"></button></p>
 
-      <!-- d) expected: manual review (plain-button-svg-title), name from the SVG title, inconsistent screen reader support -->
+      <!-- d) expected: manual review (plain-svg-title-name), name from the SVG title, inconsistent screen reader support -->
       <p>d <button type="button" id="case-d"><svg viewBox="0 0 16 16"><title>Delete</title><path d="M2 4h12v10H2z"/></svg></button></p>
 
       <!-- d2) like d, on an element with role="button": manual review -->
@@ -35,6 +35,9 @@
 
       <!-- d3) a titled icon next to visible text: the text names the button, nothing to review -->
       <p>d3 <button type="button" id="case-d3"><svg viewBox="0 0 16 16"><title>Bin</title><path d="M2 4h12v10H2z"/></svg> Delete</button></p>
+
+      <!-- d4) the only text is hidden with CSS, so the title is the only name: manual review -->
+      <p>d4 <button type="button" id="case-d4"><svg viewBox="0 0 16 16"><title>Delete</title><path d="M2 4h12v10H2z"/></svg><span style="display: none">Delete</span></button></p>
 
       <!-- e) expected: OK -->
       <p>e <button type="button" id="case-e"><svg viewBox="0 0 16 16" role="img" aria-labelledby="t1"><title id="t1">Delete</title><path d="M2 4h12v10H2z"/></svg></button></p>
@@ -50,6 +53,18 @@
 
       <!-- i) expected: ERROR, no name (CSS icon; the class has no styles here) -->
       <p>i <button type="button" id="case-i"><span class="icon-trash"></span></button></p>
+
+      <!-- l1) a link named only by the SVG title: manual review -->
+      <p>l1 <a href="delete.html" id="case-l1"><svg viewBox="0 0 16 16"><title>Delete</title><path d="M2 4h12v10H2z"/></svg></a></p>
+
+      <!-- l2) a link with its own name and a hidden icon: OK -->
+      <p>l2 <a href="delete.html" id="case-l2" aria-label="Delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12v10H2z"/></svg></a></p>
+
+      <!-- l3) a link with a hidden icon and no name: ERROR (link-name) -->
+      <p>l3 <a href="delete.html" id="case-l3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12v10H2z"/></svg></a></p>
+
+      <!-- l4) like l1, on an element with role="link": manual review -->
+      <p>l4 <span role="link" tabindex="0" id="case-l4"><svg viewBox="0 0 16 16"><title>Delete</title><path d="M2 4h12v10H2z"/></svg></span></p>
 
       <!-- i2) extra: icon font, the glyph comes from ::before content -->
       <p>i2 <button type="button" id="case-i2"><span class="icon-font-trash"></span></button></p>

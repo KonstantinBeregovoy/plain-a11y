@@ -893,12 +893,12 @@ export const dictionary: readonly DictionaryEntry[] = [
     role: 'design',
   },
   {
-    id: 'plain-button-svg-title',
-    title: 'Button is named only by the title inside its icon',
+    id: 'plain-svg-title-name',
+    title: 'Button or link is named only by the title inside its icon',
     whoIsAffected:
-      'Screen reader users: some screen readers skip the title of an icon and announce just “button”.',
+      'Screen reader users: some screen readers skip the title of an icon and announce just “button” or “link”.',
     howToFix:
-      'Give the button its own hidden text name and hide the icon from screen readers. Or mark the icon as an image and link it to its title, so that every screen reader reads it.',
+      'Give the button or link its own hidden text name and hide the icon from screen readers. Or mark the icon as an image and connect it to its title, so that every screen reader reads it.',
     role: 'code',
   },
 ];
