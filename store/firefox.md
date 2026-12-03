@@ -26,7 +26,7 @@ What you get:
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
-Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see. Our own checks only ever ask for a manual review.
+Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, or a button named only by the title inside its icon. Our own checks only ever ask for a manual review.
 
 The interface and the dictionary are in English only for now.
 
@@ -47,12 +47,11 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.2:
+Version 0.2.3:
 
 ```
-- Three checks of the text cursor in text fields. A page that leaves the cursor alone gets nothing. A page that changes it gets an item under "Needs manual review", never an issue: the cursor made invisible, a cursor color that stands out less than 3:1 from the field, and a cursor that the page animates itself.
-- The check runs axe-core 4.14.1 instead of 4.14.0, a release with bug fixes only and the same rules. Some results for contrast and target size can change, in either direction.
-- The privacy policy covers both versions, Chrome and Firefox. No change in what the extension does.
+- A check for buttons whose only name is the title inside their icon. Some screen readers do not read that title, so such a button gets an item under "Needs manual review", never an issue.
+- Clearer advice for buttons that show only an icon, and for images inside buttons and links.
 ```
 
 ## Notes for the reviewer (paste into the form)
