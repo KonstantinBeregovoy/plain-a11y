@@ -26,7 +26,7 @@ What you get:
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
-Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, or a button named only by the title inside its icon. Our own checks only ever ask for a manual review.
+Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, or a button or link named only by the title inside its icon. Our own checks only ever ask for a manual review.
 
 The interface and the dictionary are in English only for now.
 
@@ -50,7 +50,7 @@ Shown on the add-on page. Replace them with each new version: a short version of
 Version 0.2.3:
 
 ```
-- A check for buttons whose only name is the title inside their icon. Some screen readers do not read that title, so such a button gets an item under "Needs manual review", never an issue.
+- A check for buttons and links whose only name is the title inside their icon. Some screen readers do not read that title, so such a button or link gets an item under "Needs manual review", never an issue.
 - Clearer advice for buttons that show only an icon, and for images inside buttons and links.
 ```
 

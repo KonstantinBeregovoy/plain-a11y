@@ -7,7 +7,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 ## 0.2.3 - under review
 
 ### Added
-- A check for buttons whose only name is the title inside their SVG icon. Browsers read that title, but some screen readers do not, so such a button gets an item under “Needs manual review”, never an issue. Buttons with no name at all are still reported as issues by axe-core (`tasks/TASK-30.md`).
+- A check for buttons and links whose only name is the title inside their SVG icon. Browsers read that title, but some screen readers do not, so such a button or link gets an item under “Needs manual review”, never an issue. Text hidden with CSS does not count as a name. Buttons and links with no name at all are still reported as issues by axe-core (`tasks/TASK-30.md`).
 
 ### Changed
 - Clearer advice for buttons that show only an icon: the “Button has no name” text now says to give the icon image a text description, or to give the button a hidden name and hide the icon. The “Image has no text description” text says that an image in a button or link describes the action and is never marked as decorative when it is the only content.
@@ -16,7 +16,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 - No change: the same three permissions, no network requests, no data collected.
 
 ### Internal
-- A test page with the ways a button can get its name from an icon (`tests/fixtures/button-names.html`), with unit and browser tests.
+- A test page with the ways a button or link can get its name from an icon (`tests/fixtures/button-names.html`), with unit and browser tests.
 
 ## 0.2.2 - 2026-12-01
 

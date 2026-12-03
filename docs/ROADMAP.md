@@ -27,7 +27,7 @@ All of these are finished. The results and deviations are at the end of each tas
 | Stage | What |
 | --- | --- |
 | 28 | The first own checks: three review-only rules for the text cursor (made transparent, its own color below 3:1, animated by the page). See `tasks/TASK-28.md`. |
-| 30 | A review-only check for buttons named only by the title inside their SVG icon, and clearer advice for icon buttons in the dictionary. See `tasks/TASK-30.md`. |
+| 30 | A review-only check for buttons and links named only by the title inside their SVG icon, and clearer advice for icon buttons in the dictionary. See `tasks/TASK-30.md`. |
 
 ## Done: stages 22 to 25
 

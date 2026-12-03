@@ -91,7 +91,7 @@ Repository layout:
 
 Writing and maintaining your own accessibility rules is expensive and risky: it is easy to be wrong and to produce false positives. axe-core is a widely accepted open-source engine that has been maintained for years and runs entirely in the browser. The extension only makes its result understandable to a non-technical person. The axe-core version is pinned to an exact number in `package.json`, because the set of rules changes between versions and the dictionary relies on it. Update it deliberately and run the dictionary tests.
 
-A few things axe does not look at are added as our own checks (from stage 28, `tasks/TASK-28.md` and `tasks/TASK-30.md`). They are written as axe rules (`src/content/ownRules.ts`), so they run in the same check and show on the page the same way, and they only ever go to “Needs manual review”: a text field whose cursor is made transparent, a cursor with its own color below 3:1 against the field, a cursor that the page animates itself, and a button whose only name is the title inside its SVG icon.
+A few things axe does not look at are added as our own checks (from stage 28, `tasks/TASK-28.md` and `tasks/TASK-30.md`). They are written as axe rules (`src/content/ownRules.ts`), so they run in the same check and show on the page the same way, and they only ever go to “Needs manual review”: a text field whose cursor is made transparent, a cursor with its own color below 3:1 against the field, a cursor that the page animates itself, and a button or link whose only name is the title inside its SVG icon.
 
 ### Why Manifest V3
 
@@ -104,7 +104,7 @@ It is the format the Chrome Web Store requires for new extensions. It also enfor
 - “Show on page” works for elements in the page and in open shadow DOM, including nested shadow roots. Elements in closed shadow roots cannot be reached, and issues inside iframes are not found at all, because the content of iframes is not checked. If an issue ever points into a frame, its button is disabled and the reason is written next to it. An element with no visible area (for example an empty icon link) is shown through its nearest visible parent, and the popup says so. An element that is not drawn at all (in the page head, or hidden with no visible parent) cannot be outlined, and the popup says that too. An element clipped by a parent with hidden overflow can still be outlined only partly.
 - Chrome service pages (`chrome://…`) and the Chrome Web Store cannot be checked: the browser does not let extensions in.
 - The interface, the dictionary and the report are in English only.
-- The dictionary describes every rule axe runs by default (90), plus the minimum clickable size rule (`target-size`), three AAA rules we switch on and four own checks (three of the text cursor, one of buttons named by an icon), 98 in total. A rule that is not in the dictionary, for example after an axe-core update, is shown with the English axe description and the role “code”. Experimental and deprecated rules, which axe keeps off by default, are not run.
+- The dictionary describes every rule axe runs by default (90), plus the minimum clickable size rule (`target-size`), three AAA rules we switch on and four own checks (three of the text cursor, one of buttons and links named by an icon), 98 in total. A rule that is not in the dictionary, for example after an axe-core update, is shown with the English axe description and the role “code”. Experimental and deprecated rules, which axe keeps off by default, are not run.
 
 ## Website
 
