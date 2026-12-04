@@ -14,8 +14,6 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 
 ## 0.2.2 - 2026-12-01
 
-Out on addons.mozilla.org on 2026-12-01; still under review in the Chrome Web Store.
-
 ### Added
 - Three checks of the text cursor (caret) in text fields, the first checks of our own beyond axe-core. A page that leaves the cursor alone gets nothing. A page that changes it gets an item under “Needs manual review”, never an issue: the cursor made invisible, a cursor with its own color that stands out less than 3:1 from the field, and a cursor that the page animates itself (`tasks/TASK-28.md`).
 
