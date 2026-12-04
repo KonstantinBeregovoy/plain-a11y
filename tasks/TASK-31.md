@@ -1,8 +1,8 @@
-# TASK-30: Compare two checks
+# TASK-31: Compare two checks
 
 Goal: after fixing something and checking again, a person sees what was fixed, what is still there and what appeared, instead of reading the whole list again.
 
-Status: a plan, written on 1 December 2026. The owner answered the questions on 1 December 2026 (see “Owner's decisions”). It is the second item of “Next” in `docs/ROADMAP.md`; the first item (`tasks/TASK-29.md`) is postponed by the owner.
+Status: a plan, written on 1 December 2026. The owner answered the questions on 1 December 2026 (see “Owner's decisions”). It is the second item of “Next” in `docs/ROADMAP.md`; the first item (`tasks/TASK-29.md`) is postponed by the owner. First written as TASK-30; renumbered on 4 December 2026, because TASK-30 is the task about buttons and links named by an icon (pull request #21).
 
 ## What exists now
 - After a check, the service worker keeps the result of the tab in `storage.session` (`src/background/lastResult.ts`): the address, the time and the three lists (issues, manual review, AAA). A new check replaces it.

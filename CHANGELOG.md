@@ -7,7 +7,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 ## Unreleased
 
 ### Added
-- Compare two checks. When the same page is checked again in the same tab, also after a reload (the part after `#` does not count), the popup says how many issues were fixed, are new and are still there, marks new problems with “New”, shows the old number of elements, and lists what was fixed. The copied report has the same (`tasks/TASK-30.md`).
+- Compare two checks. When the same page is checked again in the same tab, also after a reload (the part after `#` does not count), the popup says how many issues were fixed, are new and are still there, marks new problems with “New”, shows the old number of elements, and lists what was fixed. The copied report has the same (`tasks/TASK-31.md`).
 
 ### Privacy
 - The last check of each tab is also kept in the memory of the browser (`storage.session`) until the tab is closed, so that the next check of the same page can be compared with it. Nothing new is sent anywhere or written to disk. The privacy policy says so.
