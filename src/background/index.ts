@@ -11,14 +11,19 @@ import {
   type PingRequest,
   type PingResponse,
   type RunAxeRequest,
+  type StoredCheck,
 } from '../report/messages';
 import { summarize } from '../report/summary';
 import { browserBadgeApi, clearIssueCount, showResultBadge } from './badge';
 import { ensureContentScript } from './inject';
 import {
   browserSessionStore,
+  compareWithPrevious,
+  forgetPrevious,
   forgetResult,
+  loadPrevious,
   loadResult,
+  savePrevious,
   saveResult,
   startsNewPage,
 } from './lastResult';
@@ -58,22 +63,26 @@ async function checkActiveTab(): Promise<CheckResponse> {
     const request: RunAxeRequest = { type: 'run-axe' };
     const response = (await browser.tabs.sendMessage(tabId, request)) as CheckResponse;
     if (response.ok) {
-      // The badge and the kept result are conveniences: if they cannot be set, the check still succeeded.
-      // Both are dropped when the tab loads a page (see forgetTab).
+      // The badge, the kept result and the comparison are conveniences: if they fail, the check still succeeded.
+      // The badge and the kept result are dropped when the tab loads a page (see forgetTab).
       await showResultBadge(tabId, summarize(response), browserBadgeApi()).catch(
         () => undefined,
       );
-      await saveResult(
-        tabId,
-        {
-          url: response.url,
-          checkedAt: Date.now(),
-          items: response.items,
-          review: response.review,
-          aaa: response.aaa,
-        },
-        browserSessionStore(),
-      ).catch(() => undefined);
+      const store = browserSessionStore();
+      const check: StoredCheck = {
+        url: response.url,
+        checkedAt: Date.now(),
+        items: response.items,
+        review: response.review,
+        aaa: response.aaa,
+      };
+      const previous = await loadPrevious(tabId, store).catch(() => null);
+      const comparison = compareWithPrevious(previous, check);
+      await savePrevious(tabId, check, store).catch(() => undefined);
+      await saveResult(tabId, comparison ? { ...check, comparison } : check, store).catch(
+        () => undefined,
+      );
+      return comparison ? { ...response, comparison } : response;
     }
     return response;
   } catch (error) {
@@ -154,6 +163,7 @@ export default defineBackground(() => {
   });
   browser.tabs.onRemoved.addListener((tabId) => {
     void forgetTab(tabId, false);
+    void forgetPrevious(tabId, browserSessionStore()).catch(() => undefined);
   });
 
   // The port stays alive while the popup is open. Closing the popup drops it.

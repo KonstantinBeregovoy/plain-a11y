@@ -22,6 +22,12 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
+## Done: stage 31
+
+| Stage | What |
+| --- | --- |
+| 31 | Compare two checks: a new check of the same page in the same tab, also after a reload, says what was fixed, what is new and what is still there, in the popup and in the report. See `tasks/TASK-31.md`. |
+
 ## Done: stage 28
 
 | Stage | What |
@@ -53,7 +59,6 @@ All of these are finished. The results and deviations are at the end of each tas
 ## Next: important features (in this order)
 
 1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
-2. **Compare two checks.** Show what was fixed and what appeared between two runs. Needs the previous result to be stored.
 
 ## Backlog (not now)
 

@@ -3,7 +3,9 @@ import axe from 'axe-core';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeRule } from '../src/dictionary/dictionary';
 import { App } from '../src/popup/App';
+import { compareChecks } from '../src/report/compare';
 import type { CheckResponse, StoredCheck } from '../src/report/messages';
 import type { ViolationItem } from '../src/report/violations';
 
@@ -557,5 +559,122 @@ describe('the result kept from an earlier opening', () => {
     await mount();
     expect(container.textContent).toContain('Check page');
     expect(container.querySelectorAll('li').length).toBe(0);
+  });
+});
+
+describe('the comparison with the previous check of the same page', () => {
+  const PREVIOUS_AT = new Date(2026, 11, 1, 14, 5).getTime();
+  const previous = {
+    checkedAt: PREVIOUS_AT,
+    items: [
+      { id: 'image-alt', help: 'h', impact: 'critical' as const, nodeCount: 5, targets: ['img'] },
+      { id: 'link-name', help: 'h', impact: 'serious' as const, nodeCount: 2, targets: ['a'] },
+    ],
+    review: [{ id: 'video-caption', help: 'h', impact: 'unknown' as const, nodeCount: 1, targets: ['video'] }],
+    aaa: [{ id: 'color-contrast-enhanced', help: 'h', impact: 'minor' as const, nodeCount: 3, targets: ['p'] }],
+  };
+  const current = { items: ITEMS, review: [], aaa: [] };
+  const comparison = compareChecks(previous, current);
+
+  beforeEach(() => {
+    respond = async () => ({ ok: true, url: 'https://example.com/', ...current, comparison });
+  });
+
+  it('says what changed, marks new problems, shows the old count, and lists what was fixed', async () => {
+    store = { showAaa: false };
+    await mount();
+    await clickByName('Check page');
+    const status = container.querySelector('[role="status"]')?.textContent ?? '';
+    expect(status).toMatch(/Since the check at .*05.*, issues: 1 fixed, 4 new, 1 still there\./);
+    const titles = [...container.querySelectorAll('.violations h4')].map((h) => h.textContent);
+    expect(titles).toContain(`New${describeRule('label', 'h').title}`);
+    expect(titles).toContain(describeRule('image-alt', 'h').title);
+    expect(container.querySelectorAll('.new-mark')).toHaveLength(4);
+    expect(container.textContent).toContain('Elements: 2 (was 5).');
+    expect(container.querySelector('#fixed-heading')?.textContent).toBe(
+      'Fixed since the previous check: 2',
+    );
+    const fixed = container.querySelector('#fixed-heading')?.closest('section')?.textContent ?? '';
+    expect(fixed).toContain(describeRule('link-name', 'h').title);
+    expect(fixed).toContain('Was a serious issue, 2 elements.');
+    expect(fixed).toContain('Was in “Needs manual review”, 1 element.');
+    expect(fixed).not.toContain('AAA');
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('lists fixed AAA recommendations when the AAA block is shown, as it is by default', async () => {
+    await mount();
+    await clickByName('Check page');
+    expect(container.querySelector('#fixed-heading')?.textContent).toBe(
+      'Fixed since the previous check: 3',
+    );
+    expect(container.textContent).toContain('Was an AAA recommendation, 3 elements.');
+  });
+
+  it('applies the role filter to the list of what was fixed', async () => {
+    await mount();
+    await clickByName('Check page');
+    const role = describeRule('link-name', 'h').role;
+    await act(async () => {
+      container.querySelector<HTMLInputElement>(`input[value="${role}"]`)?.click();
+    });
+    const fixed = container.querySelector('#fixed-heading')?.closest('section')?.textContent ?? '';
+    expect(fixed).toContain(describeRule('link-name', 'h').title);
+    for (const id of ['video-caption']) {
+      if (describeRule(id, 'h').role !== role) expect(fixed).not.toContain(describeRule(id, 'h').title);
+    }
+  });
+
+  it('shows the fixed list also when the new check finds nothing', async () => {
+    respond = async () => ({
+      ok: true,
+      url: 'https://example.com/',
+      items: [],
+      review: [],
+      aaa: [],
+      comparison: compareChecks(previous, { items: [], review: [], aaa: [] }),
+    });
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).toContain('No issues found.');
+    expect(container.textContent).toMatch(/issues: 2 fixed, 0 new, 0 still there\./);
+    expect(container.querySelector('#fixed-heading')?.textContent).toBe(
+      'Fixed since the previous check: 4',
+    );
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('comes back with the kept result when the popup opens again', async () => {
+    kept = {
+      url: 'https://example.com/',
+      checkedAt: PREVIOUS_AT + 60_000,
+      ...current,
+      comparison,
+    };
+    await mount();
+    expect(container.textContent).toMatch(/issues: 1 fixed, 4 new, 1 still there\./);
+    expect(container.querySelector('#fixed-heading')).not.toBeNull();
+  });
+
+  it('puts the comparison into the copied report', async () => {
+    store = { showAaa: false };
+    const written: string[] = [];
+    vi.stubGlobal('navigator', { clipboard: { writeText: async (text: string) => void written.push(text) } });
+    await mount();
+    await clickByName('Check page');
+    await clickByName('Copy report');
+    expect(written[0]).toMatch(/Since the check at .*05.*, issues: 1 fixed, 4 new, 1 still there\./);
+    expect(written[0]).toContain('## Fixed since the previous check');
+    expect(written[0]).toContain(`${describeRule('label', 'h').title} (new).`);
+    expect(written[0]).not.toContain('AAA recommendation:');
+  });
+
+  it('shows no line, marks or fixed list without a previous check', async () => {
+    respond = async () => ({ ok: true, url: 'https://example.com/', ...current });
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).not.toContain('Since the check at');
+    expect(container.querySelectorAll('.new-mark')).toHaveLength(0);
+    expect(container.querySelector('#fixed-heading')).toBeNull();
   });
 });
