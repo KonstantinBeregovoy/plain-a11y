@@ -12,6 +12,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 
 ### Changed
 - Clearer advice for buttons that show only an icon: the “Button has no name” text now says to give the icon image a text description, or to give the button a hidden name and hide the icon. The “Image has no text description” text says that an image in a button or link describes the action and is never marked as decorative when it is the only content.
+- The advice for text that is hard to read against its background also says to keep the same hue, so the color stays recognizable: change only how light or dark it is.
 
 ### Privacy
 - The last check of each tab is also kept in the memory of the browser (`storage.session`) until the tab is closed, so that the next check of the same page can be compared with it. Nothing new is sent anywhere or written to disk, and the permissions are the same three. The privacy policy says so.

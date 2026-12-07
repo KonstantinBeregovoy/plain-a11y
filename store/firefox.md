@@ -52,7 +52,7 @@ Version 0.2.3:
 
 ```
 - A check for buttons and links whose only name is the title inside their icon. Some screen readers do not read that title, so such a button or link gets an item under "Needs manual review", never an issue.
-- Clearer advice for buttons that show only an icon, and for images inside buttons and links.
+- Clearer advice for buttons that show only an icon, for images inside buttons and links, and for text that is hard to read against its background.
 - Check the same page again, also after a reload, and see what was fixed, what is new and what is still there since the previous check. The copied report shows the same.
 - Privacy: the last check of a tab is kept in browser memory until the tab is closed, to compare the next check with it. Nothing is sent anywhere.
 ```
