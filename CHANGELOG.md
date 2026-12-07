@@ -4,6 +4,11 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## Unreleased
+
+### Changed
+- The advice for text that is hard to read against its background also says to keep the same hue, so the color stays recognizable: change only how light or dark it is.
+
 ## 0.2.2 - 2026-12-01
 
 ### Added

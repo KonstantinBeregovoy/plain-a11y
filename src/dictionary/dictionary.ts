@@ -24,7 +24,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'People with low vision, and anyone reading a screen in bright light.',
     howToFix:
-      'Make the text darker or the background lighter until the text is easy to read. Check the color pair with any contrast checker.',
+      'Make the text darker or the background lighter until the text is easy to read, and keep the same hue so the color stays recognizable. Check the color pair with any contrast checker.',
     role: 'design',
   },
   {
