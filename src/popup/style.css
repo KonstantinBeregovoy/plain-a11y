@@ -125,6 +125,11 @@ button[aria-disabled='true'] {
   font-size: 0.8125rem;
 }
 
+/* In the fixed list the rule titles are the third level, right under the section heading. */
+.fixed .violations h3 {
+  margin: 0 0 4px;
+}
+
 button.secondary {
   background: transparent;
   color: var(--fg);
@@ -135,4 +140,15 @@ button.secondary[aria-pressed='true'] {
   background: var(--accent);
   color: var(--accent-fg);
   border-color: var(--accent);
+}
+
+/* Text, not only a color, so it is read out and stays visible in forced colors. */
+.new-mark {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--fg);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }

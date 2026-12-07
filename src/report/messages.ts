@@ -1,3 +1,4 @@
+import type { Comparison } from './compare';
 import type { HighlightTarget, ViolationItem } from './violations';
 
 /** The popup asks the service worker to check the active tab. */
@@ -42,6 +43,8 @@ export type CheckResponse =
       items: ViolationItem[];
       review: ViolationItem[];
       aaa: ViolationItem[];
+      /** Set when the tab had a check of the same page before. */
+      comparison?: Comparison;
     }
   | { ok: false; error: string };
 
@@ -53,6 +56,8 @@ export interface StoredCheck {
   items: ViolationItem[];
   review: ViolationItem[];
   aaa: ViolationItem[];
+  /** The comparison with the previous check of the same page, when there was one. */
+  comparison?: Comparison;
 }
 
 export type LastResultResponse =

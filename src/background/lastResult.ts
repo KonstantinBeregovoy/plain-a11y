@@ -1,3 +1,4 @@
+import { compareChecks, isComparison, samePage, type Comparison } from '../report/compare';
 import type { StoredCheck } from '../report/messages';
 
 /** What the last-result store needs from the browser, so it can be tested without one. */
@@ -21,6 +22,15 @@ export function resultKey(tabId: number): string {
   return `result:${tabId}`;
 }
 
+/**
+ * The last check of a tab, kept to compare the next check with. Unlike the result
+ * shown in the popup, it stays when the tab loads a page (a reload is how a fix is
+ * usually seen) and is removed only when the tab is closed.
+ */
+export function previousKey(tabId: number): string {
+  return `previous:${tabId}`;
+}
+
 function isStoredCheck(value: unknown): value is StoredCheck {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
@@ -29,7 +39,8 @@ function isStoredCheck(value: unknown): value is StoredCheck {
     typeof candidate.checkedAt === 'number' &&
     Array.isArray(candidate.items) &&
     Array.isArray(candidate.review) &&
-    Array.isArray(candidate.aaa)
+    Array.isArray(candidate.aaa) &&
+    (candidate.comparison === undefined || isComparison(candidate.comparison))
   );
 }
 
@@ -52,6 +63,37 @@ export async function loadResult(
 
 export async function forgetResult(tabId: number, store: SessionStore): Promise<void> {
   await store.remove(resultKey(tabId));
+}
+
+/** Keeps a check as the one the next check of the tab is compared with. */
+export async function savePrevious(
+  tabId: number,
+  check: StoredCheck,
+  store: SessionStore,
+): Promise<void> {
+  const { url, checkedAt, items, review, aaa } = check;
+  await store.set(previousKey(tabId), { url, checkedAt, items, review, aaa });
+}
+
+export async function loadPrevious(
+  tabId: number,
+  store: SessionStore,
+): Promise<StoredCheck | null> {
+  const value = await store.get(previousKey(tabId));
+  return isStoredCheck(value) ? value : null;
+}
+
+export async function forgetPrevious(tabId: number, store: SessionStore): Promise<void> {
+  await store.remove(previousKey(tabId));
+}
+
+/** The comparison with the previous check, only when it was a check of the same page. */
+export function compareWithPrevious(
+  previous: StoredCheck | null,
+  current: StoredCheck,
+): Comparison | undefined {
+  if (!previous || !samePage(previous.url, current.url)) return undefined;
+  return compareChecks(previous, current);
 }
 
 /**

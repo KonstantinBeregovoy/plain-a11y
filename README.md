@@ -15,6 +15,7 @@ Who it is for: designers, content editors, PMs and QA people without deep knowle
 - The summary line counts elements and shows three groups: issues, items for a manual review and AAA recommendations (for example “Issues found: 8 (5 kinds)”).
 - After a check the icon shows the number of elements with issues on that tab, or a yellow “!” when there are no issues but there are items for a manual review or AAA recommendations. Nothing is shown when nothing is found, because an automated check cannot say that a page is accessible. The number goes away when the tab loads another page.
 - The popup keeps the last result of the tab in the memory of the browser (`storage.session`). Closing and opening the window on the same page shows it again; loading another page, closing the tab or closing the browser removes it, and “Check page” checks again.
+- A new check of the same page in the same tab, also after a reload, is compared with the previous one: the popup and the copied report say what was fixed, what is new and what is still there. The previous check is kept in the same memory until the tab is closed.
 - The “Copy report” button puts a Markdown report with checkboxes on the clipboard, ready to paste into a ticket.
 
 ## Install
@@ -50,7 +51,7 @@ For Firefox (version 140 or newer) run `npm run build:firefox` and load `.output
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 33 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, no network, the popup page with axe) |
+| `npm run test:e2e` | Builds, then runs 44 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, no network, the popup page with axe) |
 | `npm run icons` | Regenerates the 16, 48 and 128 px icons from `scripts/icon.svg` |
 | `npm run dev` | Development build with reload |
 

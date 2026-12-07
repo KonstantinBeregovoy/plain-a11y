@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { describeRule } from '../src/dictionary/dictionary';
+import { compareChecks } from '../src/report/compare';
 import { formatPageUrl, toMarkdown } from '../src/report/toMarkdown';
 import type { ViolationItem } from '../src/report/violations';
 
@@ -176,5 +178,39 @@ describe('toMarkdown AAA recommendations section', () => {
     const markdown = toMarkdown([], META, [], AAA);
     expect(markdown).toContain('The automated check found no issues. It covers');
     expect(markdown).toContain('## AAA recommendations');
+  });
+});
+
+describe('toMarkdown with a comparison', () => {
+  const previous = {
+    checkedAt: new Date(2026, 9, 27, 14, 5).getTime(),
+    items: [item('image-alt', 'critical'), item('link-name', 'serious')],
+    review: [item('video-caption', 'unknown')],
+    aaa: [item('color-contrast-enhanced', 'minor')],
+  };
+  const current = { items: [item('image-alt', 'critical'), item('label', 'critical')], review: [], aaa: [] };
+  const comparison = compareChecks(previous, current);
+
+  it('says what changed under the header, marks new items and lists what was fixed as done', () => {
+    const markdown = toMarkdown(current.items, META, [], [], { comparison, time: '14:05', includeAaa: false });
+    expect(markdown).toContain('Date: 2026-10-27\n\nSince the check at 14:05, issues: 1 fixed, 1 new, 1 still there.\n');
+    expect(markdown).toContain(`- [ ] Critical: ${describeRule('label', '').title} (new).`);
+    expect(markdown).toContain(`- [ ] Critical: ${describeRule('image-alt', '').title}.`);
+    expect(markdown).toContain('## Fixed since the previous check\n\nFound by the check at 14:05 and not found now.\n');
+    expect(markdown).toContain(`- [x] Serious: ${describeRule('link-name', '').title}.`);
+    expect(markdown).toContain(`- [x] Needs manual review: ${describeRule('video-caption', '').title}.`);
+    expect(markdown).not.toContain('AAA recommendation:');
+  });
+
+  it('lists fixed AAA recommendations only when asked', () => {
+    const markdown = toMarkdown(current.items, META, [], [], { comparison, time: '14:05', includeAaa: true });
+    expect(markdown).toContain(`- [x] AAA recommendation: ${describeRule('color-contrast-enhanced', '').title}.`);
+  });
+
+  it('has no comparison and no fixed section without a previous check', () => {
+    const markdown = toMarkdown(current.items, META);
+    expect(markdown).not.toContain('Since the check');
+    expect(markdown).not.toContain('(new)');
+    expect(markdown).not.toContain('Fixed since');
   });
 });

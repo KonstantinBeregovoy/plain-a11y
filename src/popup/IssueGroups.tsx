@@ -4,6 +4,7 @@ import {
   type RoleGroup,
   type SeverityGroup,
 } from '../report/groupReport';
+import type { GroupComparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
 
 type ToggleHighlight = (item: ViolationItem, key: string) => void;
@@ -14,6 +15,16 @@ interface RoleGroupListProps {
   /** Added to the rule id to make the highlight key unique per section. */
   keyPrefix: string;
   onToggleHighlight: ToggleHighlight;
+  /** What changed in this list since the previous check of the page. */
+  changes?: GroupComparison;
+}
+
+/** “Elements: 3”, or “Elements: 3 (was 5)” when the number changed since the previous check. */
+function elementsText(item: ViolationItem, changes?: GroupComparison): string {
+  const before = changes?.before[item.id];
+  return before === undefined || before === item.nodeCount
+    ? `Elements: ${item.nodeCount}.`
+    : `Elements: ${item.nodeCount} (was ${before}).`;
 }
 
 /** Role headings, each with its issues and “Show on page” buttons. */
@@ -22,6 +33,7 @@ export function RoleGroupList({
   highlightedId,
   keyPrefix,
   onToggleHighlight,
+  changes,
 }: RoleGroupListProps) {
   return (
     <>
@@ -35,7 +47,12 @@ export function RoleGroupList({
               const key = `${keyPrefix}${item.id}`;
               return (
                 <li key={item.id}>
-                  <h4>{rule.title}</h4>
+                  <h4>
+                    {changes?.added.includes(item.id) && (
+                      <span className="new-mark">New</span>
+                    )}
+                    {rule.title}
+                  </h4>
                   {rule.whoIsAffected && (
                     <p>
                       <strong>Who is affected:</strong> {rule.whoIsAffected}
@@ -47,7 +64,7 @@ export function RoleGroupList({
                     </p>
                   )}
                   <p className="meta">
-                    Elements: {item.nodeCount}. Rule: <code>{item.id}</code>
+                    {elementsText(item, changes)} Rule: <code>{item.id}</code>
                   </p>
                   <button
                     type="button"
@@ -82,6 +99,7 @@ interface IssueGroupsProps {
   groups: SeverityGroup[];
   highlightedId: string | null;
   onToggleHighlight: ToggleHighlight;
+  changes?: GroupComparison;
 }
 
 /** Issues grouped by severity, then by role. */
@@ -89,6 +107,7 @@ export function IssueGroups({
   groups,
   highlightedId,
   onToggleHighlight,
+  changes,
 }: IssueGroupsProps) {
   return (
     <>
@@ -106,6 +125,7 @@ export function IssueGroups({
             highlightedId={highlightedId}
             keyPrefix=""
             onToggleHighlight={onToggleHighlight}
+            changes={changes}
           />
         </section>
       ))}

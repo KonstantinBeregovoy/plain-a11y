@@ -1,4 +1,5 @@
 import type { RoleGroup } from '../report/groupReport';
+import type { GroupComparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
 import { RoleGroupList } from './IssueGroups';
 
@@ -8,6 +9,7 @@ interface Props {
   onChangeShown: (shown: boolean) => void;
   highlightedId: string | null;
   onToggleHighlight: (item: ViolationItem, key: string) => void;
+  changes?: GroupComparison;
 }
 
 /**
@@ -21,6 +23,7 @@ export function AaaSection({
   onChangeShown,
   highlightedId,
   onToggleHighlight,
+  changes,
 }: Props) {
   const count = roles.reduce((sum, role) => sum + role.issues.length, 0);
   if (count === 0) return null;
@@ -44,6 +47,7 @@ export function AaaSection({
           roles={roles}
           highlightedId={highlightedId}
           keyPrefix="aaa:"
+          changes={changes}
           onToggleHighlight={onToggleHighlight}
         />
       )}
