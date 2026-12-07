@@ -20,13 +20,14 @@ What you get:
 - The role that should handle the task: design, content or code. The list can be filtered by role.
 - Highlighting of the problem element right on the page.
 - The result stays when you close the window and open it again on the same page, until the page changes. Press “Check page” to check again.
+- Check the same page again, also after a reload, and see what changed since the previous check: what was fixed, what is new and what is still there. The copied report shows the same.
 - The extension icon shows the number of elements with issues after a check, or a yellow mark when only items for a manual review or AAA recommendations are left (nothing when nothing is found).
 - Three separate groups: issues, items that need a manual review, and optional AAA recommendations.
 - A Markdown report with checkboxes in one click: paste it into a ticket.
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
-Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see. Our own checks only ever ask for a manual review.
+Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, or a button or link named only by the title inside its icon. Our own checks only ever ask for a manual review.
 
 The interface and the dictionary are in English only for now.
 
@@ -47,12 +48,13 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.2:
+Version 0.2.3:
 
 ```
-- Three checks of the text cursor in text fields. A page that leaves the cursor alone gets nothing. A page that changes it gets an item under "Needs manual review", never an issue: the cursor made invisible, a cursor color that stands out less than 3:1 from the field, and a cursor that the page animates itself.
-- The check runs axe-core 4.14.1 instead of 4.14.0, a release with bug fixes only and the same rules. Some results for contrast and target size can change, in either direction.
-- The privacy policy covers both versions, Chrome and Firefox. No change in what the extension does.
+- A check for buttons and links whose only name is the title inside their icon. Some screen readers do not read that title, so such a button or link gets an item under "Needs manual review", never an issue.
+- Clearer advice for buttons that show only an icon, and for images inside buttons and links.
+- Check the same page again, also after a reload, and see what was fixed, what is new and what is still there since the previous check. The copied report shows the same.
+- Privacy: the last check of a tab is kept in browser memory until the tab is closed, to compare the next check with it. Nothing is sent anywhere.
 ```
 
 ## Notes for the reviewer (paste into the form)

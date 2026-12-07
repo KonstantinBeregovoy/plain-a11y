@@ -15,6 +15,7 @@ Who it is for: designers, content editors, PMs and QA people without deep knowle
 - The summary line counts elements and shows three groups: issues, items for a manual review and AAA recommendations (for example “Issues found: 8 (5 kinds)”).
 - After a check the icon shows the number of elements with issues on that tab, or a yellow “!” when there are no issues but there are items for a manual review or AAA recommendations. Nothing is shown when nothing is found, because an automated check cannot say that a page is accessible. The number goes away when the tab loads another page.
 - The popup keeps the last result of the tab in the memory of the browser (`storage.session`). Closing and opening the window on the same page shows it again; loading another page, closing the tab or closing the browser removes it, and “Check page” checks again.
+- A new check of the same page in the same tab, also after a reload, is compared with the previous one: the popup and the copied report say what was fixed, what is new and what is still there. The previous check is kept in the same memory until the tab is closed.
 - The “Copy report” button puts a Markdown report with checkboxes on the clipboard, ready to paste into a ticket.
 
 ## Install
@@ -50,7 +51,7 @@ For Firefox (version 140 or newer) run `npm run build:firefox` and load `.output
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 33 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, no network, the popup page with axe) |
+| `npm run test:e2e` | Builds, then runs 44 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, no network, the popup page with axe) |
 | `npm run icons` | Regenerates the 16, 48 and 128 px icons from `scripts/icon.svg` |
 | `npm run dev` | Development build with reload |
 
@@ -91,7 +92,7 @@ Repository layout:
 
 Writing and maintaining your own accessibility rules is expensive and risky: it is easy to be wrong and to produce false positives. axe-core is a widely accepted open-source engine that has been maintained for years and runs entirely in the browser. The extension only makes its result understandable to a non-technical person. The axe-core version is pinned to an exact number in `package.json`, because the set of rules changes between versions and the dictionary relies on it. Update it deliberately and run the dictionary tests.
 
-A few things axe does not look at are added as our own checks (from stage 28, `tasks/TASK-28.md`). They are written as axe rules (`src/content/ownRules.ts`), so they run in the same check and show on the page the same way, and they only ever go to “Needs manual review”: a text field whose cursor is made transparent, a cursor with its own color below 3:1 against the field, and a cursor that the page animates itself.
+A few things axe does not look at are added as our own checks (from stage 28, `tasks/TASK-28.md` and `tasks/TASK-30.md`). They are written as axe rules (`src/content/ownRules.ts`), so they run in the same check and show on the page the same way, and they only ever go to “Needs manual review”: a text field whose cursor is made transparent, a cursor with its own color below 3:1 against the field, a cursor that the page animates itself, and a button or link whose only name is the title inside its SVG icon.
 
 ### Why Manifest V3
 
@@ -104,7 +105,7 @@ It is the format the Chrome Web Store requires for new extensions. It also enfor
 - “Show on page” works for elements in the page and in open shadow DOM, including nested shadow roots. Elements in closed shadow roots cannot be reached, and issues inside iframes are not found at all, because the content of iframes is not checked. If an issue ever points into a frame, its button is disabled and the reason is written next to it. An element with no visible area (for example an empty icon link) is shown through its nearest visible parent, and the popup says so. An element that is not drawn at all (in the page head, or hidden with no visible parent) cannot be outlined, and the popup says that too. An element clipped by a parent with hidden overflow can still be outlined only partly.
 - Chrome service pages (`chrome://…`) and the Chrome Web Store cannot be checked: the browser does not let extensions in.
 - The interface, the dictionary and the report are in English only.
-- The dictionary describes every rule axe runs by default (90), plus the minimum clickable size rule (`target-size`), three AAA rules we switch on and three own checks of the text cursor, 97 in total. A rule that is not in the dictionary, for example after an axe-core update, is shown with the English axe description and the role “code”. Experimental and deprecated rules, which axe keeps off by default, are not run.
+- The dictionary describes every rule axe runs by default (90), plus the minimum clickable size rule (`target-size`), three AAA rules we switch on and four own checks (three of the text cursor, one of buttons and links named by an icon), 98 in total. A rule that is not in the dictionary, for example after an axe-core update, is shown with the English axe description and the role “code”. Experimental and deprecated rules, which axe keeps off by default, are not run.
 
 ## Website
 

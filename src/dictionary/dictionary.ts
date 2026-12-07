@@ -33,7 +33,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Blind people: a screen reader cannot tell them what the image shows.',
     howToFix:
-      'Add a short description that conveys what the image means. If the image is purely decorative, mark it as decorative.',
+      'Add a short description that conveys what the image means; in a button or link, say what it does, for example “Delete”. If the image is purely decorative, mark it as decorative, but never when it is the only content of a button or link.',
     role: 'content',
   },
   {
@@ -60,7 +60,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Blind people and voice-control users: they cannot tell what the button does.',
     howToFix:
-      'Give the button a text label, or a hidden name if it only shows an icon. The name should describe the action, for example “Close”.',
+      'Give the button a name that says what it does, for example “Close”. If it shows only an icon, give the icon image a text description, or give the button a hidden text name and hide the icon from screen readers.',
     role: 'code',
   },
   {
@@ -891,6 +891,15 @@ export const dictionary: readonly DictionaryEntry[] = [
     howToFix:
       'Make sure the cursor never changes more than three times a second and stops moving when reduced motion is on. Better still, leave the blinking to the browser.',
     role: 'design',
+  },
+  {
+    id: 'plain-svg-title-name',
+    title: 'Button or link is named only by the title inside its icon',
+    whoIsAffected:
+      'Screen reader users: some screen readers skip the title of an icon and announce just “button” or “link”.',
+    howToFix:
+      'Give the button or link its own hidden text name and hide the icon from screen readers. Or mark the icon as an image and connect it to its title, so that every screen reader reads it.',
+    role: 'code',
   },
 ];
 

@@ -4,10 +4,21 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
-## Unreleased
+## 0.2.3 - under review
+
+### Added
+- A check for buttons and links whose only name is the title inside their SVG icon. Browsers read that title, but some screen readers do not, so such a button or link gets an item under “Needs manual review”, never an issue. Text hidden with CSS does not count as a name. Buttons and links with no name at all are still reported as issues by axe-core (`tasks/TASK-30.md`).
+- Compare two checks. When the same page is checked again in the same tab, also after a reload (the part after `#` does not count), the popup says how many issues were fixed, are new and are still there, marks new problems with “New”, shows the old number of elements, and lists what was fixed. The copied report has the same (`tasks/TASK-31.md`).
 
 ### Changed
+- Clearer advice for buttons that show only an icon: the “Button has no name” text now says to give the icon image a text description, or to give the button a hidden name and hide the icon. The “Image has no text description” text says that an image in a button or link describes the action and is never marked as decorative when it is the only content.
 - The advice for text that is hard to read against its background also says to keep the same hue, so the color stays recognizable: change only how light or dark it is.
+
+### Privacy
+- The last check of each tab is also kept in the memory of the browser (`storage.session`) until the tab is closed, so that the next check of the same page can be compared with it. Nothing new is sent anywhere or written to disk, and the permissions are the same three. The privacy policy says so.
+
+### Internal
+- A test page with the ways a button or link can get its name from an icon (`tests/fixtures/button-names.html`), with unit and browser tests.
 
 ## 0.2.2 - 2026-12-01
 
