@@ -9,7 +9,7 @@ One page with the numbers and claims that the drafts use, and the command that p
 | First commit of the extension | 27 October 2026 | `git log --reverse --format=%ad --date=short \| head -1` |
 | In the Chrome Web Store | 30 October 2026, version 0.1.0 | the store page, see the log |
 | axe-core | 4.14.1, pinned; 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` |
-| Rules with a plain-language entry | 97 (90 default, `target-size`, 3 AAA, 3 own checks of the text cursor) | `tests/dictionary.test.ts` |
+| Rules with a plain-language entry | 98 (90 default, `target-size`, 3 AAA, 4 own checks: 3 of the text cursor, 1 of buttons and links named by an icon) | `tests/dictionary.test.ts` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | `axe-core`, `react`, `react-dom` | `package.json` |
 | Package size | about 281 KB zip (axe-core is most of it) | `npm run zip` |

@@ -6,17 +6,20 @@ import {
   isCaretHidden,
   type BackgroundLayer,
 } from './caret';
+import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28). They are review-only
- * (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues,
- * because the page may show focus another way that we cannot see without focusing
- * the field. Ids start with `plain-` so they never clash with axe rules.
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30). They are review-only
+ * (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
+ * The caret checks cannot see whether the page shows focus another way without focusing
+ * the field; the icon name check cannot know what a given screen reader announces.
+ * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
   'plain-caret-hidden',
   'plain-caret-contrast',
   'plain-caret-animation',
+  'plain-svg-title-name',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -88,6 +91,17 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-own-name',
+    evaluate: (node) => hasOtherName(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The control has a name besides the title inside its SVG icon',
+        fail: 'The only name of the control is the title inside an SVG icon without role="img"',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -130,6 +144,19 @@ const rules: Rule[] = [
       description: 'Finds text fields where the page animates the caret itself',
       help: 'A caret animated by the page must not flash fast',
       helpUrl: `${UNDERSTANDING}three-flashes-or-below-threshold.html`,
+    },
+  },
+  {
+    id: 'plain-svg-title-name',
+    selector: CONTROL_SELECTOR,
+    matches: (node) => titledSvgs(node).length > 0,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag412'],
+    all: ['plain-own-name'],
+    metadata: {
+      description: 'Finds buttons and links whose only name is the title inside an SVG icon that has no role="img"',
+      help: 'A button or link should not be named only by the title inside its icon',
+      helpUrl: `${UNDERSTANDING}name-role-value.html`,
     },
   },
 ];
