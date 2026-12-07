@@ -12,7 +12,7 @@ Date: 2026-10-27
 
 ## Content
 
-- [ ] Critical: Image has no text description. How to fix: Add a short description that conveys what the image means. If the image is purely decorative, mark it as decorative.
+- [ ] Critical: Image has no text description. How to fix: Add a short description that conveys what the image means; in a button or link, say what it does, for example “Delete”. If the image is purely decorative, mark it as decorative, but never when it is the only content of a button or link.
 - [ ] Serious: Link has no meaningful text. How to fix: Write link text that says where the link leads. Avoid bare “click here” or “read more”.
 
 ## Code
