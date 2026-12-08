@@ -27,7 +27,7 @@ What you get:
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
-Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, or a button or link named only by the title inside its icon. Our own checks only ever ask for a manual review.
+Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, a button or link named only by the title inside its icon, a form field labelled only by the hint text inside it, or a password field that password managers cannot fill. Our own checks only ever ask for a manual review.
 
 The interface and the dictionary are in English only for now.
 
@@ -55,6 +55,7 @@ Version 0.2.3:
 - Clearer advice for buttons that show only an icon, for images inside buttons and links, and for text that is hard to read against its background.
 - Check the same page again, also after a reload, and see what was fixed, what is new and what is still there since the previous check. The copied report shows the same.
 - Privacy: the last check of a tab is kept in browser memory until the tab is closed, to compare the next check with it. Nothing is sent anywhere.
+- Checks for form fields: a field labelled only by the hint text inside it, a format like DD/MM/YYYY written only inside the field, and password and sign-in fields that password managers cannot fill. They only ever ask for a manual review.
 ```
 
 ## Notes for the reviewer (paste into the form)

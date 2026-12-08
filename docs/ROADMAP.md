@@ -22,10 +22,12 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30 and 31
+## Done: stages 28, 30, 31, 32 and 33
 
 | Stage | What |
 | --- | --- |
+| 32 | Two review-only checks for placeholders: a field whose only name is its placeholder, and a format or rule given only in the placeholder (recognised by its shape, not by words). See `tasks/TASK-32.md`. |
+| 33 | Two review-only checks for sign-in forms: a password field without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the name field before it without `username`. See `tasks/TASK-33.md`. |
 | 28 | The first own checks: three review-only rules for the text cursor (made transparent, its own color below 3:1, animated by the page). See `tasks/TASK-28.md`. |
 | 30 | A review-only check for buttons and links named only by the title inside their SVG icon, and clearer advice for icon buttons in the dictionary. See `tasks/TASK-30.md`. |
 | 31 | Compare two checks: a new check of the same page in the same tab, also after a reload, says what was fixed, what is new and what is still there, in the popup and in the report. See `tasks/TASK-31.md`. |
@@ -55,9 +57,7 @@ All of these are finished. The results and deviations are at the end of each tas
 ## Next: important features (in this order)
 
 1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
-2. **Forms: a placeholder used as the label, and a format hint in the placeholder.** axe accepts a placeholder as the name of a field, but the placeholder disappears when the person starts typing. Two review-only checks. See `tasks/TASK-32.md`.
-3. **Forms: password and sign-in fields without autocomplete.** Password managers cannot fill or save them. Two review-only checks. See `tasks/TASK-33.md`.
-4. **Focus indicator removed (plan first).** An element that gets keyboard focus while nothing visible changes. The ways to find it all have a cost (style sheets from other addresses cannot be read; focusing elements changes the page), so the owner chooses first. Plan and open questions: `tasks/TASK-34.md`.
+2. **Focus indicator removed (plan first).** An element that gets keyboard focus while nothing visible changes. The ways to find it all have a cost (style sheets from other addresses cannot be read; focusing elements changes the page), so the owner chooses first. Plan and open questions: `tasks/TASK-34.md`.
 
 ## Backlog (not now)
 

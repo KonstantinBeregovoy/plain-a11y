@@ -8,6 +8,8 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 
 ### Added
 - A check for buttons and links whose only name is the title inside their SVG icon. Browsers read that title, but some screen readers do not, so such a button or link gets an item under “Needs manual review”, never an issue. Text hidden with CSS does not count as a name. Buttons and links with no name at all are still reported as issues by axe-core (`tasks/TASK-30.md`).
+- Checks of form fields, all under “Needs manual review”, never issues. axe-core accepts the grey hint text inside a field (the placeholder) as its label, but it disappears as soon as a person types: a field labelled only by it, and a format or rule like “DD/MM/YYYY” or “At least 8 characters” written only there, now get an item. Search fields are left out. The hint is recognised by its shape (digits, masks like “DD/MM/YYYY”, filler like “___”), not by words, so it works in any language (`tasks/TASK-32.md`).
+- Password fields without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the sign-in name field before a password without `autocomplete="username"`, get an item too: password managers cannot fill or save them. axe-core's own autocomplete rule looks only at fields that already have the attribute (`tasks/TASK-33.md`).
 - Compare two checks. When the same page is checked again in the same tab, also after a reload (the part after `#` does not count), the popup says how many issues were fixed, are new and are still there, marks new problems with “New”, shows the old number of elements, and lists what was fixed. The copied report has the same (`tasks/TASK-31.md`).
 
 ### Changed
@@ -19,6 +21,8 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 
 ### Internal
 - A test page with the ways a button or link can get its name from an icon (`tests/fixtures/button-names.html`), with unit and browser tests.
+- A test page with form fields, placeholders and sign-in forms (`tests/fixtures/forms.html`), with unit and browser tests.
+- A plan for a check of a removed focus indicator, with the options and open questions for the owner (`tasks/TASK-34.md`). The roadmap has a backlog item with more ideas for form and focus checks.
 
 ## 0.2.2 - 2026-12-01
 
