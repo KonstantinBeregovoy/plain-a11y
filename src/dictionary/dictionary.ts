@@ -901,6 +901,42 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Give the button or link its own hidden text name and hide the icon from screen readers. Or mark the icon as an image and connect it to its title, so that every screen reader reads it.',
     role: 'code',
   },
+  {
+    id: 'plain-placeholder-label',
+    title: 'Field is labelled only by the hint text inside it',
+    whoIsAffected:
+      'People with memory or attention difficulties and people with low vision: the hint disappears as soon as they type, and it is often too pale to read.',
+    howToFix:
+      'Put a visible label next to the field that stays there while people type. Use the text inside the field only for an example, if at all.',
+    role: 'design',
+  },
+  {
+    id: 'plain-placeholder-hint',
+    title: 'Format or rule is written only inside the field',
+    whoIsAffected:
+      'People with memory or attention difficulties: the format, such as a date pattern or a password rule, disappears as soon as they start typing.',
+    howToFix:
+      'Write the format or the rule as visible text next to the field, for example under the label. Ask developers to connect that text to the field so that screen readers read it too.',
+    role: 'content',
+  },
+  {
+    id: 'plain-password-autocomplete',
+    title: 'Password field does not tell password managers what it is',
+    whoIsAffected:
+      'People who rely on a password manager, for example because of memory difficulties or slow typing: the browser cannot fill in or save the password.',
+    howToFix:
+      'Ask developers to mark the field as the current password on a sign-in form, as a new password on a sign-up or change form, or as a one-time code.',
+    role: 'code',
+  },
+  {
+    id: 'plain-username-autocomplete',
+    title: 'Sign-in name field does not tell password managers what it is',
+    whoIsAffected:
+      'People who rely on a password manager: it may not fill in the user name or save it together with the password.',
+    howToFix:
+      'Ask developers to mark the field before the password as the user name, also when people sign in with their email.',
+    role: 'code',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

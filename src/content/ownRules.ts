@@ -6,13 +6,17 @@ import {
   isCaretHidden,
   type BackgroundLayer,
 } from './caret';
+import { hasPasswordPurpose, hasUsernamePurpose, isPasswordField, isSignInName } from './autocomplete';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
+import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30). They are review-only
- * (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33). They are
+ * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
- * the field; the icon name check cannot know what a given screen reader announces.
+ * the field; the icon name check cannot know what a given screen reader announces; the
+ * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
+ * cannot tell a sign-in form from a sign-up form.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -20,6 +24,10 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-caret-contrast',
   'plain-caret-animation',
   'plain-svg-title-name',
+  'plain-placeholder-label',
+  'plain-placeholder-hint',
+  'plain-password-autocomplete',
+  'plain-username-autocomplete',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -102,6 +110,50 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-own-label',
+    evaluate: (node) => ownName(node) !== '',
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The field has a name besides its placeholder',
+        fail: 'The only name of the field is its placeholder, which disappears when typing starts',
+      },
+    },
+  },
+  {
+    id: 'plain-hint-outside-placeholder',
+    evaluate: (node) => hintGivenElsewhere(node),
+    metadata: {
+      impact: 'moderate',
+      messages: {
+        pass: 'The format is also given in the label or in a linked hint',
+        fail: 'The placeholder looks like a format or a rule that is not given anywhere else',
+      },
+    },
+  },
+  {
+    id: 'plain-password-purpose',
+    evaluate: (node) => hasPasswordPurpose(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The password field has autocomplete current-password, new-password or one-time-code',
+        fail: 'The password field has no autocomplete current-password, new-password or one-time-code',
+      },
+    },
+  },
+  {
+    id: 'plain-username-purpose',
+    evaluate: (node) => hasUsernamePurpose(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The sign-in name field has autocomplete username',
+        fail: 'The field before the password has no autocomplete username',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -157,6 +209,60 @@ const rules: Rule[] = [
       description: 'Finds buttons and links whose only name is the title inside an SVG icon that has no role="img"',
       help: 'A button or link should not be named only by the title inside its icon',
       helpUrl: `${UNDERSTANDING}name-role-value.html`,
+    },
+  },
+  {
+    id: 'plain-placeholder-label',
+    selector: 'input, textarea',
+    matches: isPlaceholderField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag332'],
+    all: ['plain-own-label'],
+    metadata: {
+      description: 'Finds text fields whose only name is the placeholder',
+      help: 'A field should have a label that stays visible while typing',
+      helpUrl: `${UNDERSTANDING}labels-or-instructions.html`,
+    },
+  },
+  {
+    id: 'plain-placeholder-hint',
+    selector: 'input, textarea',
+    // Fields named only by the placeholder go to plain-placeholder-label, so one field gives one item.
+    matches: (node) =>
+      isPlaceholderField(node) && ownName(node) !== '' && looksLikeHint(node.getAttribute('placeholder') ?? ''),
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag332'],
+    all: ['plain-hint-outside-placeholder'],
+    metadata: {
+      description: 'Finds placeholders that give a format or a rule which is not in the label or a linked hint',
+      help: 'A format or a rule should stay visible while typing',
+      helpUrl: `${UNDERSTANDING}labels-or-instructions.html`,
+    },
+  },
+  {
+    id: 'plain-password-autocomplete',
+    selector: 'input',
+    matches: isPasswordField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag21aa', 'wcag135'],
+    all: ['plain-password-purpose'],
+    metadata: {
+      description: 'Finds password fields without autocomplete current-password, new-password or one-time-code',
+      help: 'A password field should tell password managers what it is for',
+      helpUrl: `${UNDERSTANDING}identify-input-purpose.html`,
+    },
+  },
+  {
+    id: 'plain-username-autocomplete',
+    selector: 'input',
+    matches: isSignInName,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag21aa', 'wcag135'],
+    all: ['plain-username-purpose'],
+    metadata: {
+      description: 'Finds the sign-in name field before a password field without autocomplete username',
+      help: 'The sign-in name field should tell password managers it is the user name',
+      helpUrl: `${UNDERSTANDING}identify-input-purpose.html`,
     },
   },
 ];

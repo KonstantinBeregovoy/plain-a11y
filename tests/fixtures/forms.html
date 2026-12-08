@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Form fields with placeholders and passwords</title>
+    <!-- TASK-32 and TASK-33: placeholders used as labels or hints, and autocomplete on sign-in fields. -->
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label, p { display: block; margin-top: 16px; }
+      input, textarea, button { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px; min-width: 32px; }
+      form { margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Form fields</h1>
+
+      <h2>A placeholder used as the label</h2>
+
+      <!-- plain-placeholder-label: the placeholder is the only name. -->
+      <p><input id="ph-email" type="email" placeholder="Email" /></p>
+      <p><textarea id="ph-note" placeholder="Your message"></textarea></p>
+
+      <!-- plain-placeholder-label only, not also the hint check: one field gives one item. -->
+      <p><input id="ph-date-only" type="text" placeholder="DD/MM/YYYY" /></p>
+
+      <!-- Nothing: a visible label and a placeholder with an example. -->
+      <label for="labelled">Full name</label>
+      <input id="labelled" type="text" placeholder="Jane Smith" />
+
+      <!-- Nothing: search fields are left out. -->
+      <p><input id="search" type="search" placeholder="Search" /></p>
+      <div role="search"><input id="site-search" type="text" placeholder="Search the site" /></div>
+
+      <h2>A format or a rule in the placeholder</h2>
+
+      <!-- plain-placeholder-hint: a date mask only in the placeholder. -->
+      <label for="birth">Date of birth</label>
+      <input id="birth" type="text" placeholder="DD/MM/YYYY" />
+
+      <!-- plain-placeholder-hint: a rule with a number only in the placeholder. -->
+      <label for="code">Code from the letter</label>
+      <input id="code" type="text" placeholder="6 digits" />
+
+      <!-- plain-placeholder-hint: a date mask in another language. -->
+      <label for="birth-de" lang="de">Geburtsdatum</label>
+      <input id="birth-de" type="text" lang="de" placeholder="TT.MM.JJJJ" />
+
+      <!-- Nothing: the hint is visible and linked to the field. -->
+      <label for="linked">Start date</label>
+      <input id="linked" type="text" placeholder="DD/MM/YYYY" aria-describedby="linked-hint" />
+      <p id="linked-hint">Format: DD/MM/YYYY</p>
+
+      <!-- Nothing: the format is in the label. -->
+      <label for="in-label">Expiry date (MM/YY)</label>
+      <input id="in-label" type="text" placeholder="MM/YY" />
+
+      <!-- Nothing: a placeholder that is not a format. -->
+      <label for="city">City</label>
+      <input id="city" type="text" placeholder="London" />
+
+      <h2>Sign-in and sign-up forms</h2>
+
+      <!-- plain-username-autocomplete and plain-password-autocomplete: no autocomplete at all.
+           The hidden input in between is skipped. -->
+      <form id="login" action="#">
+        <label for="login-name">Email</label>
+        <input id="login-name" type="email" />
+        <input type="hidden" name="token" value="1" />
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" />
+        <button type="submit">Sign in</button>
+      </form>
+
+      <!-- plain-username-autocomplete and plain-password-autocomplete: autocomplete turned off. -->
+      <form id="off" action="#">
+        <label for="off-name">User name</label>
+        <input id="off-name" type="text" autocomplete="off" />
+        <label for="off-pass">Password</label>
+        <input id="off-pass" type="password" autocomplete="off" />
+        <button type="submit">Sign in</button>
+      </form>
+
+      <!-- Nothing: a sign-in form done right. -->
+      <form id="good" action="#">
+        <label for="good-name">Email</label>
+        <input id="good-name" type="email" autocomplete="username" />
+        <label for="good-pass">Password</label>
+        <input id="good-pass" type="password" autocomplete="current-password" />
+        <button type="submit">Sign in</button>
+      </form>
+
+      <!-- Nothing: a sign-up form done right, two new passwords. -->
+      <form id="signup" action="#">
+        <label for="signup-name">Your name</label>
+        <input id="signup-name" type="text" autocomplete="name" />
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" autocomplete="username" />
+        <label for="signup-pass">New password</label>
+        <input id="signup-pass" type="password" autocomplete="new-password" />
+        <label for="signup-again">Repeat the password</label>
+        <input id="signup-again" type="password" autocomplete="new-password" />
+        <button type="submit">Create account</button>
+      </form>
+
+      <!-- Nothing: the purpose words come after a section word. -->
+      <form id="section" action="#">
+        <label for="section-name">Shop account</label>
+        <input id="section-name" type="text" autocomplete="section-shop username" />
+        <label for="section-pass">Shop password</label>
+        <input id="section-pass" type="password" autocomplete="section-shop current-password" />
+        <button type="submit">Sign in to the shop</button>
+      </form>
+    </main>
+  </body>
+</html>
