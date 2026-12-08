@@ -55,6 +55,9 @@ All of these are finished. The results and deviations are at the end of each tas
 ## Next: important features (in this order)
 
 1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
+2. **Forms: a placeholder used as the label, and a format hint in the placeholder.** axe accepts a placeholder as the name of a field, but the placeholder disappears when the person starts typing. Two review-only checks. See `tasks/TASK-32.md`.
+3. **Forms: password and sign-in fields without autocomplete.** Password managers cannot fill or save them. Two review-only checks. See `tasks/TASK-33.md`.
+4. **Focus indicator removed (plan first).** An element that gets keyboard focus while nothing visible changes. The ways to find it all have a cost (style sheets from other addresses cannot be read; focusing elements changes the page), so the owner chooses first. Plan and open questions: `tasks/TASK-34.md`.
 
 ## Backlog (not now)
 
@@ -66,6 +69,14 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Firefox for Android.** After the desktop Firefox version, as its own item with its own checks: the popup on a small screen, touch, and how `activeTab` behaves there. Not part of the desktop Firefox work.
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
+- **More form and focus checks (ideas).** Collected on 8 December 2026, not decided yet:
+  - identity and contact fields (name, address, phone) without `autocomplete`; needs word lists in many languages, with a risk of false alarms;
+  - an error text that is not linked to its field (`aria-describedby`, `aria-invalid`);
+  - fields shown as invalid before the person typed anything;
+  - fields filled in by the browser and marked by colour only;
+  - a custom modal built from a `div`, and `autofocus` outside a dialog;
+  - the same text read twice by a screen reader;
+  - swipe areas and carousels that cannot be reached with the keyboard.
 - User-defined checks and check sets. Format to be agreed later. (Our own built-in checks started with stage 28.)
 
 ## Far plans
