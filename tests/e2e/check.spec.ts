@@ -69,8 +69,37 @@ test.describe('the check, through the real path', () => {
     expect(result.review[0]?.targets).toEqual(['#case-d', '#case-d2', '#case-d4', '#case-l1', '#case-l4']);
   });
 
+  test('puts placeholders used as labels or hints and sign-in fields without autocomplete into the review (TASK-32, TASK-33)', async ({ tools }) => {
+    const page = await tools.open('forms.html');
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    expect(ids(result.review)).toEqual([
+      'plain-password-autocomplete',
+      'plain-placeholder-hint',
+      'plain-placeholder-label',
+      'plain-username-autocomplete',
+    ]);
+    const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
+    expect(targets['plain-placeholder-label']).toEqual(['#ph-email', '#ph-note', '#ph-date-only']);
+    expect(targets['plain-placeholder-hint']).toEqual(['#birth', '#code', '#birth-de']);
+    expect(targets['plain-password-autocomplete']).toEqual(['#login-pass', '#off-pass']);
+    expect(targets['plain-username-autocomplete']).toEqual(['#login-name', '#off-name']);
+  });
+
+  test('finds no placeholder or autocomplete item on the other pages', async ({ tools }) => {
+    const formRules = ['plain-placeholder-label', 'plain-placeholder-hint', 'plain-password-autocomplete', 'plain-username-autocomplete'];
+    for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html', 'button-names.html']) {
+      const page = await tools.open(name);
+      const popup = await tools.popup();
+      const result = await tools.check(page, popup);
+      const all = [...result.items, ...result.review, ...result.aaa].map((item) => item.id);
+      expect(all.filter((id) => formRules.includes(id)), name).toEqual([]);
+    }
+  });
+
   test('finds no icon name to review on the other pages', async ({ tools }) => {
-    for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html']) {
+    for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html', 'forms.html']) {
       const page = await tools.open(name);
       const popup = await tools.popup();
       const result = await tools.check(page, popup);
