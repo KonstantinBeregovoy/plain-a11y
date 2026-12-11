@@ -24,7 +24,7 @@ The easy way: add Plain A11y from the [Chrome Web Store](https://chromewebstore.
 
 ## Build from source
 
-You need Node.js and npm (tested on Node.js 22).
+You need Node.js and npm (tested on Node.js 22 and 24).
 
 ```bash
 npm install

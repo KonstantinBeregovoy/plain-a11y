@@ -10,7 +10,7 @@ Thank you for looking at Plain A11y. Small, focused changes are the easiest to r
 
 ## Set up and check
 
-You need Node.js and npm (tested on Node.js 22).
+You need Node.js and npm (tested on Node.js 22 and 24).
 
 ```bash
 npm install

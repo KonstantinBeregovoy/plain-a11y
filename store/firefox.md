@@ -63,7 +63,9 @@ Version 0.2.3:
 ```
 Plain A11y is built from the attached sources with WXT (Vite) and unmodified axe-core 4.14.1 (MPL-2.0, in package-lock.json).
 
-Build (tested with Node.js 22 and npm 10):
+Build environment: macOS (any OS with Node.js should work). Tested with Node.js 24.21 and npm 11.19; install Node.js from https://nodejs.org (npm comes with it).
+
+Build:
 1. npm ci
 2. npm run build:firefox
 The output is in .output/firefox-mv3 and is identical, file by file, to the uploaded package.
