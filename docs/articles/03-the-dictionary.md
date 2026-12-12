@@ -1,5 +1,5 @@
 ---
-title: '94 accessibility rules in plain language, and the tests behind them'
+title: '102 accessibility rules in plain language, and the tests behind them'
 description: 'How the plain-language dictionary of Plain A11y is written: who is affected, how to fix it, which role, and the tests that fail when it falls behind axe-core.'
 date: 2026-11-07
 kind: article
@@ -8,7 +8,7 @@ featured: false
 draft: true
 ---
 
-The dictionary is the part of Plain A11y that people actually read. The engine finds the problem. The dictionary says what it means. It has 94 entries today, and this is how they are written and kept honest.
+The dictionary is the part of Plain A11y that people actually read. The engine finds the problem. The dictionary says what it means. It has 102 entries today, and this is how they are written and kept honest.
 
 ## One entry
 
@@ -24,13 +24,13 @@ Technical words are replaced by plain ones: “vector graphic” instead of SVG,
 
 I did not write the list from memory. axe-core can tell you its rules (`axe.getRules()`), and each rule carries tags, including a category such as `cat.aria` or `cat.forms`. The dictionary was written category by category, in four parts: aria (24 rules), then semantics, keyboard and structure (23), then text alternatives, name-role-value and forms (18), then the rest (15). Each part came with a test that every rule of the category has an entry.
 
-The last part came with a test that matters more than the others: **the set of ids in the dictionary must equal the set of rules axe runs by default, plus the few we turn on ourselves** (`target-size` and three AAA rules). The test fails on a missing rule and on an extra one.
+The last part came with a test that matters more than the others: **the set of ids in the dictionary must equal the set of rules axe runs by default, plus the few we turn on ourselves** (`target-size` and three AAA rules, and now my own checks too). The test fails on a missing rule and on an extra one.
 
-The numbers today: axe-core 4.14.0 has 105 rules, 90 of them on by default. Five are deprecated and off. Six experimental rules are off and written down in the roadmap to be re-checked at the next update. So the dictionary has 90 + 1 + 3 = 94 entries.
+The numbers today: axe-core 4.14.1 has 105 rules, 90 of them on by default. Five are deprecated and off. Six experimental rules are off and written down in the roadmap to be re-checked once a month. Versions 0.2.2 and 0.2.3 also added eight checks of my own, added to axe as extra rules: three for the text cursor, one for buttons and links named only by the title inside their icon, two for placeholders and two for sign-in fields. They only ever ask for a manual review. So the dictionary has 90 + 1 + 3 + 8 = 102 entries.
 
 ## The version is pinned, and why
 
-That test is the reason the axe version is pinned to an exact number. If a new axe adds a rule, an unpinned dependency would turn the test red on a day nobody planned for. With the pin, updating axe is a decision: bump the version, see which rules appeared, write their entries, then merge.
+That test is the reason the axe version is pinned to an exact number. If a new axe adds a rule, an unpinned dependency would turn the test red on a day nobody planned for. With the pin, updating axe is a decision: bump the version, see which rules appeared, write their entries, then merge. The update from 4.14.0 to 4.14.1 in November went that way: the same 105 rules, so no entry had to change.
 
 ## Who should fix it
 

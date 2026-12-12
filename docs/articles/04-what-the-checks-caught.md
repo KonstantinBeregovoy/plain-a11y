@@ -8,7 +8,7 @@ featured: false
 draft: true
 ---
 
-Plain A11y has more than a hundred tests. Most of the useful discoveries in this project did not come from them. They came from loading the built extension into a real Chromium and looking at what happened. Here are ten, in the order they happened. Each one was found by a check, not by reading the code.
+Plain A11y has more than 270 tests. Most of the useful discoveries in this project did not come from them. They came from loading the built extension into a real Chromium and looking at what happened. Here are ten, in the order they happened. Each one was found by a check, not by reading the code.
 
 ## 1. A permission nobody asked for
 
@@ -54,6 +54,6 @@ My first manual run showed that “Show on page” did not outline every element
 
 ## What I take from it
 
-Unit tests answer “does the code do what I wrote?”. A real browser answers “does the product do what I promised?”. They are different questions, and the second one is the one users ask.
+Unit tests answer “does the code do what I wrote?”. A real browser answers “does the product do what I promised?”. They are different questions, and the second one is the one users ask. The list did not stop at ten: when I built the Firefox version, only a run in a real Firefox showed that it reports an address change on a single-page site in a different way from Chrome, so the kept result and the number on the icon stayed after the page had changed. It is fixed, with a unit test.
 
 Two rules came out of this work. Do not say that something is checked unless you ran it. And when a check disagrees with a test, believe the browser first and then find out why the test was blind.

@@ -51,7 +51,7 @@ For Firefox (version 140 or newer) run `npm run build:firefox` and load `.output
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 44 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, no network, the popup page with axe) |
+| `npm run test:e2e` | Builds, then runs 46 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, no network, the popup page with axe) |
 | `npm run icons` | Regenerates the 16, 48 and 128 px icons from `scripts/icon.svg` |
 | `npm run dev` | Development build with reload |
 

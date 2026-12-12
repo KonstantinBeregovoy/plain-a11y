@@ -1,6 +1,6 @@
 ---
 title: 'Accessibility reports are written for developers'
-description: 'I built a free Chrome extension that tells designers, editors and PMs what is wrong on a page, who it affects, how to fix it and whose job it is.'
+description: 'I built a free extension for Chrome and Firefox that tells designers, editors and PMs what is wrong on a page, who it affects, how to fix it and whose job it is.'
 date: 2026-11-03
 kind: post
 tags: ['accessibility']
@@ -16,7 +16,7 @@ Those people fix most accessibility problems. Contrast is a design decision. Mis
 
 ## What I built
 
-Plain A11y is a Chrome extension. You open a page, press “Check page”, and for every problem it tells you:
+Plain A11y is a browser extension for Chrome and desktop Firefox. You open a page, press “Check page”, and for every problem it tells you:
 
 - what is wrong, in plain words;
 - who it affects;
@@ -28,11 +28,11 @@ Here is one real entry. The rule is `image-alt`:
 
 > **Image has no text description.** Who is affected: blind people. A screen reader cannot tell them what the image shows. How to fix: add a short description that conveys what the image means. If the image is purely decorative, mark it as decorative.
 
-You can outline the problem element on the page, filter the list by role, and copy the whole report as a Markdown checklist that pastes straight into a ticket.
+You can outline the problem element on the page, filter the list by role, and copy the whole report as a Markdown checklist that pastes straight into a ticket. After you fix something, check the page again: it tells you what was fixed, what is new and what is still there.
 
 ## What I did not build
 
-I did not write my own accessibility rules. That is expensive and easy to get wrong. The checking is done by [axe-core](https://github.com/dequelabs/axe-core), the open-source engine behind many accessibility tools. The extension only changes what the result looks like: 94 rules, each with a title, who is affected, how to fix it and a role.
+I did not write my own accessibility engine. That is expensive and easy to get wrong. The checking is done by [axe-core](https://github.com/dequelabs/axe-core), the open-source engine behind many accessibility tools. The extension mostly changes what the result looks like: 102 rules, each with a title, who is affected, how to fix it and a role. Eight of them are small checks of my own, for things the engine does not catch, such as a text cursor that is hard to see or a field whose only label is its grey hint text. They never add to the count of problems; they only ask a person to look.
 
 ## Three promises
 
@@ -44,13 +44,13 @@ I did not write my own accessibility rules. That is expensive and easy to get wr
 
 ## Try it, read it
 
-It is free and open source (MIT). The [Chrome Web Store page](https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb), the [website](https://a11y-ext.bereg.dev) and the [source code](https://github.com/KonstantinBeregovoy/plain-a11y) are all public.
+It is free and open source (MIT). The [Chrome Web Store page](https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb), the [Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/), the [website](https://a11y-ext.bereg.dev) and the [source code](https://github.com/KonstantinBeregovoy/plain-a11y) are all public.
 
 This is the first of seven posts:
 
 1. Why it exists (this one).
 2. How it is built: the architecture and the limits that shaped it.
-3. The dictionary: 94 rules in plain language, and the tests that keep it honest.
+3. The dictionary: 102 rules in plain language, and the tests that keep it honest.
 4. Ten things my tests missed and a real browser found.
 5. How the whole thing was made with an AI coding agent, including the times the agent was wrong.
 6. How I test a Chrome extension in a real browser.
