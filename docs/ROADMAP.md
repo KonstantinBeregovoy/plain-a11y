@@ -32,6 +32,13 @@ All of these are finished. The results and deviations are at the end of each tas
 | 30 | A review-only check for buttons and links named only by the title inside their SVG icon, and clearer advice for icon buttons in the dictionary. See `tasks/TASK-30.md`. |
 | 31 | Compare two checks: a new check of the same page in the same tab, also after a reload, says what was fixed, what is new and what is still there, in the popup and in the report. See `tasks/TASK-31.md`. |
 
+## Done: stages 26 and 27
+
+| Stage | What |
+| --- | --- |
+| 26 | Plain A11y for desktop Firefox 140 or newer, built from the same code. See `tasks/TASK-26.md` and `docs/FIREFOX.md`. |
+| 27 | One version number for two stores (0.2.1) and the release routine for the Chrome Web Store and addons.mozilla.org. See `tasks/TASK-27.md`. |
+
 ## Done: stages 22 to 25
 
 | Stage | What |
@@ -65,8 +72,7 @@ All of these are finished. The results and deviations are at the end of each tas
 
 - **Manual checklist** for what automation cannot check (tab order, meaning of alt text, form clarity, captions). The state would be kept in `storage`. Needs more thought first.
 - **Check the content of iframes.** Same-origin frames are probably possible. Cross-origin frames likely need more than `activeTab`, which conflicts with the minimal-permissions principle. Needs a practical test.
-- **Firefox.** WXT can build for it. Keep the code portable meanwhile: use the `browser` API, avoid Chrome-only calls. Plan: after the Chrome version is accepted into the store and before the big new features, so new features are tested in both browsers.
-- **Firefox for Android.** After the desktop Firefox version, as its own item with its own checks: the popup on a small screen, touch, and how `activeTab` behaves there. Not part of the desktop Firefox work.
+- **Firefox for Android.** After the desktop Firefox version (done: stages 26 and 27, on addons.mozilla.org since 0.2.1), as its own item with its own checks: the popup on a small screen, touch, and how `activeTab` behaves there. Not part of the desktop Firefox work.
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
 - **More form and focus checks (ideas).** Collected on 8 December 2026, not decided yet:

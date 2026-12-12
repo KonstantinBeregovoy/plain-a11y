@@ -1,29 +1,29 @@
 # Project log
 
-State of the project on 29 October 2026, the decisions behind it, and verifiable facts for writing about it. Facts come from the repository and from checks that can be run again; where a number was measured by a script outside the repository, the script is named.
+State of the project on 11 December 2026 (the status table; the rest was first written on 29 October 2026), the decisions behind it, and verifiable facts for writing about it. Facts come from the repository and from checks that can be run again; where a number was measured by a script outside the repository, the script is named.
 
 ## Where things stand
 
 | Part | State |
 | --- | --- |
-| Extension (this repository) | Stages 1 to 25 are done in the repository. Version 0.2.0 (toolbar badge, stage 19; the popup keeps the last result of a tab, stage 23; counts of elements, three groups and the yellow mark, stage 24) is in the Chrome Web Store since 2 November 2026. 165 Vitest tests and 33 browser tests. The popup header shows the AA logo. All commits are authored by the owner with the GitHub noreply address. |
-| Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`. 45 tests. |
+| Extension (this repository) | Version 0.2.3 is in both stores: on addons.mozilla.org since 10 December 2026 and in the Chrome Web Store since 11 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. 231 Vitest tests and 44 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
+| Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`, so the Cloudflare check on a pull request branch always fails; only `main` builds. 105 tests. |
 | GitHub | Both repositories are public (made public on 29 October 2026). `main` is protected in both by a ruleset: changes only through a pull request, no force-push, no deletion (0 approvals, because the owner is the only maintainer; the owner merges). Two-factor authentication is on for the owner's account. The history was rewritten on 29 October 2026: every commit now uses `16078757+KonstantinBeregovoy@users.noreply.github.com`, no personal email is left in the history. |
 | Name | “Plain A11y” checked by search: no exact match in Chrome Web Store, Firefox Add-ons, npm, PyPI. Close names: Plainwork (Accessibility Report), Omi A11Y, A11Y Audit, A11yTrail. The mark “A11Y” exists in the US (class 42), see the log below. WIPO and USPTO were not searched directly. |
 | Contact | `contact@bereg.dev` (Cloudflare Email Routing to the owner's mailbox, tested). It is in the privacy policy (`PRIVACY.md` and the website) and in `store/listing.md`. |
-| Chrome Web Store | Live in the store on 30 October 2026: https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb . The website links to it. |
+| Chrome Web Store | Live since 30 October 2026: https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb . Version 0.2.3 since 11 December 2026. The website links to it. |
 | Project card | Done: the page of the project in the `bereg.dev` portfolio (`src/content/projects/plain-a11y.md`). |
-| Firefox | Not started. It is in the roadmap. |
+| Firefox | Live on addons.mozilla.org since version 0.2.1 (14 November 2026): https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/ . Desktop Firefox 140 or newer; version 0.2.3 since 10 December 2026. How to build and send it: `docs/FIREFOX.md`. Firefox for Android is not checked yet. |
 | Testing by a person with a screen reader and a keyboard | First short run done on 29 October (logo, check, highlight). The full list in `docs/a11y-checklist.md` is not done. It is planned after publishing. |
 
 ### What is left, in order
 
-1. Release 0.2.0 (`tasks/TASK-22.md`, with the changes of `tasks/TASK-23.md` and `tasks/TASK-24.md`): the owner tries the build by hand in a real Chrome, merges the pull request of the extension, builds the zip, uploads `plain-a11y-0.2.0-chrome.zip` to the store, updates the full description from `store/listing.md` and submits it. The website pull request with the new privacy text is merged **on the day the version is approved**, not before (a merge deploys the site at once).
-2. After the store approves it: put the approval date on 0.2.0 in `CHANGELOG.md` and on the website page `/changelog` (`tasks/TASK-25.md`), look at the store page, install from the store in a normal profile and repeat the quick check; then a `v0.2.0` tag and a GitHub release with the zip (the owner decides).
+1. Each release follows the routine for two stores in `tasks/TASK-27.md`: merge, build the archives from `main`, upload them to both stores, date the version in `CHANGELOG.md` and on the website when a store approves it, then a tag and a GitHub release with the archives.
+2. After a release: install from each store in a normal profile and repeat the quick check.
 3. The owner's full manual check with a keyboard, NVDA and VoiceOver, and the real cases of “Show on page” that still miss (page, issue, what happens; the issue template in `.github/ISSUE_TEMPLATE/` collects them), then fixes.
 4. The article series (`docs/articles/`, seven drafts, `FACTS.md`): re-check the numbers, add covers, publish after the release.
 5. Turn on secret scanning, push protection and Dependabot alerts in both repositories (the owner's settings).
-6. Next stages (see `docs/ROADMAP.md`): Firefox, check a selected block, compare two checks.
+6. Next stages: see “Next” in `docs/ROADMAP.md`.
 
 ### What only the owner can do
 
@@ -53,7 +53,7 @@ State of the project on 29 October 2026, the decisions behind it, and verifiable
 | Axe-core version and rules | 4.14.0, 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.getRules().length)"` |
 | Rules with a plain-language entry | 94 (90 by default, `target-size`, and 3 AAA rules) | `tests/dictionary.test.ts` |
 | Source | 25 files, about 2,700 lines of TypeScript, TSX and CSS | `git ls-files src` |
-| Tests | 165 Vitest tests and 33 browser tests (`npm run test:e2e`); 102 more in the website repository | `npm run test` |
+| Tests | 231 Vitest tests and 44 browser tests (`npm run test:e2e`); 105 more in the website repository | `npm run test` |
 | Package size | 281 KB zip, of which the axe-core content script is 653 KB unpacked | `npm run zip` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | axe-core, react, react-dom | `package.json` |
