@@ -23,7 +23,7 @@ One page with the numbers and claims that the drafts use, and the command that p
 | Fact | Value | How to check |
 | --- | --- | --- |
 | Unit and component tests (Vitest) | 231, about 3,000 lines | `npm run test` |
-| Browser tests (Playwright) | 46 in Chromium, about 800 lines, 12.5 s for the whole run (`README.md` and `docs/PROJECT_LOG.md` still say 44) | `npm run test:e2e`, `npx playwright test --list` |
+| Browser tests (Playwright) | 46 in Chromium, about 800 lines, 12.5 s for the whole run | `npm run test:e2e`, `npx playwright test --list` |
 | Website tests | 105 | `npm test` in the site repository |
 | Popup states audited with axe in a real browser | 14 (7 states, light and dark), plus others for review and AAA: 0 violations (not re-checked on 12 December 2026: scripts outside the repository). The browser tests still run axe on the popup page in light and dark: 0 violations | `docs/PROJECT_LOG.md`, `tests/e2e/popup.spec.ts` |
 | Website audit | 4 pages, widths 1280 and 320, light and dark: 16 runs, 0 violations, no sideways scroll (not re-checked on 12 December 2026; the site has 5 pages now, the changelog page came later) | a script outside the repository, see part 7 |
