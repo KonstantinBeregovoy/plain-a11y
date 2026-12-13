@@ -35,6 +35,10 @@ Suggestion before the decision: **D**, with a short experiment first on five to 
 - One item per element: “Focus is not visible on this element”, role design, with the selector so that “Show on page” works.
 - An element whose style could not be read (a transition still running, an element that moved away) is a review item too, with the text “cannot tell”.
 
+## Owner's answers (13 December 2026)
+- Question 1: option **A** (read the page's style sheets, never move focus). Planned for release 0.2.5 (`docs/ROADMAP.md`). The details of option A above stay as written; every finding goes to the manual review.
+- Question 2 does not apply to option A. Questions 3 to 5 are still open: answer them at the start of the task.
+
 ## Questions for the owner
 1. Which option: A, B, C, D or F?
 2. If B, C or D: is it acceptable that a check moves focus on the page and may open menus or run the page's handlers? Until now our checks never change the page.

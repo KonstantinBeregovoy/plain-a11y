@@ -21,9 +21,9 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 1. Each release follows the routine for two stores in `tasks/TASK-27.md`: merge, build the archives from `main`, upload them to both stores, date the version in `CHANGELOG.md` and on the website when a store approves it, then a tag and a GitHub release with the archives.
 2. After a release: install from each store in a normal profile and repeat the quick check.
 3. The owner's full manual check with a keyboard, NVDA and VoiceOver, and the real cases of “Show on page” that still miss (page, issue, what happens; the issue template in `.github/ISSUE_TEMPLATE/` collects them), then fixes.
-4. The article series (`docs/articles/`, seven drafts, `FACTS.md`): re-check the numbers, add covers, publish after the release.
+4. The article series (`docs/articles/`, seven drafts, `FACTS.md`, numbers as of 12 December 2026): add covers, publish one by one on bereg.dev (none is there yet) with a LinkedIn teaser. To do first: the owner sends the links of the posts about Plain A11y already on LinkedIn, so that one list shows what is published and what is not. No post about 0.2.4 is written yet.
 5. Turn on secret scanning, push protection and Dependabot alerts in both repositories (the owner's settings).
-6. Next stages: see “Next” in `docs/ROADMAP.md`.
+6. Next stages: see “Next” and “Website” in `docs/ROADMAP.md` (on 13 December 2026: release 0.2.5 with more own checks, then 0.2.6 with export and a manual checklist; on the website, pull requests #18 and #19 are open).
 
 ### What only the owner can do
 
