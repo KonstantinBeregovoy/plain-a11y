@@ -1,6 +1,6 @@
 ---
 title: 'How Plain A11y is built: three parts and a list of no'
-description: 'A Chrome extension with a popup, a service worker and a content script, and the hard limits that decided its shape: three permissions, no network.'
+description: 'A browser extension with a popup, a service worker and a content script, and the hard limits that decided its shape: three permissions, no network.'
 date: 2026-11-05
 kind: article
 tags: ['frontend', 'accessibility']
@@ -34,7 +34,7 @@ A Manifest V3 extension is not one program. It is three, in different places, an
    ◀──────────── CheckResponse { items, review, aaa } ──────────────┘
 ```
 
-**The popup** is a React interface. It shows the result, groups it by severity and by role, looks up the plain-language text for each rule, and builds the Markdown report. It holds the settings (the role filter and whether the AAA block is shown) in `storage.local`. The service worker keeps the last result of each tab in `storage.session`, which lives in the memory of the browser, so that the window shows it again when you reopen it on the same page.
+**The popup** is a React interface. It shows the result, groups it by severity and by role, looks up the plain-language text for each rule, and builds the Markdown report. It holds the settings (the role filter and whether the AAA block is shown) in `storage.local`. The service worker keeps the last result of each tab in `storage.session`, which lives in the memory of the browser, so that the window shows it again when you reopen it on the same page. It also keeps the last check of the tab until the tab is closed, so that the next check of the same page, also after a reload, can say what was fixed, what is new and what is still there.
 
 **The service worker** is the go-between. It finds the active tab, makes sure the content script is there, forwards the request and returns the answer. It also holds a small piece of state: which tab currently has a highlight, so it can remove it when the popup closes.
 
@@ -57,6 +57,7 @@ The content script runs axe with a small set of options:
 - `preload: false`, so axe does not download the page's stylesheets and media. This was another hidden network path.
 - `target-size` turned on. It is the WCAG 2.2 AA rule about the size of click targets, off by default in axe.
 - Three AAA rules turned on, for a separate, optional block.
+- Eight checks of my own, added to axe as extra rules: the text cursor, buttons and links named only by the title inside their icon, placeholders, and sign-in fields that do not tell a password manager what they are. Their results always go to “Needs manual review”.
 
 Then one function turns the raw axe result into three lists:
 
@@ -72,7 +73,7 @@ axe-core knows a rule by its id and gives a technical description. The popup doe
 
 ## The number on the icon
 
-After a check, the service worker also puts a number on the icon of that tab: the number of elements with issues, in red. When there are no issues but there are items for a manual review or AAA recommendations, it shows a yellow “!”. When nothing is found the icon stays empty on purpose: a “0” or a green mark could be read as “passed”, and the extension must never say that. It is a few calls to the browser (`action.setBadgeText` and the colors) and needs no new permission. Chrome removes the number again when the tab loads another page, but not when a single-page site changes the address, so the service worker also listens for the tab starting to load and clears the icon and the kept result (part 6).
+After a check, the service worker also puts a number on the icon of that tab: the number of elements with issues, in red. When there are no issues but there are items for a manual review or AAA recommendations, it shows a yellow “!”. When nothing is found the icon stays empty on purpose: a “0” or a green mark could be read as “passed”, and the extension must never say that. It is a few calls to the browser (`action.setBadgeText` and the colors) and needs no new permission. Chrome removes the number again when the tab loads another page, but not when a single-page site changes the address, so the service worker also listens for the tab starting to load and clears the icon and the kept result (part 6). Firefox reports such a change in a different way, and the same listener now handles both.
 
 ## Highlighting without leaving a trace
 
@@ -84,8 +85,10 @@ When the popup closes, Chrome drops a port that the popup keeps open, and the se
 
 ## The toolchain
 
-[WXT](https://wxt.dev) builds the extension, React 19 renders the popup, TypeScript is strict (no `any`, no `@ts-ignore`), Vitest runs the tests. The zip for the store is about 280 KB, and most of it is axe-core. The runtime dependencies are `axe-core`, `react` and `react-dom`. That is all.
+[WXT](https://wxt.dev) builds the extension, React 19 renders the popup, TypeScript is strict (no `any`, no `@ts-ignore`), Vitest runs the tests. The zip for each store is about 290 KB, and most of it is axe-core. The runtime dependencies are `axe-core`, `react` and `react-dom`. That is all.
+
+The same code is also built for desktop Firefox, with the same three permissions. There the service worker runs as a background script; the code is the same.
 
 ## What I would tell someone starting the same thing
 
-Write the “no” list before the first line of code, and make each item a test. Read the built output, not only the source. And keep the part that touches the page as small as possible: here it is about 250 lines in three files (the run options, the message handler and the highlighter), and the rest of the product lives in the popup, where it is easy to test.
+Write the “no” list before the first line of code, and make each item a test. Read the built output, not only the source. And keep the part that touches the page as small as possible: here it is about 890 lines in eight files (the run options, the message handler, the highlighter and my own checks), and the rest of the product lives in the popup, where it is easy to test.

@@ -8,7 +8,7 @@ featured: false
 draft: true
 ---
 
-Unit tests with jsdom told me again and again that the code was fine. A real Chromium told me, several times, that the product was not. Part 4 of this series has the stories. This post is about the setup that turned my hand-run checks into tests in the repository: 19 of them, about five seconds in total. And about the part I care about most: how I made sure they can fail.
+Unit tests with jsdom told me again and again that the code was fine. A real Chromium told me, several times, that the product was not. Part 4 of this series has the stories. This post is about the setup that turned my hand-run checks into tests in the repository: 19 of them at first, about five seconds in total, and 46 today, about 13 seconds for the whole run. And about the part I care about most: how I made sure they can fail.
 
 ## The problem with testing an extension
 
@@ -37,6 +37,7 @@ Reading the badge uses the service worker itself: `chrome.action.getBadgeText({ 
 - The badge shows the number of elements with issues of that tab only, a yellow “!” when only a manual review or AAA recommendations are left, is empty for a clean page, and is gone after the tab loads another page, also after `pushState` and a `#fragment` change.
 - During a check, no request leaves the browser except to the local server and the extension itself.
 - The popup page has no axe violations in the light and the dark scheme.
+- My own checks put their items into the manual review, not into the issues, and a second check of the same page lists what was fixed, what is new and what is still there, also after a reload.
 
 One small trap: the markup is read once before and once after, never in between. Chrome leaves an empty `style=""` on an element if the attribute was not read between a change and its removal, and a test that reads in between would hide exactly that defect. I learned that the hard way (part 4, story 5).
 
@@ -61,7 +62,7 @@ With the listener that resets the badge on navigation removed on purpose, the ba
 
 ## What they do not cover
 
-One Chromium version (an older Chrome for Testing, driven by a newer Playwright), no Windows or Linux, no continuous integration, no screen reader. If a future Chrome stops resetting the badge, the test will say so. The tests are a safety net for the things I have been burned by, not a proof that the extension is accessible.
+One Chromium version (the Chrome for Testing build that Playwright installs), no Firefox (its build was checked once in a real Firefox, by a script outside the repository), no Windows or Linux, no continuous integration, no screen reader. If a future Chrome stops resetting the badge, the test will say so. The tests are a safety net for the things I have been burned by, not a proof that the extension is accessible.
 
 ## If you want to copy it
 

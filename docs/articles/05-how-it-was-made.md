@@ -1,6 +1,6 @@
 ---
 title: 'How I built an extension with an AI agent, mistakes included'
-description: 'One specification, 24 task files, acceptance criteria and a real browser. How Plain A11y was made, and the times the agent was wrong.'
+description: 'One specification, 34 task files, acceptance criteria and a real browser. How Plain A11y was made, and the times the agent was wrong.'
 date: 2026-11-09
 kind: article
 tags: ['ai-tooling', 'accessibility']
@@ -18,7 +18,7 @@ I did not describe the product in one long prompt. I wrote a small set of files 
 - **`AGENTS.md`**: a short list of rules for the agent. Read the spec and the task before you start. Do only that stage. Do not add features, dependencies or files beyond the task. Do not invent APIs: look in the documentation or in `node_modules`. Write tests together with the code. Strict TypeScript. Small commits. Report what was done, which commands ran, and what is unresolved.
 - **A task file per stage** in `tasks/`: a goal, steps, acceptance criteria, a “do not” list, and at the end a results section where the agent writes what it did, where it deviated and what it is unsure about.
 
-There are 24 task files now. They run from the base (a popup that runs axe) through the dictionary (four parts), the “Needs manual review” section, the AAA block, shadow DOM, the nearest-visible-parent highlight, the English translation of the process files, the toolbar badge, the browser tests, the removal of code that a test showed was not needed, the kept result of a tab, and the counts in three groups.
+There are 34 task files now. They run from the base (a popup that runs axe) through the dictionary (four parts), the “Needs manual review” section, the AAA block, shadow DOM, the nearest-visible-parent highlight, the English translation of the process files, the toolbar badge, the browser tests, the removal of code that a test showed was not needed, the kept result of a tab, the counts in three groups, the changelog, the Firefox version and its release in two stores, eight checks beyond axe-core, and the comparison of two checks. Two of them are plans with no code yet.
 
 ## One stage at a time
 
@@ -63,4 +63,4 @@ It also cannot tell me what to build. The idea (accessibility reports in plain l
 - Keep `main` behind a pull request, even if you are the only maintainer. For the website, a merge is a deploy, and reading a diff first costs one minute.
 - Read the built output, not only the source.
 
-The project is free and open source: [the extension](https://github.com/KonstantinBeregovoy/plain-a11y), [the website](https://a11y-ext.bereg.dev) and [the Chrome Web Store page](https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb). The task files are in the repository, so you can read the process itself.
+The project is free and open source: [the extension](https://github.com/KonstantinBeregovoy/plain-a11y), [the website](https://a11y-ext.bereg.dev), [the Chrome Web Store page](https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb) and [the Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/). The task files are in the repository, so you can read the process itself.

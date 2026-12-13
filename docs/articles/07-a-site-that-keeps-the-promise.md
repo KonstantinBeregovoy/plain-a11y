@@ -12,7 +12,7 @@ The extension promises that nothing leaves your browser. A website for it that l
 
 ## What it is
 
-Plain HTML and CSS, no framework, no build step. The folder `public/` is deployed as Cloudflare Workers static assets to `a11y-ext.bereg.dev`, and every merge to `main` deploys. It has four pages: the home page, the privacy policy, the license and a 404 page. The design follows my own site (dark “Engineering Blueprint”, IBM Plex), with the fonts served from the site itself.
+Plain HTML and CSS, no framework, no build step. The folder `public/` is deployed as Cloudflare Workers static assets to `a11y-ext.bereg.dev`, and every merge to `main` deploys. It has five pages: the home page, the changelog, the privacy policy, the license and a 404 page. The design follows my own site (dark “Engineering Blueprint”, IBM Plex), with the fonts served from the site itself.
 
 ## A policy that allows almost nothing
 
@@ -27,7 +27,7 @@ A test checks the policy: strict default, no `unsafe-inline`, no `unsafe-eval`.
 
 For search engines and for assistants that answer questions, the site has:
 
-- a canonical address on every page, and Open Graph and Twitter card data with a real 1200×630 image;
+- a canonical address on every page except the 404 page, and Open Graph and Twitter card data with a real 1200×630 image;
 - structured data in JSON-LD: the app as `SoftwareApplication` (free, with its author) and a `FAQPage`. A test compares the questions and answers in the JSON-LD with the visible text of the page, word for word, because markup that says something the page does not say is worse than none. There is no rating and no review in it, because there are none;
 - `sitemap.xml`, `robots.txt`, `security.txt` and a short `llms.txt` with a summary and links.
 
@@ -37,7 +37,7 @@ A JSON-LD block is a `<script>` tag, and my test for “no scripts” had to lea
 
 ## The audit, and what it cannot say
 
-I ran axe on the live pages in a real Chromium: four pages, widths 1280 and 320, light and dark scheme, 16 runs. Zero violations. But axe also said “incomplete” for 143 elements of the home page: a faint drawing grid in the background made it unable to decide the contrast. Instead of ignoring that, I switched the grid off in the test and measured the 44 remaining cases by hand: the lowest ratio was 6.9 to 1, and 4.5 is the requirement. An empty “incomplete” list is the goal, but an “incomplete” list you have looked at is acceptable.
+I ran axe on the live pages in a real Chromium: four pages (the changelog page came later), widths 1280 and 320, light and dark scheme, 16 runs. Zero violations. But axe also said “incomplete” for 143 elements of the home page: a faint drawing grid in the background made it unable to decide the contrast. Instead of ignoring that, I switched the grid off in the test and measured the 44 remaining cases by hand: the lowest ratio was 6.9 to 1, and 4.5 is the requirement. An empty “incomplete” list is the goal, but an “incomplete” list you have looked at is acceptable.
 
 ## Two mistakes
 
