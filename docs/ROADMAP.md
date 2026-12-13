@@ -64,8 +64,27 @@ All of these are finished. The results and deviations are at the end of each tas
 
 ## Next: important features (in this order)
 
-1. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`.
-2. **Focus indicator removed (plan first).** An element that gets keyboard focus while nothing visible changes. The ways to find it all have a cost (style sheets from other addresses cannot be read; focusing elements changes the page), so the owner chooses first. Plan and open questions: `tasks/TASK-34.md`.
+The order was agreed with the owner on 13 December 2026 (after a review of other accessibility tools, ideas only). Each release is one set of own checks or one feature, with its own task file.
+
+1. **Release 0.2.5: more checks of our own.** All review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
+   - **Focus indicator removed** (WCAG 2.4.7). The owner chose option A of `tasks/TASK-34.md` on 13 December 2026: read the page's own style sheets for `outline: none` or `outline: 0` on `:focus` or `:focus-visible` (and rules without a focus state that reach focusable elements, and `style` attributes), cleared when the same rule or a later one draws a replacement (box shadow, border, background, underline); `:focus:not(:focus-visible)` is never counted. Focus is never moved. Style sheets from other addresses cannot be read: say so as “cannot tell”. Questions 3 to 5 of TASK-34 are still open.
+   - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
+   - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
+   - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.
+   - **Form field border below 3:1** (WCAG 1.4.11): a text field whose border and background both stand out less than 3:1 from what is around it.
+2. **Release 0.2.6: the result outside the popup.**
+   - Export the result as CSV and as JSON, next to the Markdown report.
+   - Copy one finding as a ticket.
+   - A manual checklist for what automation cannot check (from the backlog): needs a decision on where its state is kept.
+3. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
+
+## Website (plain-a11y-site)
+
+1. **Open pull requests, merge in this order:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps) and #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage). #19 is stacked on #18.
+2. **After Bereg DS draws the corner ticks of cards and the line under section heads without large pseudo-elements** (a task given in the Bereg DS chat on 13 December 2026): `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, check the home page with Plain A11y (expected: 0 texts to review instead of 50, 45 on a phone) and update the accessibility statement.
+3. **A page for every rule**, made from the dictionary: what it checks, who is affected, how to fix it, the role and the WCAG criterion, with a list page grouped by WCAG principle. Decide how the pages are made without a build step (a script that writes the HTML, committed like the Bereg DS copy).
+4. **A public test page with planted problems and an answer key**, made from the fixture pages, so that anyone can see what the extension finds (idea).
+5. The accessibility statement is dated: run the check again and update the table when a page changes.
 
 ## Backlog (not now)
 
@@ -78,12 +97,12 @@ All of these are finished. The results and deviations are at the end of each tas
 - **Next/previous element** when one issue affects several elements.
 - **More form and focus checks (ideas).** Collected on 8 December 2026, not decided yet:
   - identity and contact fields (name, address, phone) without `autocomplete`; needs word lists in many languages, with a risk of false alarms;
-  - an error text that is not linked to its field (`aria-describedby`, `aria-invalid`);
   - fields shown as invalid before the person typed anything;
   - fields filled in by the browser and marked by colour only;
   - a custom modal built from a `div`, and `autofocus` outside a dialog;
   - the same text read twice by a screen reader;
   - swipe areas and carousels that cannot be reached with the keyboard.
+- **Choose what to check:** the WCAG level (A, AA, AAA) and optional best-practice rules, as a setting (idea, 13 December 2026).
 - User-defined checks and check sets. Format to be agreed later. (Our own built-in checks started with stage 28.)
 
 ## Far plans
@@ -97,6 +116,8 @@ Done by the agent at the start of a month, or when the owner asks. Each change f
 1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the notes for the reviewer in `store/firefox.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
 2. **Experimental axe rules** (the table below): has any of them lost the `experimental` tag?
 3. **Browser support of the CSS properties our own checks read** (the second table below). Look up their status in Web Platform Baseline (https://webstatus.dev). When a property becomes Baseline, the check that reads it may be widened.
+4. **The laws page of the website** (`public/laws.html` in plain-a11y-site, checked on 13 December 2026). Open each source again. Watch for: EN 301 549 V4.1.1 (WCAG 2.2 AA) cited in the Official Journal of the EU, the ADA Title II dates (26 April 2027 and 2028), new rules in Canada and the UK. Update the text and the date on the page.
+5. **Bereg DS.** `npm view bereg-ds version` against the version pinned in plain-a11y-site. A new version: `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, a look at the pages, and a pull request.
 
 Last recheck: 28 November 2026 (axe-core 4.14.0 → 4.14.1, the same 105 rules, the same six experimental rules).
 

@@ -35,6 +35,10 @@ Suggestion before the decision: **D**, with a short experiment first on five to 
 - One item per element: “Focus is not visible on this element”, role design, with the selector so that “Show on page” works.
 - An element whose style could not be read (a transition still running, an element that moved away) is a review item too, with the text “cannot tell”.
 
+## Owner's answers (13 December 2026)
+- Question 1: option **A** (read the page's style sheets, never move focus). Planned for release 0.2.5 (`docs/ROADMAP.md`). Another tool that does the same reads `outline: none` or `outline: 0` in rules for `:focus` or `:focus-visible`, in rules without a focus state that reach something Tab lands on, and in `style` attributes; clears a rule that draws a replacement itself, or when a later rule gives the same elements a visible indicator; never counts `:focus:not(:focus-visible)`; and sends everything to review, because sheets from other addresses cannot be read and an indicator can be drawn in ways a scan does not follow (`:focus-within` on a parent). Ideas only.
+- Question 2 does not apply to option A. Questions 3 to 5 are still open: answer them at the start of the task.
+
 ## Questions for the owner
 1. Which option: A, B, C, D or F?
 2. If B, C or D: is it acceptable that a check moves focus on the page and may open menus or run the page's handlers? Until now our checks never change the page.
