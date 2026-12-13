@@ -4,7 +4,7 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
-## 0.2.4 - under review
+## 0.2.4 - 2026-12-13
 
 ### Fixed
 - The check for an invisible text cursor also finds a cursor made transparent with newer color syntax, such as `oklch(… / 0)` or `color-mix()` with `transparent`. Before, such a cursor got the item for a cursor that is hard to see, with “cannot tell” behind it. A cursor or a field background in such a color is now measured for contrast too (`tasks/TASK-35.md`).
