@@ -48,14 +48,12 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.3:
+Version 0.2.4:
 
 ```
-- A check for buttons and links whose only name is the title inside their icon. Some screen readers do not read that title, so such a button or link gets an item under "Needs manual review", never an issue.
-- Clearer advice for buttons that show only an icon, for images inside buttons and links, and for text that is hard to read against its background.
-- Check the same page again, also after a reload, and see what was fixed, what is new and what is still there since the previous check. The copied report shows the same.
-- Privacy: the last check of a tab is kept in browser memory until the tab is closed, to compare the next check with it. Nothing is sent anywhere.
-- Checks for form fields: a field labelled only by the hint text inside it, a format like DD/MM/YYYY written only inside the field, and password and sign-in fields that password managers cannot fill. They only ever ask for a manual review.
+- The check for an invisible text cursor also finds a cursor made transparent with newer color syntax, such as oklch() or color-mix(). A cursor or a field background in such a color is now measured for contrast too.
+- The check for a text cursor animated by the page speaks only when the page really animates the cursor. A cursor that simply does not blink is fine and no longer gets an item. An animated cursor is now found in Firefox too.
+- The advice for an animated text cursor speaks about the system setting for cursor blinking and about reduced motion, not about flashing content.
 ```
 
 ## Notes for the reviewer (paste into the form)
