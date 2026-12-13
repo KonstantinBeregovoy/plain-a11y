@@ -4,6 +4,21 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## 0.2.4 - under review
+
+### Fixed
+- The check for an invisible text cursor also finds a cursor made transparent with newer color syntax, such as `oklch(… / 0)` or `color-mix()` with `transparent`. Before, such a cursor got the item for a cursor that is hard to see, with “cannot tell” behind it. A cursor or a field background in such a color is now measured for contrast too (`tasks/TASK-35.md`).
+- The check for a text cursor animated by the page speaks only when the page really animates the cursor color. Turning off the blinking alone (`caret-animation: manual`) gives a cursor that stands still, which is fine, so it no longer gets an item. An animation of the cursor color without it is now found, in Firefox too.
+
+### Changed
+- The advice for an animated text cursor speaks about the system setting for cursor blinking and about reduced motion. It no longer links the cursor to flashing content (WCAG 2.3.1): that criterion counts flashes of a large area, and a cursor is far too small for it.
+
+### Privacy
+- No change: the same three permissions, nothing is sent anywhere.
+
+### Internal
+- The test page with styled text cursors has fields for these cases, with unit and browser tests.
+
 ## 0.2.3 - 2026-12-10
 
 ### Added

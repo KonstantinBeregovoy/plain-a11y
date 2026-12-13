@@ -22,13 +22,14 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30, 31, 32 and 33
+## Done: stages 28, 30, 31, 32, 33 and 35
 
 | Stage | What |
 | --- | --- |
 | 32 | Two review-only checks for placeholders: a field whose only name is its placeholder, and a format or rule given only in the placeholder (recognised by its shape, not by words). See `tasks/TASK-32.md`. |
 | 33 | Two review-only checks for sign-in forms: a password field without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the name field before it without `username`. See `tasks/TASK-33.md`. |
 | 28 | The first own checks: three review-only rules for the text cursor (made transparent, its own color below 3:1, animated by the page). See `tasks/TASK-28.md`. |
+| 35 | The text cursor checks read every color format (a transparent `oklch()` or `color-mix()` cursor is found, a modern color is measured), and the animation check speaks only when the page animates the cursor color. Released as 0.2.4. See `tasks/TASK-35.md`. |
 | 30 | A review-only check for buttons and links named only by the title inside their SVG icon, and clearer advice for icon buttons in the dictionary. See `tasks/TASK-30.md`. |
 | 31 | Compare two checks: a new check of the same page in the same tab, also after a reload, says what was fixed, what is new and what is still there, in the popup and in the report. See `tasks/TASK-31.md`. |
 
@@ -106,7 +107,7 @@ A row is added here with each own check that reads a CSS property which is not y
 | Property | Used by | Status on the last recheck |
 | --- | --- | --- |
 | `caret-color` | `plain-caret-hidden`, `plain-caret-contrast` | Read in all browsers we support. No change needed. |
-| `caret-animation` | `plain-caret-animation` | Not Baseline. The source article (16 November 2026) says Chromium only; Chromium 156 of the browser tests reads it without a flag. Where a browser does not know it, the check finds nothing. |
+| `caret-animation` | not read since stage 35 | Not Baseline. `plain-caret-animation` now reads the running animations of a field (`getAnimations()`), which every browser we support has, so it works in Firefox too. `manual` alone only stops the blinking and is not reported. |
 | `caret-shape` | not checked yet | Not Baseline. The source article says Chromium behind a flag; Chromium 156 reads it. Recheck whether a `block` or `underscore` caret needs a check (its contrast against the covered text). |
 
 ## Experimental axe rules: recheck later

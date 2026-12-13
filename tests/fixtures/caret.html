@@ -9,6 +9,12 @@
       input, textarea, [contenteditable] { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 24px; }
       .dark { background: #1a1a1a; color: #ffffff; padding: 8px; }
       .dark input { background: #1a1a1a; color: #ffffff; border-color: #aaaaaa; }
+      @keyframes blink { 50% { caret-color: transparent; } }
+      @keyframes glow { from { box-shadow: 0 0 0 0 #555555; } to { box-shadow: 0 0 0 2px #555555; } }
+      #note { caret-animation: manual; animation: blink 1s step-end infinite; }
+      #blink { animation: blink 1s step-end infinite; }
+      #still { caret-animation: manual; }
+      #glow { animation: glow 2s ease-in-out infinite alternate; }
     </style>
   </head>
   <body>
@@ -23,9 +29,25 @@
       <label for="hidden">Code from the message</label>
       <input id="hidden" type="text" style="caret-color: transparent" />
 
+      <!-- plain-caret-hidden (TASK-35): transparent in modern color syntax. -->
+      <label for="oklch-hidden">Cursor in oklch, fully transparent</label>
+      <input id="oklch-hidden" type="text" style="caret-color: oklch(0.5 0.1 30 / 0)" />
+
+      <!-- plain-caret-hidden (TASK-35): computes to color(srgb 0 0 0 / 0). -->
+      <label for="mix-hidden">Cursor mixed with transparent</label>
+      <input id="mix-hidden" type="text" style="caret-color: color-mix(in srgb, red, transparent 100%)" />
+
       <!-- plain-caret-contrast: a pale caret (#dddddd) on a white field, 1.36:1. -->
       <label for="pale">Pale cursor</label>
       <input id="pale" type="email" style="caret-color: #dddddd" />
+
+      <!-- plain-caret-contrast (TASK-35): a pale oklch caret (about #eeeeee) on white, read through the canvas. -->
+      <label for="oklch-pale">Pale oklch cursor</label>
+      <input id="oklch-pale" type="text" style="caret-color: oklch(0.95 0 0)" />
+
+      <!-- Passes (TASK-35): a dark blue oklch caret on white. -->
+      <label for="oklch-blue">Blue oklch cursor</label>
+      <input id="oklch-blue" type="text" style="caret-color: oklch(0.4 0.2 260)" />
 
       <!-- Passes: a red caret (#cc0000) on white, 5.89:1. -->
       <label for="red">Red cursor</label>
@@ -37,9 +59,21 @@
         <input id="dark" type="text" style="caret-color: #333333" />
       </div>
 
-      <!-- plain-caret-animation: the page animates the caret itself. -->
+      <!-- plain-caret-animation: the page turns off the blinking and animates the caret color itself. -->
       <label for="note">Note</label>
-      <textarea id="note" style="caret-animation: manual"></textarea>
+      <textarea id="note"></textarea>
+
+      <!-- plain-caret-animation (TASK-35): the caret color is animated without caret-animation. -->
+      <label for="blink">Blinking cursor</label>
+      <input id="blink" type="text" />
+
+      <!-- Passes (TASK-35): caret-animation: manual and no animation is a cursor that does not blink. -->
+      <label for="still">Still cursor</label>
+      <textarea id="still"></textarea>
+
+      <!-- Passes (TASK-35): an animation of another property does not touch the caret. -->
+      <label for="glow">Glowing field</label>
+      <input id="glow" type="text" />
 
       <!-- Passes: an editable region with the caret in the text color. -->
       <p id="editable-label">Editable text</p>

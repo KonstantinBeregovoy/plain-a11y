@@ -1,6 +1,7 @@
 /**
- * Pure helpers for the caret checks (TASK-28). They work on computed style values,
- * so they can be tested without a browser.
+ * Pure helpers for the caret checks (TASK-28, TASK-35). They work on computed style values,
+ * so they can be tested without a browser. Colors other than `rgb()` and `rgba()` are read
+ * through a `ColorReader` that the content script gives (a 1×1 canvas).
  */
 
 export interface Rgba {
@@ -29,6 +30,38 @@ export function parseRgb(value: string): Rgba | null {
     a = alpha.endsWith('%') ? Number(alpha.slice(0, -1)) / 100 : Number(alpha);
   }
   return { r: Number(r), g: Number(g), b: Number(b), a };
+}
+
+/**
+ * Reads the alpha of a color written as a function, from the text after `/`:
+ * `color(srgb 0 0 0 / 0)`, `oklch(0.5 0.1 30 / 50%)`. No `/` means opaque.
+ * Null for anything that is not a single color function.
+ */
+export function parseAlpha(value: string): number | null {
+  const match = /^[a-z-]+\(([^()]*)\)$/i.exec(value.trim());
+  if (match === null) return null;
+  const inside = match[1] ?? '';
+  const slash = inside.lastIndexOf('/');
+  if (slash === -1) return 1;
+  const alpha = inside.slice(slash + 1).trim();
+  if (!/^[\d.]+%?$/.test(alpha)) return null;
+  return alpha.endsWith('%') ? Number(alpha.slice(0, -1)) / 100 : Number(alpha);
+}
+
+/** Turns any color the browser knows into sRGB, or null. In the browser: a 1×1 canvas. */
+export type ColorReader = (value: string) => Rgba | null;
+
+/**
+ * Reads a computed color: `rgb()` and `rgba()` as text, any other form through the reader,
+ * with the alpha taken from the text, so that it does not depend on canvas rounding.
+ */
+export function readColor(value: string, reader?: ColorReader): Rgba | null {
+  const rgb = parseRgb(value);
+  if (rgb !== null) return rgb;
+  const alpha = parseAlpha(value);
+  const read = reader?.(value) ?? null;
+  if (alpha === null || read === null) return null;
+  return { ...read, a: alpha };
 }
 
 /** Puts a color with transparency over an opaque one. */
@@ -69,11 +102,11 @@ const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
  * outwards, mixed until one is opaque; white when none is. Null when it cannot be known:
  * a background image or gradient, or a color in a format we do not read.
  */
-export function backgroundBehind(layers: readonly BackgroundLayer[]): Rgba | null {
+export function backgroundBehind(layers: readonly BackgroundLayer[], reader?: ColorReader): Rgba | null {
   const colors: Rgba[] = [];
   for (const layer of layers) {
     if (layer.backgroundImage !== 'none') return null;
-    const color = parseRgb(layer.backgroundColor);
+    const color = readColor(layer.backgroundColor, reader);
     if (color === null) return null;
     if (color.a === 0) continue;
     colors.push(color);
@@ -82,9 +115,12 @@ export function backgroundBehind(layers: readonly BackgroundLayer[]): Rgba | nul
   return colors.reduceRight<Rgba>((under, color) => flatten(color, under), WHITE);
 }
 
-/** True when the caret is fully transparent, so nobody can see where the text goes. */
+/**
+ * True when the caret is fully transparent, so nobody can see where the text goes.
+ * Only the alpha matters, so any color function is read without a canvas.
+ */
 export function isCaretHidden(caretColor: string): boolean {
-  return parseRgb(caretColor)?.a === 0;
+  return (parseRgb(caretColor)?.a ?? parseAlpha(caretColor)) === 0;
 }
 
 /**
@@ -98,9 +134,11 @@ export function caretContrastResult(
   caretColor: string,
   textColor: string,
   background: Rgba | null,
+  reader?: ColorReader,
 ): boolean | undefined {
-  const caret = parseRgb(caretColor);
-  const text = parseRgb(textColor);
+  if (caretColor.trim() === textColor.trim()) return true;
+  const caret = readColor(caretColor, reader);
+  const text = readColor(textColor, reader);
   if (caret === null || text === null) return undefined;
   if (caret.a === 0 || sameColor(caret, text)) return true;
   if (background === null) return undefined;
@@ -108,7 +146,17 @@ export function caretContrastResult(
   return contrastRatio(seen, background) >= MIN_CARET_CONTRAST;
 }
 
-/** True when the site turns off the browser's own caret blinking to animate the caret itself. */
-export function isCaretAnimationManual(caretAnimation: string): boolean {
-  return caretAnimation.trim() === 'manual';
+/** One keyframe as `getKeyframes()` gives it: property names in camel case. */
+export type Keyframe = Readonly<Record<string, unknown>>;
+
+/**
+ * True when one of the running animations of a field changes the caret color.
+ * `caret-animation: manual` alone only stops the blinking and is fine; an animation of
+ * another property does not touch the caret.
+ */
+export function animatesCaretColor(animations: readonly (readonly Keyframe[])[]): boolean {
+  return animations.some((keyframes) => {
+    const values = new Set(keyframes.filter((frame) => 'caretColor' in frame).map((frame) => String(frame.caretColor)));
+    return values.size > 1;
+  });
 }

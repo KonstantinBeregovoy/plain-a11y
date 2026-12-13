@@ -1,16 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import {
+  animatesCaretColor,
   backgroundBehind,
   caretContrastResult,
   contrastRatio,
-  isCaretAnimationManual,
   isCaretHidden,
+  parseAlpha,
   parseRgb,
+  readColor,
+  type ColorReader,
 } from '../src/content/caret';
 import { OWN_RULE_IDS, OWN_RULES_SPEC } from '../src/content/ownRules';
 
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
 const NONE = 'none';
+
+/** Stands in for the canvas: knows a few modern colors, as Chromium 156 draws them. */
+const fakeCanvas: ColorReader = (value) => {
+  const known: Record<string, [number, number, number]> = {
+    'oklch(0.95 0 0)': [238, 238, 238],
+    'oklch(0.4 0.2 260)': [0, 54, 177],
+    'oklch(0.5 0.1 30 / 0)': [0, 0, 0],
+    'lab(100 0 0)': [255, 255, 255],
+  };
+  const rgb = known[value];
+  return rgb === undefined ? null : { r: rgb[0], g: rgb[1], b: rgb[2], a: 1 };
+};
 
 describe('parseRgb', () => {
   it('reads the computed forms of a color', () => {
@@ -22,6 +37,34 @@ describe('parseRgb', () => {
   it('gives null for anything it does not read', () => {
     expect(parseRgb('auto')).toBeNull();
     expect(parseRgb('color(srgb 1 0 0)')).toBeNull();
+  });
+});
+
+describe('parseAlpha', () => {
+  it('reads the alpha after the slash of any color function', () => {
+    expect(parseAlpha('color(srgb 0 0 0 / 0)')).toBe(0);
+    expect(parseAlpha('oklch(0.5 0.1 30 / 0)')).toBe(0);
+    expect(parseAlpha('lab(50 20 30 / 50%)')).toBe(0.5);
+    expect(parseAlpha('oklch(0.9 0 0)')).toBe(1);
+  });
+
+  it('gives null for anything that is not one color function', () => {
+    expect(parseAlpha('auto')).toBeNull();
+    expect(parseAlpha('color-mix(in srgb, oklch(0.5 0 0), transparent)')).toBeNull();
+    expect(parseAlpha('oklch(0.5 0 0 / none)')).toBeNull();
+  });
+});
+
+describe('readColor', () => {
+  it('reads rgb() as text and other forms through the reader, with the alpha from the text', () => {
+    expect(readColor('rgb(1, 2, 3)', fakeCanvas)).toEqual({ r: 1, g: 2, b: 3, a: 1 });
+    expect(readColor('oklch(0.95 0 0)', fakeCanvas)).toEqual({ r: 238, g: 238, b: 238, a: 1 });
+    expect(readColor('oklch(0.5 0.1 30 / 0)', fakeCanvas)?.a).toBe(0);
+  });
+
+  it('gives null without a reader or for a color the reader does not know', () => {
+    expect(readColor('oklch(0.95 0 0)')).toBeNull();
+    expect(readColor('oklch(0.1 0 0)', fakeCanvas)).toBeNull();
   });
 });
 
@@ -55,6 +98,11 @@ describe('backgroundBehind', () => {
     });
   });
 
+  it('reads a modern background color through the reader', () => {
+    expect(backgroundBehind([{ backgroundColor: 'lab(100 0 0)', backgroundImage: NONE }], fakeCanvas)).toEqual(WHITE);
+    expect(backgroundBehind([{ backgroundColor: 'lab(100 0 0)', backgroundImage: NONE }])).toBeNull();
+  });
+
   it('gives up on an image or a gradient', () => {
     expect(
       backgroundBehind([{ backgroundColor: 'rgb(255, 255, 255)', backgroundImage: 'linear-gradient(red, blue)' }]),
@@ -69,6 +117,15 @@ describe('caret checks', () => {
     expect(isCaretHidden('rgba(0, 0, 0, 0.4)')).toBe(false);
   });
 
+  it('finds a transparent caret in any color function, as Chromium computes it', () => {
+    // color-mix(in srgb, red, transparent 100%) computes to color(srgb 0 0 0 / 0).
+    expect(isCaretHidden('color(srgb 0 0 0 / 0)')).toBe(true);
+    expect(isCaretHidden('oklch(0.5 0.1 30 / 0)')).toBe(true);
+    expect(isCaretHidden('oklch(0.5 0.1 30 / 0%)')).toBe(true);
+    expect(isCaretHidden('oklch(0.5 0.1 30)')).toBe(false);
+    expect(isCaretHidden('oklch(0.5 0.1 30 / 0.4)')).toBe(false);
+  });
+
   it('leaves a caret in the text color to the text contrast rule', () => {
     expect(caretContrastResult('rgb(200, 200, 200)', 'rgb(200, 200, 200)', WHITE)).toBe(true);
   });
@@ -81,6 +138,15 @@ describe('caret checks', () => {
     expect(caretContrastResult('rgb(149, 149, 149)', 'rgb(0, 0, 0)', WHITE)).toBe(false);
   });
 
+  it('measures a modern caret color through the reader', () => {
+    expect(caretContrastResult('oklch(0.95 0 0)', 'rgb(0, 0, 0)', WHITE, fakeCanvas)).toBe(false);
+    expect(caretContrastResult('oklch(0.4 0.2 260)', 'rgb(0, 0, 0)', WHITE, fakeCanvas)).toBe(true);
+    // The same text as the text color is left to the text contrast rule, whatever the form.
+    expect(caretContrastResult('oklch(0.95 0 0)', 'oklch(0.95 0 0)', WHITE)).toBe(true);
+    // Without a reader a modern color cannot be measured.
+    expect(caretContrastResult('oklch(0.95 0 0)', 'rgb(0, 0, 0)', WHITE)).toBeUndefined();
+  });
+
   it('counts the transparency of a caret against its background', () => {
     expect(caretContrastResult('rgba(0, 0, 0, 0.2)', 'rgb(0, 0, 0)', WHITE)).toBe(false);
   });
@@ -90,11 +156,16 @@ describe('caret checks', () => {
     expect(caretContrastResult('rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)', WHITE)).toBe(true);
   });
 
-  it('finds a caret animated by the page', () => {
-    expect(isCaretAnimationManual('manual')).toBe(true);
-    expect(isCaretAnimationManual('auto')).toBe(false);
-    // A browser that does not know the property gives an empty value.
-    expect(isCaretAnimationManual('')).toBe(false);
+  it('finds a caret color animated by the page, and nothing else', () => {
+    const blink = [{ caretColor: 'rgb(0, 0, 0)' }, { caretColor: 'rgba(0, 0, 0, 0)' }, { caretColor: 'rgb(0, 0, 0)' }];
+    const glow = [{ boxShadow: 'none' }, { boxShadow: '0 0 4px red' }];
+    const same = [{ caretColor: 'rgb(0, 0, 0)' }, { caretColor: 'rgb(0, 0, 0)' }];
+    expect(animatesCaretColor([blink])).toBe(true);
+    expect(animatesCaretColor([glow, blink])).toBe(true);
+    // caret-animation: manual with no animation: no running animations at all.
+    expect(animatesCaretColor([])).toBe(false);
+    expect(animatesCaretColor([glow])).toBe(false);
+    expect(animatesCaretColor([same])).toBe(false);
   });
 });
 
