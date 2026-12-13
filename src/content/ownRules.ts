@@ -1,17 +1,19 @@
 import type { Check, Rule, Spec } from 'axe-core';
 import {
+  animatesCaretColor,
   backgroundBehind,
   caretContrastResult,
-  isCaretAnimationManual,
   isCaretHidden,
   type BackgroundLayer,
+  type Keyframe,
+  type Rgba,
 } from './caret';
 import { hasPasswordPurpose, hasUsernamePurpose, isPasswordField, isSignInName } from './autocomplete';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-35). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
@@ -62,6 +64,36 @@ function backgroundLayers(node: Element): BackgroundLayer[] {
   return layers;
 }
 
+let canvasContext: CanvasRenderingContext2D | null | undefined;
+
+/**
+ * Reads any color the browser knows as sRGB by drawing it on a 1×1 canvas that never
+ * enters the page. Null for a value that is not a color or when there is no canvas.
+ */
+function canvasColor(value: string): Rgba | null {
+  if (!CSS.supports('color', value)) return null;
+  if (canvasContext === undefined) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    canvasContext = canvas.getContext('2d', { willReadFrequently: true });
+  }
+  if (canvasContext === null) return null;
+  canvasContext.clearRect(0, 0, 1, 1);
+  canvasContext.fillStyle = value;
+  canvasContext.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = canvasContext.getImageData(0, 0, 1, 1).data;
+  if (r === undefined || g === undefined || b === undefined || a === undefined) return null;
+  return { r, g, b, a: a / 255 };
+}
+
+/** The keyframes of every running animation of an element, also from style sheets of other addresses. */
+function runningKeyframes(node: Element): Keyframe[][] {
+  return node
+    .getAnimations()
+    .flatMap((animation) => (animation.effect instanceof KeyframeEffect ? [animation.effect.getKeyframes()] : []));
+}
+
 const SELECTOR = 'input, textarea, [contenteditable]';
 
 const checks: Check[] = [
@@ -77,7 +109,12 @@ const checks: Check[] = [
     id: 'plain-caret-contrast',
     evaluate: (node) => {
       const computed = style(node);
-      return caretContrastResult(computed.caretColor, computed.color, backgroundBehind(backgroundLayers(node)));
+      return caretContrastResult(
+        computed.caretColor,
+        computed.color,
+        backgroundBehind(backgroundLayers(node), canvasColor),
+        canvasColor,
+      );
     },
     metadata: {
       impact: 'serious',
@@ -89,13 +126,13 @@ const checks: Check[] = [
     },
   },
   {
-    id: 'plain-caret-blinking',
-    evaluate: (node) => !isCaretAnimationManual(style(node).getPropertyValue('caret-animation')),
+    id: 'plain-caret-still',
+    evaluate: (node) => !animatesCaretColor(runningKeyframes(node)),
     metadata: {
       impact: 'serious',
       messages: {
-        pass: 'The browser blinks the caret',
-        fail: 'The page turns off the browser caret blinking (caret-animation: manual)',
+        pass: 'The page does not animate the caret color',
+        fail: 'The page animates the caret color itself',
       },
     },
   },
@@ -190,12 +227,12 @@ const rules: Rule[] = [
     selector: SELECTOR,
     matches: isTextField,
     reviewOnFail: true,
-    tags: ['plain-a11y', 'wcag2a', 'wcag231'],
-    all: ['plain-caret-blinking'],
+    tags: ['plain-a11y', 'best-practice'],
+    all: ['plain-caret-still'],
     metadata: {
-      description: 'Finds text fields where the page animates the caret itself',
-      help: 'A caret animated by the page must not flash fast',
-      helpUrl: `${UNDERSTANDING}three-flashes-or-below-threshold.html`,
+      description: 'Finds text fields where the page animates the caret color itself',
+      help: 'A caret animated by the page ignores the system setting for cursor blinking',
+      helpUrl: `${UNDERSTANDING}pause-stop-hide.html`,
     },
   },
   {

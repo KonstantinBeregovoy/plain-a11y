@@ -864,7 +864,7 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Ask developers to remove the automatic refresh or redirect. Let people go to the new page themselves.',
     role: 'code',
   },
-  // Our own review-only checks (TASK-28), not axe rules.
+  // Our own review-only checks (TASK-28, TASK-35), not axe rules.
   {
     id: 'plain-caret-hidden',
     title: 'The text cursor in a field is made invisible',
@@ -885,11 +885,11 @@ export const dictionary: readonly DictionaryEntry[] = [
   },
   {
     id: 'plain-caret-animation',
-    title: 'The site makes the text cursor blink by itself',
+    title: 'The site animates the text cursor by itself',
     whoIsAffected:
-      'People who are sensitive to flashing, and people who turned off cursor blinking in their system settings.',
+      'People who turned off cursor blinking in their system settings, and people who are distracted by movement: an animation made by the site ignores that setting.',
     howToFix:
-      'Make sure the cursor never changes more than three times a second and stops moving when reduced motion is on. Better still, leave the blinking to the browser.',
+      'Leave the blinking to the browser, which follows the system settings. If the site must animate the cursor, stop the animation when reduced motion is on.',
     role: 'design',
   },
   {

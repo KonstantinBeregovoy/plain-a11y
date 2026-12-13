@@ -44,16 +44,16 @@ test.describe('the check, through the real path', () => {
     expect(result.items.map((item) => item.id)).not.toContain('color-contrast-enhanced');
   });
 
-  test('puts styled text cursors into the review, one item per kind and only for text fields (TASK-28)', async ({ tools }) => {
+  test('puts styled text cursors into the review, one item per kind and only for text fields (TASK-28, TASK-35)', async ({ tools }) => {
     const page = await tools.open('caret.html');
     const popup = await tools.popup();
     const result = await tools.check(page, popup);
     expect(result.items).toEqual([]);
     expect(ids(result.review)).toEqual(['plain-caret-animation', 'plain-caret-contrast', 'plain-caret-hidden']);
     const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
-    expect(targets['plain-caret-hidden']).toEqual(['#hidden']);
-    expect(targets['plain-caret-contrast']).toEqual(['#pale', '#dark']);
-    expect(targets['plain-caret-animation']).toEqual(['#note']);
+    expect(targets['plain-caret-hidden']).toEqual(['#hidden', '#oklch-hidden', '#mix-hidden']);
+    expect(targets['plain-caret-contrast']).toEqual(['#pale', '#oklch-pale', '#dark']);
+    expect(targets['plain-caret-animation']).toEqual(['#note', '#blink']);
   });
 
   test('reports buttons and links named by icons: no name is an issue, a name only from an SVG title goes to the review (TASK-30)', async ({ tools }) => {
