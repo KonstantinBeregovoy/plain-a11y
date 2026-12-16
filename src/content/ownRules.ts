@@ -9,16 +9,25 @@ import {
   type Rgba,
 } from './caret';
 import { hasPasswordPurpose, hasUsernamePurpose, isPasswordField, isSignInName } from './autocomplete';
+import {
+  FOCUSABLE_SELECTOR,
+  focusSignMissing,
+  isKeyboardFocusable,
+  openShadowRoots,
+  readFocusStyles,
+  type FocusStyles,
+} from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-35). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
- * cannot tell a sign-in form from a sign-up form.
+ * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
+ * browser lets a script read, and never move focus.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -30,6 +39,8 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-placeholder-hint',
   'plain-password-autocomplete',
   'plain-username-autocomplete',
+  'plain-focus-outline-removed',
+  'plain-focus-styles-unreadable',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -95,6 +106,33 @@ function runningKeyframes(node: Element): Keyframe[][] {
 }
 
 const SELECTOR = 'input, textarea, [contenteditable]';
+
+/** The focus styles of each document and shadow root, read once per check. */
+let focusStyles = new Map<Document | ShadowRoot, FocusStyles>();
+
+/** Forgets the focus styles read in the last check: the page may have changed since. */
+export function resetFocusStyles(): void {
+  focusStyles = new Map();
+}
+
+function focusStylesOf(root: Document | ShadowRoot): FocusStyles {
+  let styles = focusStyles.get(root);
+  if (styles === undefined) {
+    styles = readFocusStyles(root);
+    focusStyles.set(root, styles);
+  }
+  return styles;
+}
+
+function focusStylesFor(node: Element): FocusStyles {
+  const root = node.getRootNode();
+  return focusStylesOf(root instanceof ShadowRoot ? root : node.ownerDocument);
+}
+
+/** Style sheets of the page and of its open shadow roots that could not be read. */
+function unreadableSheets(): number {
+  return [document, ...openShadowRoots(document)].reduce((sum, root) => sum + focusStylesOf(root).unreadable, 0);
+}
 
 const checks: Check[] = [
   {
@@ -188,6 +226,28 @@ const checks: Check[] = [
       messages: {
         pass: 'The sign-in name field has autocomplete username',
         fail: 'The field before the password has no autocomplete username',
+      },
+    },
+  },
+  {
+    id: 'plain-focus-sign',
+    evaluate: (node) => !focusSignMissing(node, focusStylesFor(node)),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The outline is kept on focus, or a focus rule draws another sign',
+        fail: 'The page takes the outline away on focus and no focus rule draws another sign',
+      },
+    },
+  },
+  {
+    id: 'plain-focus-styles-read',
+    evaluate: () => false,
+    metadata: {
+      impact: 'moderate',
+      messages: {
+        pass: 'Every style sheet of the page could be read',
+        fail: 'Style sheets from other addresses could not be read, so their focus styles are not checked',
       },
     },
   },
@@ -300,6 +360,32 @@ const rules: Rule[] = [
       description: 'Finds the sign-in name field before a password field without autocomplete username',
       help: 'The sign-in name field should tell password managers it is the user name',
       helpUrl: `${UNDERSTANDING}identify-input-purpose.html`,
+    },
+  },
+  {
+    id: 'plain-focus-outline-removed',
+    selector: FOCUSABLE_SELECTOR,
+    matches: isKeyboardFocusable,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2aa', 'wcag247'],
+    all: ['plain-focus-sign'],
+    metadata: {
+      description: 'Finds focusable elements whose focus outline the page takes away without drawing another sign',
+      help: 'Keyboard focus should stay visible',
+      helpUrl: `${UNDERSTANDING}focus-visible.html`,
+    },
+  },
+  {
+    id: 'plain-focus-styles-unreadable',
+    selector: 'html',
+    matches: () => unreadableSheets() > 0,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2aa', 'wcag247'],
+    all: ['plain-focus-styles-read'],
+    metadata: {
+      description: 'Says when style sheets from other addresses could not be read for the focus check',
+      help: 'Focus styles from other addresses could not be checked',
+      helpUrl: `${UNDERSTANDING}focus-visible.html`,
     },
   },
 ];

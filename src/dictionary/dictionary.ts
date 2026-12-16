@@ -937,6 +937,25 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Ask developers to mark the field before the password as the user name, also when people sign in with their email.',
     role: 'code',
   },
+  // TASK-34: the focus indicator, read from the page's style sheets.
+  {
+    id: 'plain-focus-outline-removed',
+    title: 'Keyboard focus is hidden on this element',
+    whoIsAffected:
+      'Keyboard users, including people who cannot use a mouse: when they press Tab, nothing shows where they are on the page.',
+    howToFix:
+      'Press Tab to reach the element and look. If nothing changes, design a clear focus sign, such as a thick outline or a ring around it, and ask developers to show it on keyboard focus instead of removing the outline.',
+    role: 'design',
+  },
+  {
+    id: 'plain-focus-styles-unreadable',
+    title: 'Focus styles from other addresses could not be checked',
+    whoIsAffected:
+      'Keyboard users: if those styles hide the focus outline, they cannot see where they are on the page.',
+    howToFix:
+      'Press Tab through the page and check that every link, button and field shows clearly where focus is. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

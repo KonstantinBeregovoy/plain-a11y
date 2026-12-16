@@ -1,0 +1,2 @@
+/* Served to focus-remote.html from another address (localhost instead of 127.0.0.1), so a script cannot read it. */
+.remote:focus { outline: none; }
