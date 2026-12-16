@@ -6,7 +6,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 
 | Part | State |
 | --- | --- |
-| Extension (this repository) | Version 0.2.4 (`tasks/TASK-35.md`, the text cursor checks) is in both stores since 13 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. 238 Vitest tests and 46 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
+| Extension (this repository) | Version 0.2.4 (`tasks/TASK-35.md`, the text cursor checks) is in both stores since 13 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. In `main`, for 0.2.5: the focus indicator check (`tasks/TASK-34.md`), 104 rules with 10 own checks, 254 Vitest tests and 49 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
 | Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`, so the Cloudflare check on a pull request branch always fails; only `main` builds. 105 tests. |
 | GitHub | Both repositories are public (made public on 29 October 2026). `main` is protected in both by a ruleset: changes only through a pull request, no force-push, no deletion (0 approvals, because the owner is the only maintainer; the owner merges). Two-factor authentication is on for the owner's account. The history was rewritten on 29 October 2026: every commit now uses `16078757+KonstantinBeregovoy@users.noreply.github.com`, no personal email is left in the history. |
 | Name | “Plain A11y” checked by search: no exact match in Chrome Web Store, Firefox Add-ons, npm, PyPI. Close names: Plainwork (Accessibility Report), Omi A11Y, A11Y Audit, A11yTrail. The mark “A11Y” exists in the US (class 42), see the log below. WIPO and USPTO were not searched directly. |
@@ -23,7 +23,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 3. The owner's full manual check with a keyboard, NVDA and VoiceOver, and the real cases of “Show on page” that still miss (page, issue, what happens; the issue template in `.github/ISSUE_TEMPLATE/` collects them), then fixes.
 4. The article series (`docs/articles/`, seven drafts, `FACTS.md`, numbers as of 12 December 2026): add covers, publish one by one on bereg.dev (none is there yet) with a LinkedIn teaser. To do first: the owner sends the links of the posts about Plain A11y already on LinkedIn, so that one list shows what is published and what is not. No post about 0.2.4 is written yet.
 5. Turn on secret scanning, push protection and Dependabot alerts in both repositories (the owner's settings).
-6. Next stages: see “Next” and “Website” in `docs/ROADMAP.md` (on 13 December 2026: release 0.2.5 with more own checks, then 0.2.6 with export and a manual checklist; on the website, pull requests #18 and #19 are open).
+6. Next stages: see “Next” and “Website” in `docs/ROADMAP.md` (on 13 December 2026: release 0.2.5 with more own checks, then 0.2.6 with export and a manual checklist; on the website, pull requests #18, #19 and #20 were merged on 13 December 2026).
 
 ### What only the owner can do
 
@@ -33,10 +33,10 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 
 ## Decisions and why
 
-1. **axe-core, not own rules.** Writing and keeping accessibility rules is expensive and error-prone. The extension only changes what the result looks like. The version is pinned to an exact number, because rules change between versions. Since stage 28 own checks run as axe rules beside them (three of the text cursor, from stage 30 one of buttons and links named only by the title inside their icon, and from stages 32 and 33 two of placeholders and two of sign-in fields); they only ever ask for a manual review.
+1. **axe-core, not own rules.** Writing and keeping accessibility rules is expensive and error-prone. The extension only changes what the result looks like. The version is pinned to an exact number, because rules change between versions. Since stage 28 own checks run as axe rules beside them (three of the text cursor, from stage 30 one of buttons and links named only by the title inside their icon, from stages 32 and 33 two of placeholders and two of sign-in fields, and from stage 34 two of the focus indicator, read from the page's style sheets without moving focus); they only ever ask for a manual review.
 2. **Three permissions only** (`activeTab`, `scripting`, `storage`), no access to all sites, no network requests, no remote code. A test fails if this changes.
 3. **No backend, accounts or analytics in the extension.** The product promise and the privacy policy are one sentence long because of it.
-4. **Plain language for every rule.** All 102 rules the extension runs (90 axe defaults, `target-size`, 3 AAA rules and 8 own checks) have a title, who is affected and how to fix it, and a role (Design, Content or Code). A test compares the dictionary with the rules of the installed axe-core, so a missing or extra entry fails.
+4. **Plain language for every rule.** All 104 rules the extension runs (90 axe defaults, `target-size`, 3 AAA rules and 10 own checks) have a title, who is affected and how to fix it, and a role (Design, Content or Code). A test compares the dictionary with the rules of the installed axe-core, so a missing or extra entry fails.
 5. **Honest limits.** An empty result says that automation covers only part of the requirements. Unclear cases go to “Needs manual review” and are not counted as issues. The icon has no check mark, because a check mark means “passed”.
 6. **No automatic “accessible or not” badge.** Checking every page needs access to all sites, costs CPU, and a green badge would claim more than automation can. A badge after a check is there (stage 19, changed in stage 24): a red number of elements with issues, or a yellow “!” when only a manual review or AAA recommendations are left, and nothing when nothing is found. An opt-in per-site auto check is in the roadmap.
 7. **English only.** The interface, the dictionary, the report and the documents. This includes the process files (`SPEC.md`, `AGENTS.md`, `tasks/`), translated in stage 18; the earlier Russian versions stay in the git history.
@@ -53,7 +53,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 | Axe-core version and rules | 4.14.0, 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.getRules().length)"` |
 | Rules with a plain-language entry | 94 (90 by default, `target-size`, and 3 AAA rules) | `tests/dictionary.test.ts` |
 | Source | 25 files, about 2,700 lines of TypeScript, TSX and CSS | `git ls-files src` |
-| Tests | 238 Vitest tests and 46 browser tests (`npm run test:e2e`); 105 more in the website repository | `npm run test` |
+| Tests | 254 Vitest tests and 49 browser tests (`npm run test:e2e`); 105 more in the website repository | `npm run test` |
 | Package size | 281 KB zip, of which the axe-core content script is 653 KB unpacked | `npm run zip` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | axe-core, react, react-dom | `package.json` |

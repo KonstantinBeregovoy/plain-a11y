@@ -4,6 +4,19 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## Unreleased
+
+Planned as part of 0.2.5 (`docs/ROADMAP.md`).
+
+### Added
+- A check for keyboard focus that the page hides: a link, button or field whose focus outline the page's style sheets take away (`outline: none`, a zero width or a transparent outline) while no focus rule draws another sign, such as a ring, a box shadow, a border, a background or an underline. Hiding the outline for mouse clicks only (`:focus:not(:focus-visible)`) is fine and not reported. Each such element gets an item under “Needs manual review”, never an issue. The check only reads the style sheets: it never moves focus or changes the page. Style sheets loaded from another address cannot be read by an extension; then the review says once that the focus styles from other addresses could not be checked (`tasks/TASK-34.md`).
+
+### Privacy
+- No change: the same three permissions, nothing is sent anywhere. The new check reads the style sheets the page already has and does not download any.
+
+### Internal
+- Test pages with focus styles, removed and replaced, and with a style sheet from another address, with unit and browser tests. The browser test server also serves `.css` files.
+
 ## 0.2.4 - 2026-12-13
 
 ### Fixed
