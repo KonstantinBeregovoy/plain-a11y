@@ -1,4 +1,4 @@
-# TASK-37: Lost focus: the focused element disappears and focus falls back to the page
+# TASK-38: Lost focus: the focused element disappears and focus falls back to the page
 
 Goal: a review-only own check for a moment a snapshot cannot see: a person deletes a row or confirms a dialog from the keyboard, the element with focus is removed or hidden, and focus falls back to `body`. A keyboard user is thrown to the top of the page; a screen reader may say nothing. axe-core checks one moment of the page, so it cannot see this. Part of release 0.2.5 (`docs/ROADMAP.md`).
 

@@ -956,7 +956,7 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Press Tab through the page and check that every link, button and field shows clearly where focus is. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
     role: 'design',
   },
-  // TASK-37: lost focus, watched from the first check until the page is reloaded.
+  // TASK-38: lost focus, watched from the first check until the page is reloaded.
   {
     id: 'plain-focus-lost',
     title: 'Keyboard focus was lost when something on the page disappeared',

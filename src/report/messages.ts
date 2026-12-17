@@ -43,7 +43,7 @@ export type CheckResponse =
       items: ViolationItem[];
       review: ViolationItem[];
       aaa: ViolationItem[];
-      /** When the page started to be watched for lost focus (TASK-37), in milliseconds since 1970. */
+      /** When the page started to be watched for lost focus (TASK-38), in milliseconds since 1970. */
       focusWatchSince?: number;
       /** Set when the tab had a check of the same page before. */
       comparison?: Comparison;
@@ -58,7 +58,7 @@ export interface StoredCheck {
   items: ViolationItem[];
   review: ViolationItem[];
   aaa: ViolationItem[];
-  /** When the page started to be watched for lost focus (TASK-37), in milliseconds since 1970. */
+  /** When the page started to be watched for lost focus (TASK-38), in milliseconds since 1970. */
   focusWatchSince?: number;
   /** The comparison with the previous check of the same page, when there was one. */
   comparison?: Comparison;

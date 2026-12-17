@@ -32,7 +32,7 @@ export default defineContentScript({
 
     const highlighter = createHighlighter(document);
 
-    // Lost focus (TASK-37) is watched from the first check until the page is reloaded.
+    // Lost focus (TASK-38) is watched from the first check until the page is reloaded.
     const focusWatch = watchFocus(window);
 
     browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {

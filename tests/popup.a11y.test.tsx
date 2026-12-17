@@ -679,7 +679,7 @@ describe('the comparison with the previous check of the same page', () => {
   });
 });
 
-describe('the note about watching for lost focus (TASK-37)', () => {
+describe('the note about watching for lost focus (TASK-38)', () => {
   const SINCE = new Date(2026, 11, 17, 9, 30).getTime();
   const LOST: ViolationItem = { id: 'plain-focus-lost', help: 'h', impact: 'unknown', nodeCount: 2, targets: ['#list'] };
 

@@ -1,12 +1,12 @@
 import type { HighlightTarget, ViolationItem } from '../report/violations';
 
 /**
- * Lost focus (TASK-37). Unlike the other own checks, this one is not an axe rule: it watches the
+ * Lost focus (TASK-38). Unlike the other own checks, this one is not an axe rule: it watches the
  * page over time, from the first check until the page is reloaded. When the element with keyboard
  * focus disappears and focus falls back to the page itself, a keyboard or screen reader user is
  * thrown back to the top of the page. A snapshot of the page cannot see that.
  *
- * Measured on 17 December 2026 (tasks/TASK-37.md): when the focused element is removed (at once) or
+ * Measured on 17 December 2026 (tasks/TASK-38.md): when the focused element is removed (at once) or
  * hidden, disabled or made inert (at the next rendering), `document.activeElement` becomes `body`.
  * Chromium 156 fires `focusout` with no `relatedTarget` then. Firefox 163 fires no `focusout` when
  * the element is removed, and not always when it is hidden.

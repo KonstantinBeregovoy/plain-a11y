@@ -23,7 +23,7 @@ export type CheckState =
       restored?: boolean;
       /** The comparison with the previous check of the same page, when there was one. */
       comparison?: Comparison;
-      /** Since when the page is watched for lost focus (TASK-37). */
+      /** Since when the page is watched for lost focus (TASK-38). */
       focusWatchSince?: Date;
     }
   | { status: 'error'; message: string };

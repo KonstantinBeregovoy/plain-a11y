@@ -45,7 +45,7 @@ describe('dictionary', () => {
     }
   });
 
-  it('only uses ids that exist in axe.getRules(), apart from lost focus (TASK-37)', () => {
+  it('only uses ids that exist in axe.getRules(), apart from lost focus (TASK-38)', () => {
     const axeIds = new Set(axe.getRules().map((rule) => rule.ruleId));
     for (const entry of dictionary.filter((item) => item.id !== FOCUS_LOSS_RULE_ID)) {
       expect(axeIds.has(entry.id), entry.id).toBe(true);
@@ -163,7 +163,7 @@ describe('dictionary coverage by part', () => {
     // Rules we switch on ourselves: target-size (TASK-9) and the AAA rules (TASK-15).
     // Add any rule switched on later here together with its dictionary entry.
     // Our own rules (TASK-28) are on as soon as they are added.
-    // Lost focus (TASK-37) is watched over time, not run by axe.
+    // Lost focus (TASK-38) is watched over time, not run by axe.
     const EXTRA = ['target-size', ...AAA_RULE_IDS, FOCUS_LOSS_RULE_ID];
     const enabled = axe
       .getRules()

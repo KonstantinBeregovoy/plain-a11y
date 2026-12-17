@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { CheckResponse } from '../../src/report/messages';
 import { expect, test } from './harness';
 
-// TASK-37: lost focus is watched from the first check until the page is reloaded.
+// TASK-38: lost focus is watched from the first check until the page is reloaded.
 
 const LOST = 'plain-focus-lost';
 /** Longer than the grace time of the watch (FOCUS_LOSS_GRACE_MS). */
@@ -29,7 +29,7 @@ const focused = (page: Page) =>
     return active.id || active.textContent?.trim() || active.localName;
   });
 
-test.describe('lost focus (TASK-37)', () => {
+test.describe('lost focus (TASK-38)', () => {
   test('starts watching at the first check and reports nothing while nothing disappears', async ({ tools }) => {
     const page = await tools.open('focus-loss.html');
     const popup = await tools.popup();
