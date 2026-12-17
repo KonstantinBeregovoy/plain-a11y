@@ -3,7 +3,7 @@ import {
   animatesCaretColor,
   backgroundBehind,
   caretContrastResult,
-  isCaretHidden,
+  isCaretAlwaysHidden,
   type BackgroundLayer,
   type Keyframe,
   type Rgba,
@@ -137,7 +137,7 @@ function unreadableSheets(): number {
 const checks: Check[] = [
   {
     id: 'plain-caret-visible',
-    evaluate: (node) => !isCaretHidden(style(node).caretColor),
+    evaluate: (node) => !isCaretAlwaysHidden(style(node).caretColor, runningKeyframes(node)),
     metadata: {
       impact: 'serious',
       messages: { pass: 'The caret is visible', fail: 'The caret is transparent' },

@@ -11,6 +11,9 @@ Planned as part of 0.2.5 (`docs/ROADMAP.md`).
 ### Added
 - A check for keyboard focus that the page hides: a link, button or field whose focus outline the page's style sheets take away (`outline: none`, a zero width or a transparent outline) while no focus rule draws another sign, such as a ring, a box shadow, a border, a background or an underline. Hiding the outline for mouse clicks only (`:focus:not(:focus-visible)`) is fine and not reported. Each such element gets an item under “Needs manual review”, never an issue. The check only reads the style sheets: it never moves focus or changes the page. Style sheets loaded from another address cannot be read by an extension; then the review says once that the focus styles from other addresses could not be checked (`tasks/TASK-34.md`).
 
+### Fixed
+- A text cursor that the page makes blink by animating its color is no longer also reported as an invisible cursor. The check read the color of the current frame, so in about half of the checks, in Chrome and in Firefox alike, such a field got both items. It now gets only the item for a cursor animated by the page; a cursor that stays transparent is still reported as invisible (`tasks/TASK-36.md`).
+
 ### Privacy
 - No change: the same three permissions, nothing is sent anywhere. The new check reads the style sheets the page already has and does not download any.
 
