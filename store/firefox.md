@@ -40,7 +40,7 @@ The interface and the dictionary are in English only for now.
 | Privacy policy | https://a11y-ext.bereg.dev/privacy (the same text as `PRIVACY.md`) |
 | License | MIT |
 | Category | The owner chooses one that fits, for example Web Development |
-| Compatibility | Firefox for desktop only, not Firefox for Android yet |
+| Compatibility | Firefox for desktop (140 or newer) and Firefox for Android (142 or newer). It comes from the manifest (`gecko_android`), so AMO sets it by itself |
 | Data collection | Comes from the manifest: no data is collected |
 | Screenshots | The same five as for Chrome, in the same order: see “Graphics” in `store/listing.md` |
 

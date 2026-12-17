@@ -56,6 +56,28 @@ test.describe('the check, through the real path', () => {
     expect(targets['plain-caret-animation']).toEqual(['#note', '#blink']);
   });
 
+  test('gives the same caret items whatever frame of the blink animation the check meets (TASK-36)', async ({ tools }) => {
+    // @keyframes blink makes the caret transparent from 500 to 1000 ms of each second. Only the test
+    // stops the animations on one frame; the check itself never changes the page.
+    for (const moment of [250, 750]) {
+      const page = await tools.open('caret.html');
+      await page.evaluate((time) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = time;
+        }
+      }, moment);
+      expect(await page.locator('#blink').evaluate((field) => getComputedStyle(field).caretColor)).toBe(
+        moment === 750 ? 'rgba(0, 0, 0, 0)' : 'rgb(0, 0, 0)',
+      );
+      const popup = await tools.popup();
+      const result = await tools.check(page, popup);
+      const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
+      expect(targets['plain-caret-hidden'], `${moment} ms`).toEqual(['#hidden', '#oklch-hidden', '#mix-hidden']);
+      expect(targets['plain-caret-animation'], `${moment} ms`).toEqual(['#note', '#blink']);
+    }
+  });
+
   test('reports buttons and links named by icons: no name is an issue, a name only from an SVG title goes to the review (TASK-30)', async ({ tools }) => {
     const page = await tools.open('button-names.html');
     const popup = await tools.popup();

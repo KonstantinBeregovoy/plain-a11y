@@ -1,6 +1,6 @@
 # Plain A11y for Firefox
 
-The same code builds a package for desktop Firefox (Manifest V3). Stage: `tasks/TASK-26.md`. Firefox for Android is not part of this: it is a separate item in `docs/ROADMAP.md`.
+The same code builds a package for desktop Firefox (Manifest V3). Stage: `tasks/TASK-26.md`. The same package is also for Firefox for Android 142 or newer (`tasks/TASK-37.md`, see “Firefox for Android” below).
 
 - Needs Firefox 140 or newer. The manifest asks for 140 because that is the first version that understands the line saying that the extension collects no data (`data_collection_permissions`), which addons.mozilla.org (AMO) requires from new extensions.
 - Same three permissions as in Chrome (`activeTab`, `scripting`, `storage`), no host permissions, no network requests.
@@ -31,7 +31,7 @@ You need a free Firefox account and a developer profile on <https://addons.mozil
 1. Build both archives from a clean checkout of `main`: `npm ci`, `npm run test`, `npm run zip:firefox`.
 2. Developer Hub → “Submit a New Add-on”. Choose how to distribute: “On this site” (a public listing). “On your own” only signs the file and gives it back, with no listing.
 3. Upload `.output/plain-a11y-<version>-firefox.zip`. AMO checks it automatically. Expect warnings from `axe-core` and React (see “About the warnings” below) and none from our own code.
-4. Compatibility: tick Firefox for desktop only. Do not tick Firefox for Android until that version has been checked.
+4. Compatibility: from 0.2.5 the manifest names both Firefox for desktop and Firefox for Android (`gecko_android`), and AMO takes it from there. If the form still shows the choice, both must be ticked.
 5. “Do you need to submit source code?” → Yes. Upload `.output/plain-a11y-<version>-sources.zip` and paste the notes for the reviewer from `store/firefox.md`.
 6. The listing: all texts and fields are in `store/firefox.md`.
 7. Submit and wait for the review. Mozilla reviews automatically first and may also review by a person; do not count on a fixed time.
@@ -39,7 +39,7 @@ You need a free Firefox account and a developer profile on <https://addons.mozil
 
 ### About the warnings
 
-`web-ext lint` on `.output/firefox-mv3` gives 0 errors and 13 warnings: 9 about `Function(...)` (in the content script, from `axe-core` and the libraries it bundles), 3 about assigning `innerHTML` (axe-core and React) and 1 saying that the Android version asks for Firefox 142 for the data collection line. The first twelve come from the libraries; the last one is why Android is not ticked in step 4.
+`web-ext lint` (10.10.0, 17 December 2026) on `.output/firefox-mv3` gives 0 errors and 12 warnings: 9 about `Function(...)` (in the content script, from `axe-core` and the libraries it bundles) and 3 about assigning `innerHTML` (axe-core and React). All twelve come from the libraries. Until 0.2.4 there was a thirteenth, saying that Android needs Firefox 142 for the data collection line; the Android minimum is now 142, so it is gone.
 
 ## What was checked, and what was not
 
@@ -64,4 +64,26 @@ Not checked, so a person should do it before sending the package:
 - The real path: a click on the toolbar button in a normal profile gives `activeTab` for that tab. The script used a copy of the package with the host permission, because a driven browser cannot click the toolbar button. This is the first thing to try in the temporary install above.
 - That Firefox sends the new `url` in `tabs.onUpdated` for `pushState` when only `activeTab` is granted (the script had the host permission). If it does not, a result can stay after a single-page navigation in Firefox, and the answer is a note in the listing or the `tabs` permission, which is the owner's decision.
 - The look of the popup in Firefox (size, fonts, dark theme, forced colors), keyboard use and a screen reader (NVDA or VoiceOver with Firefox). The list is in `docs/a11y-checklist.md`.
-- Windows and Linux. Firefox older than 140 (the package refuses to install there). Firefox for Android.
+- Windows and Linux. Firefox older than 140 (the package refuses to install there). Firefox for Android: see below.
+
+## Firefox for Android
+
+From 0.2.5 the Firefox package is also for Firefox for Android 142 or newer (`tasks/TASK-37.md`). Nothing else is built: the same package, the same three permissions.
+
+- The manifest has `browser_specific_settings.gecko_android` with `strict_min_version` `142.0`. Without this key AMO treats an add-on as desktop only. 142 is the first Android version that understands the data collection line (`data_collection_permissions`); desktop needs 140.
+- By the MDN compatibility data, Firefox for Android supports what the extension uses the same way as desktop Firefox: `activeTab`, `scripting.executeScript`, `storage.local` and `storage.session`, the popup of `action` and a background script. A background service worker is not supported there; the Firefox package does not use one.
+- There is no toolbar on Android. The extension is opened from the browser menu, under Extensions, and the popup opens over the whole screen until it is closed. With a touch screen as the main pointer (`pointer: coarse`) the popup takes the width of the screen; on a computer it stays 360 pixels wide.
+- Android grants the permissions at install; they cannot be refused there.
+
+### Try it on a phone before a release (optional)
+
+1. On the phone: turn on the Android developer options and USB debugging, then in Firefox → Settings turn on “Remote debugging via USB”. Connect the phone with a cable.
+2. On the computer: install the Android Platform Tools so that `adb` works; `adb devices` must list the phone as `device`.
+3. `npm run build:firefox`, then `npx web-ext run -t firefox-android --adb-device <id from adb devices> --firefox-apk org.mozilla.firefox -s .output/firefox-mv3` (`org.mozilla.firefox_beta` for Beta, `org.mozilla.fenix` for Nightly).
+4. To see errors: on the computer open `about:debugging`, connect to the phone and inspect the main process.
+
+### What to check on the phone
+
+The list is in `tasks/TASK-37.md` (“What the owner checks on the phone”): the add-on installs from AMO, the menu opens the popup and “Check page” works on the open page (this is the real test of `activeTab` on Android), the popup fits the screen and is easy to use with a finger, what “Show on page” looks like while the popup covers the page, and the kept result.
+
+Checked so far: only in Chromium with an emulated touch screen 320 pixels wide (`tests/e2e/popup.spec.ts`). Not checked: a real phone.

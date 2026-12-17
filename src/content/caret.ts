@@ -160,3 +160,13 @@ export function animatesCaretColor(animations: readonly (readonly Keyframe[])[])
     return values.size > 1;
   });
 }
+
+/**
+ * True when the caret stays transparent: its computed color is transparent and no running
+ * animation changes it. The computed color is the current frame of an animation, so a caret
+ * that blinks to transparent would look hidden in half of the checks; such a field is left
+ * to the animation rule (TASK-36).
+ */
+export function isCaretAlwaysHidden(caretColor: string, animations: readonly (readonly Keyframe[])[]): boolean {
+  return isCaretHidden(caretColor) && !animatesCaretColor(animations);
+}

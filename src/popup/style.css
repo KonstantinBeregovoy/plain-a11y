@@ -25,6 +25,14 @@ body {
   font: 0.8125rem/1.5 system-ui, sans-serif;
 }
 
+/* Firefox for Android opens the popup over the whole screen: there it takes the width of the
+   screen instead of the fixed desktop width (TASK-37). A phone's main pointer is a finger. */
+@media (pointer: coarse) {
+  body {
+    width: auto;
+  }
+}
+
 main {
   padding: 16px;
 }

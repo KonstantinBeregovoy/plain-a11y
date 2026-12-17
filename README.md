@@ -39,7 +39,7 @@ Then in Chrome:
 
 To check local files (`file://`), turn on “Allow access to file URLs” in the extension settings.
 
-For Firefox (version 140 or newer) run `npm run build:firefox` and load `.output/firefox-mv3` as a temporary add-on. How to try it, how to send it to addons.mozilla.org and what was checked: [docs/FIREFOX.md](docs/FIREFOX.md).
+For Firefox (version 140 or newer, and Firefox for Android 142 or newer) run `npm run build:firefox` and load `.output/firefox-mv3` as a temporary add-on. How to try it on a computer and on an Android phone, how to send it to addons.mozilla.org and what was checked: [docs/FIREFOX.md](docs/FIREFOX.md).
 
 ## Commands
 
@@ -51,7 +51,7 @@ For Firefox (version 140 or newer) run `npm run build:firefox` and load `.output
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 61 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, lost focus, no network, the popup page with axe) |
+| `npm run test:e2e` | Builds, then runs 64 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, lost focus, no network, the popup page with axe) |
 | `npm run icons` | Regenerates the 16, 48 and 128 px icons from `scripts/icon.svg` |
 | `npm run dev` | Development build with reload |
 
