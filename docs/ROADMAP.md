@@ -22,11 +22,12 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30, 31, 32, 33, 34, 35 and 37
+## Done: stages 28, 30, 31, 32, 33, 34, 35, 36 and 37
 
 | Stage | What |
 | --- | --- |
 | 37 | Firefox for Android 142 or newer: the Firefox package says it works there (`gecko_android`), and the popup takes the width of a phone screen. The owner checks it on a phone once 0.2.5 is on AMO. See `tasks/TASK-37.md` and `docs/FIREFOX.md`. |
+| 36 | The hidden text cursor check no longer reports a cursor that the page makes blink by animating its color: the check read the color of the current frame, so in about half of the checks such a field was reported as hidden, in Chrome and in Firefox. It now gets only the item for an animated cursor. See `tasks/TASK-36.md`. |
 | 34 | The first check of release 0.2.5: focusable elements whose focus outline the page's style sheets take away without another sign (WCAG 2.4.7), review-only, read from the style sheets without moving focus, with one “cannot tell” item for style sheets from other addresses. Measured on twelve real pages first. See `tasks/TASK-34.md`. |
 | 32 | Two review-only checks for placeholders: a field whose only name is its placeholder, and a format or rule given only in the placeholder (recognised by its shape, not by words). See `tasks/TASK-32.md`. |
 | 33 | Two review-only checks for sign-in forms: a password field without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the name field before it without `username`. See `tasks/TASK-33.md`. |
