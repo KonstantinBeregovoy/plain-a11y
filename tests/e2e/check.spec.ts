@@ -140,6 +140,52 @@ test.describe('the check, through the real path', () => {
     }
   });
 
+  test('puts focusable elements whose focus outline is taken away without another sign into the review (TASK-34)', async ({ tools }) => {
+    const page = await tools.open('focus.html');
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    expect(ids(result.review)).toEqual(['plain-focus-outline-removed']);
+    expect(result.review[0]?.targets).toEqual([
+      '#removed',
+      '#zero',
+      '#transparent',
+      '#global',
+      '#inline',
+      '#nested',
+      '#layered',
+      '#hover-only',
+      '#card',
+      '#media-on',
+      ['#host', '#shadow-removed'],
+    ]);
+  });
+
+  test('says once that a style sheet from another address could not be read for the focus check (TASK-34)', async ({ tools }) => {
+    const page = await tools.open('focus-remote.html');
+    // The sheet really came from the other address, so the browser has it but will not let a script read it.
+    await expect.poll(() => tools.requests.some((url) => url.startsWith('http://localhost:') && url.endsWith('/focus-remote.css'))).toBe(true);
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    expect(ids(result.review)).toEqual(['plain-focus-styles-unreadable']);
+    expect(result.review[0]?.targets).toEqual(['html']);
+  });
+
+  test('does not move focus, and finds no focus item on the other pages', async ({ tools }) => {
+    for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html', 'forms.html', 'button-names.html']) {
+      const page = await tools.open(name);
+      const popup = await tools.popup();
+      const result = await tools.check(page, popup);
+      const all = [...result.items, ...result.review, ...result.aaa].map((item) => item.id);
+      expect(all.filter((id) => id.startsWith('plain-focus-')), name).toEqual([]);
+    }
+    const page = await tools.open('focus.html');
+    await page.locator('#with-shadow').focus();
+    await tools.check(page, await tools.popup());
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('with-shadow');
+  });
+
   test('can be run again on the same tab without injecting a second listener', async ({ tools }) => {
     const page = await tools.open('basic.html');
     const popup = await tools.popup();

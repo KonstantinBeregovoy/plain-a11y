@@ -45,11 +45,12 @@ function startServer(): Promise<{ server: Server; baseUrl: string }> {
   const server = createServer((request, response) => {
     const name = (request.url ?? '/').split('?')[0]?.replace(/^\/+/, '') ?? '';
     const file = join(FIXTURES, name);
-    if (!name.endsWith('.html') || name.includes('..') || !existsSync(file)) {
+    const type = name.endsWith('.html') ? 'text/html' : name.endsWith('.css') ? 'text/css' : null;
+    if (type === null || name.includes('..') || !existsSync(file)) {
       response.writeHead(404).end('Not found');
       return;
     }
-    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.writeHead(200, { 'content-type': `${type}; charset=utf-8` });
     response.end(readFileSync(file));
   });
   return new Promise((resolve) => {

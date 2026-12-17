@@ -22,10 +22,11 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30, 31, 32, 33 and 35
+## Done: stages 28, 30, 31, 32, 33, 34 and 35
 
 | Stage | What |
 | --- | --- |
+| 34 | The first check of release 0.2.5: focusable elements whose focus outline the page's style sheets take away without another sign (WCAG 2.4.7), review-only, read from the style sheets without moving focus, with one “cannot tell” item for style sheets from other addresses. Measured on twelve real pages first. See `tasks/TASK-34.md`. |
 | 32 | Two review-only checks for placeholders: a field whose only name is its placeholder, and a format or rule given only in the placeholder (recognised by its shape, not by words). See `tasks/TASK-32.md`. |
 | 33 | Two review-only checks for sign-in forms: a password field without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the name field before it without `username`. See `tasks/TASK-33.md`. |
 | 28 | The first own checks: three review-only rules for the text cursor (made transparent, its own color below 3:1, animated by the page). See `tasks/TASK-28.md`. |
@@ -67,7 +68,7 @@ All of these are finished. The results and deviations are at the end of each tas
 The order was agreed with the owner on 13 December 2026 (after a review of other accessibility tools, ideas only). Each release is one set of own checks or one feature, with its own task file.
 
 1. **Release 0.2.5: more checks of our own.** All review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
-   - **Focus indicator removed** (WCAG 2.4.7). The owner chose option A of `tasks/TASK-34.md` on 13 December 2026: read the page's own style sheets for `outline: none` or `outline: 0` on `:focus` or `:focus-visible` (and rules without a focus state that reach focusable elements, and `style` attributes), cleared when the same rule or a later one draws a replacement (box shadow, border, background, underline); `:focus:not(:focus-visible)` is never counted. Focus is never moved. Style sheets from other addresses cannot be read: say so as “cannot tell”. Questions 3 to 5 of TASK-34 are still open.
+   - ~~**Focus indicator removed** (WCAG 2.4.7)~~: done in stage 34, in `main`, not released yet (`tasks/TASK-34.md`).
    - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
    - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
    - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.
@@ -80,7 +81,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 ## Website (plain-a11y-site)
 
-1. **Open pull requests, merge in this order:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps) and #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage). #19 is stacked on #18.
+1. **Done on 13 December 2026:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps), #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage) and #20 (site checks in GitHub Actions) are merged. With release 0.2.5: the changelog page and the WCAG coverage get the new checks.
 2. **After Bereg DS draws the corner ticks of cards and the line under section heads without large pseudo-elements** (a task given in the Bereg DS chat on 13 December 2026): `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, check the home page with Plain A11y (expected: 0 texts to review instead of 50, 45 on a phone) and update the accessibility statement.
 3. **A page for every rule**, made from the dictionary: what it checks, who is affected, how to fix it, the role and the WCAG criterion, with a list page grouped by WCAG principle. Decide how the pages are made without a build step (a script that writes the HTML, committed like the Bereg DS copy).
 4. **A public test page with planted problems and an answer key**, made from the fixture pages, so that anyone can see what the extension finds (idea).

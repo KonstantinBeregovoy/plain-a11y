@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with focus styles, removed and replaced</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      main > p { margin: 12px 0; }
+      a, button, input, [tabindex] { min-height: 24px; min-width: 24px; }
+      input { border: 1px solid #555555; padding: 4px; }
+      a { color: #1a4fb4; }
+
+      /* Found: the outline is taken away on focus and nothing else is drawn. */
+      .removed:focus { outline: none; }
+      .zero:focus-visible { outline: 0; }
+      .transparent:focus { outline: 2px solid transparent; }
+      .global-off { outline: none; }
+      .nest { &:focus-visible { outline: none; } }
+      @layer base { .layered:focus { outline: none; } }
+      .hover-only:focus { outline: none; }
+      .hover-only:hover { box-shadow: 0 0 0 3px #1a4fb4; }
+      .card:focus { outline: none; }
+      @media screen { .media-on:focus { outline: none; } }
+
+      /* Not found: another sign is drawn, or the rule does not apply to keyboard focus. */
+      .with-shadow:focus { outline: none; box-shadow: 0 0 0 3px #1a4fb4; }
+      .later:focus { outline: none; }
+      .later:focus-visible { outline: 2px solid #1a4fb4; }
+      .mouse:focus:not(:focus-visible) { outline: none; }
+      .bordered:focus { outline: none; border-color: #1a4fb4; }
+      .underline { text-decoration: none; }
+      .underline:focus { outline: none; text-decoration: underline; }
+      .bg:focus-visible { outline: none; background-color: #fde68a; }
+      .outline-none { outline: 2px solid transparent; outline-offset: 2px; }
+      .focus-visible\:ring:focus-visible { box-shadow: 0 0 0 2px #1a4fb4; }
+      .pseudo:focus-visible { outline: none; }
+      .pseudo:focus-visible::after { content: ''; display: block; border-bottom: 2px solid #1a4fb4; }
+      .card-link:focus-visible { outline: none; }
+      .card-link:focus-visible .title { text-decoration: underline; }
+      .nest-sign { &:focus { outline: none; box-shadow: 0 0 0 3px #1a4fb4; } }
+      @media print { .media-off:focus { outline: none; } }
+      @container (min-width: 1px) { .contained:focus { outline: none; } }
+      .nf:not(:focus) { outline: none; }
+      .var-ring:focus { outline: none; }
+      .var-ring:focus-visible { outline: 2px solid var(--focus-color, #1a4fb4); }
+      .off:focus { outline: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Focus styles, removed and replaced</h1>
+
+      <!-- plain-focus-outline-removed: found. -->
+      <p><button id="removed" class="removed" type="button">Removed</button></p>
+      <p><a id="zero" class="zero" href="#zero">Zero width</a></p>
+      <p><label for="transparent">Transparent outline</label> <input id="transparent" class="transparent" type="text" /></p>
+      <p><button id="global" class="global-off" type="button">Removed without a focus state</button></p>
+      <p><a id="inline" href="#inline" style="outline: none">Removed in the style attribute</a></p>
+      <p><button id="nested" class="nest" type="button">Removed in a nested rule</button></p>
+      <p><button id="layered" class="layered" type="button">Removed in a layer</button></p>
+      <p><button id="hover-only" class="hover-only" type="button">Shadow on hover only</button></p>
+      <p><span id="card" class="card" tabindex="0" role="button">Focusable span</span></p>
+      <p><button id="media-on" class="media-on" type="button">Removed for screens</button></p>
+      <p><span id="host"></span></p>
+
+      <!-- Not found. -->
+      <p><button id="with-shadow" class="with-shadow" type="button">Box shadow instead</button></p>
+      <p><button id="later" class="later" type="button">Outline again for the keyboard</button></p>
+      <p><button id="mouse" class="mouse" type="button">Removed for the mouse only</button></p>
+      <p><label for="bordered">Border instead</label> <input id="bordered" class="bordered" type="text" /></p>
+      <p><a id="underline" class="underline" href="#underline">Underline instead</a></p>
+      <p><button id="bg" class="bg" type="button">Background instead</button></p>
+      <p><button id="utility" class="outline-none focus-visible:ring" type="button">Ring instead</button></p>
+      <p><button id="pseudo" class="pseudo" type="button">Line drawn by ::after</button></p>
+      <p><a id="card-link" class="card-link" href="#card-link"><span class="title">Title underlined</span></a></p>
+      <p><button id="nest-sign" class="nest-sign" type="button">Shadow in a nested rule</button></p>
+      <p><button id="media-off" class="media-off" type="button">Removed for print only</button></p>
+      <p><button id="contained" class="contained" type="button">Removed in a container query</button></p>
+      <p><button id="nf" class="nf" type="button">Removed while not focused</button></p>
+      <p><button id="var-ring" class="var-ring" type="button">Outline again, written with a variable</button></p>
+      <p><button id="disabled" class="off" type="button" disabled>Disabled</button></p>
+      <p><span id="minus-one" class="off" tabindex="-1">Not reached with Tab</span></p>
+    </main>
+    <script>
+      // plain-focus-outline-removed inside an open shadow root.
+      document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML =
+        '<style>button:focus { outline: none; } .ok:focus { outline: none; box-shadow: 0 0 0 3px #1a4fb4; }</style>' +
+        '<button id="shadow-removed" type="button">In a shadow root</button>' +
+        '<button id="shadow-ok" class="ok" type="button">In a shadow root, with a shadow</button>';
+    </script>
+  </body>
+</html>

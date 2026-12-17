@@ -10,7 +10,7 @@ import {
 import { buildCheckResult } from '../report/violations';
 import { AAA_RULE_IDS, AXE_RUN_OPTIONS } from './axeOptions';
 import { createHighlighter } from './highlight';
-import { OWN_RULES_SPEC } from './ownRules';
+import { OWN_RULES_SPEC, resetFocusStyles } from './ownRules';
 
 declare global {
   interface Window {
@@ -38,6 +38,8 @@ export default defineContentScript({
         return false;
       }
       if (hasType(message, 'run-axe')) {
+        // The focus check reads the style sheets once per check, as they are now.
+        resetFocusStyles();
         axe
           .run(document, AXE_RUN_OPTIONS)
           .then((results) => {
