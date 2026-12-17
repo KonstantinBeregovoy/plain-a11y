@@ -4,6 +4,7 @@ import {
   backgroundBehind,
   caretContrastResult,
   contrastRatio,
+  isCaretAlwaysHidden,
   isCaretHidden,
   parseAlpha,
   parseRgb,
@@ -166,6 +167,28 @@ describe('caret checks', () => {
     expect(animatesCaretColor([])).toBe(false);
     expect(animatesCaretColor([glow])).toBe(false);
     expect(animatesCaretColor([same])).toBe(false);
+  });
+});
+
+describe('hidden caret and animation (TASK-36)', () => {
+  // @keyframes blink { 50% { caret-color: transparent } }: the keyframes as Chromium and Firefox give them.
+  const chromiumBlink = [{ caretColor: 'rgb(0, 0, 0)' }, { caretColor: 'rgba(0, 0, 0, 0)' }, { caretColor: 'rgb(0, 0, 0)' }];
+  const firefoxBlink = [{ caretColor: 'auto' }, { caretColor: 'transparent' }, { caretColor: 'auto' }];
+  const glow = [{ boxShadow: 'none' }, { boxShadow: '0 0 4px red' }];
+  const allHidden = [{ caretColor: 'rgba(0, 0, 0, 0)' }, { caretColor: 'rgba(0, 0, 0, 0)' }];
+
+  it('does not take the transparent frame of a caret color animation for a hidden caret', () => {
+    expect(isCaretAlwaysHidden('rgba(0, 0, 0, 0)', [chromiumBlink])).toBe(false);
+    expect(isCaretAlwaysHidden('rgba(0, 0, 0, 0)', [firefoxBlink])).toBe(false);
+    expect(isCaretAlwaysHidden('rgba(0, 0, 0, 0)', [glow, chromiumBlink])).toBe(false);
+    expect(isCaretAlwaysHidden('rgb(0, 0, 0)', [chromiumBlink])).toBe(false);
+  });
+
+  it('still finds a caret that stays transparent', () => {
+    expect(isCaretAlwaysHidden('rgba(0, 0, 0, 0)', [])).toBe(true);
+    expect(isCaretAlwaysHidden('color(srgb 0 0 0 / 0)', [glow])).toBe(true);
+    expect(isCaretAlwaysHidden('rgba(0, 0, 0, 0)', [allHidden])).toBe(true);
+    expect(isCaretAlwaysHidden('rgb(0, 0, 0)', [])).toBe(false);
   });
 });
 
