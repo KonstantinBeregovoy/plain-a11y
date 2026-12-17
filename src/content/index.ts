@@ -9,6 +9,7 @@ import {
 } from '../report/messages';
 import { buildCheckResult } from '../report/violations';
 import { AAA_RULE_IDS, AXE_RUN_OPTIONS } from './axeOptions';
+import { focusLossItem, watchFocus } from './focusWatch';
 import { createHighlighter } from './highlight';
 import { OWN_RULES_SPEC, resetFocusStyles } from './ownRules';
 
@@ -31,6 +32,9 @@ export default defineContentScript({
 
     const highlighter = createHighlighter(document);
 
+    // Lost focus (TASK-37) is watched from the first check until the page is reloaded.
+    const focusWatch = watchFocus(window);
+
     browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (hasType(message, 'ping')) {
         const response: PingResponse = { ok: true };
@@ -43,12 +47,16 @@ export default defineContentScript({
         axe
           .run(document, AXE_RUN_OPTIONS)
           .then((results) => {
+            // items: issues; review: cases axe could not decide on its own;
+            // aaa: optional recommendations beyond the AA level.
+            const result = buildCheckResult(results, AAA_RULE_IDS);
+            const lost = focusLossItem(focusWatch.losses(), location.href);
             const response: CheckResponse = {
               ok: true,
               url: location.href,
-              // items: issues; review: cases axe could not decide on its own;
-              // aaa: optional recommendations beyond the AA level.
-              ...buildCheckResult(results, AAA_RULE_IDS),
+              ...result,
+              review: lost === null ? result.review : [...result.review, lost],
+              focusWatchSince: focusWatch.since,
             };
             sendResponse(response);
           })

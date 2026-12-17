@@ -75,6 +75,7 @@ async function checkActiveTab(): Promise<CheckResponse> {
         items: response.items,
         review: response.review,
         aaa: response.aaa,
+        focusWatchSince: response.focusWatchSince,
       };
       const previous = await loadPrevious(tabId, store).catch(() => null);
       const comparison = compareWithPrevious(previous, check);

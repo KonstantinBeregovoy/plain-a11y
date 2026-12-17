@@ -23,8 +23,14 @@ export type CheckState =
       restored?: boolean;
       /** The comparison with the previous check of the same page, when there was one. */
       comparison?: Comparison;
+      /** Since when the page is watched for lost focus (TASK-37). */
+      focusWatchSince?: Date;
     }
   | { status: 'error'; message: string };
+
+function watchStart(since: number | undefined): Date | undefined {
+  return since === undefined ? undefined : new Date(since);
+}
 
 /** Runs the check through the service worker and tracks its state. */
 export function useCheck(beforeCheck: () => Promise<void>) {
@@ -52,6 +58,7 @@ export function useCheck(beforeCheck: () => Promise<void>) {
                 checkedAt: new Date(result.checkedAt),
                 restored: true,
                 comparison: result.comparison,
+                focusWatchSince: watchStart(result.focusWatchSince),
               }
             : current,
         );
@@ -84,6 +91,7 @@ export function useCheck(beforeCheck: () => Promise<void>) {
               url: response.url,
               checkedAt: new Date(),
               comparison: response.comparison,
+              focusWatchSince: watchStart(response.focusWatchSince),
             }
           : { status: 'error', message: response.error },
       );

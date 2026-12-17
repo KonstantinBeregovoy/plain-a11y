@@ -956,6 +956,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Press Tab through the page and check that every link, button and field shows clearly where focus is. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
     role: 'design',
   },
+  // TASK-37: lost focus, watched from the first check until the page is reloaded.
+  {
+    id: 'plain-focus-lost',
+    title: 'Keyboard focus was lost when something on the page disappeared',
+    whoIsAffected:
+      'Keyboard and screen reader users: the element they were on was removed or closed, and focus fell back to the start of the page. They have to find their place again, and a screen reader may say nothing.',
+    howToFix:
+      'When something is deleted or closed, move focus on purpose: to the next row, to the previous one if the last row was deleted, to the list heading if the list is now empty, or back to the button that opened a dialog. “Show on page” shows the part of the page where it happened, when that part is still there.',
+    role: 'code',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

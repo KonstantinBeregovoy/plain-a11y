@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lists and dialogs that lose or keep focus</title>
+    <!-- TASK-37: what happens to keyboard focus when the focused element disappears. -->
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      section { margin-top: 24px; }
+      button, a { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px; min-width: 32px; }
+      a { display: inline-block; }
+      #empty-area { height: 120px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Lists and dialogs</h1>
+
+      <section>
+        <h2>Deletes and leaves focus nowhere</h2>
+        <ul id="bad-list">
+          <li>Invoice 1 <button type="button" class="delete">Delete invoice 1</button></li>
+          <li>Invoice 2 <button type="button" class="delete">Delete invoice 2</button></li>
+          <li>Invoice 3 <button type="button" class="delete">Delete invoice 3</button></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="good-heading" tabindex="-1">Deletes and moves focus</h2>
+        <ul id="good-list">
+          <li>Order 1 <button type="button" class="delete">Delete order 1</button></li>
+          <li>Order 2 <button type="button" class="delete">Delete order 2</button></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="late-heading" tabindex="-1">Deletes and moves focus a moment later</h2>
+        <ul id="late-list">
+          <li>Note 1 <button type="button" class="delete">Delete note 1</button></li>
+          <li>Note 2 <button type="button" class="delete">Delete note 2</button></li>
+        </ul>
+      </section>
+
+      <section id="dialog-section">
+        <h2>Deletes after a confirmation dialog</h2>
+        <ul id="dialog-list">
+          <li>File 1 <button type="button" class="ask">Delete file 1</button></li>
+          <li>File 2 <button type="button" class="ask">Delete file 2</button></li>
+        </ul>
+        <dialog id="confirm" aria-labelledby="confirm-title">
+          <h3 id="confirm-title">Delete this file?</h3>
+          <button type="button" id="confirm-yes">Delete</button>
+          <button type="button" id="confirm-no">Cancel</button>
+        </dialog>
+      </section>
+
+      <section>
+        <h2>Hides the button that had focus</h2>
+        <div id="panel">
+          <p>A tip you can close.</p>
+          <button type="button" id="hide-tip">Close tip</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>A list inside a shadow root</h2>
+        <div id="shadow-host"></div>
+      </section>
+
+      <section>
+        <h2>Goes to another page of the site</h2>
+        <nav id="spa-nav"><a href="?page=2" id="spa-link">Page 2</a></nav>
+      </section>
+
+      <section>
+        <h2>Nothing disappears</h2>
+        <button type="button" id="plain">A button that does nothing</button>
+        <div id="empty-area">An empty part of the page.</div>
+      </section>
+    </main>
+
+    <script>
+      function deleteRow(button, mode) {
+        const row = button.closest('li');
+        const list = row.parentElement;
+        const next = row.nextElementSibling || row.previousElementSibling;
+        const heading = list.closest('section').querySelector('h2');
+        row.remove();
+        const moveFocus = () => (next ? next.querySelector('button') : heading).focus();
+        if (mode === 'good') moveFocus();
+        if (mode === 'late') setTimeout(moveFocus, 300);
+      }
+      for (const [id, mode] of [['bad-list', 'bad'], ['good-list', 'good'], ['late-list', 'late']]) {
+        document.getElementById(id).addEventListener('click', (event) => {
+          const button = event.target.closest('.delete');
+          if (button) deleteRow(button, mode);
+        });
+      }
+
+      // The dialog removes the row of the button that opened it, then closes: the browser
+      // tries to put focus back on that button, which is gone.
+      const dialog = document.getElementById('confirm');
+      let asked = null;
+      document.getElementById('dialog-list').addEventListener('click', (event) => {
+        asked = event.target.closest('.ask');
+        if (asked) dialog.showModal();
+      });
+      document.getElementById('confirm-yes').addEventListener('click', () => {
+        asked.closest('li').remove();
+        dialog.close();
+      });
+      document.getElementById('confirm-no').addEventListener('click', () => dialog.close());
+
+      document.getElementById('hide-tip').addEventListener('click', (event) => {
+        event.target.style.display = 'none';
+      });
+
+      const shadow = document.getElementById('shadow-host').attachShadow({ mode: 'open' });
+      shadow.innerHTML =
+        '<ul><li>Photo 1 <button type="button">Delete photo 1</button></li>' +
+        '<li>Photo 2 <button type="button">Delete photo 2</button></li></ul>';
+      shadow.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (button) button.closest('li').remove();
+      });
+
+      // A single-page site: the address changes and the old view goes away.
+      document.getElementById('spa-link').addEventListener('click', (event) => {
+        event.preventDefault();
+        history.pushState({}, '', '?page=2');
+        document.getElementById('spa-nav').remove();
+      });
+    </script>
+  </body>
+</html>

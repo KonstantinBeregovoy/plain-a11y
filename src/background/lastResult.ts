@@ -40,6 +40,7 @@ function isStoredCheck(value: unknown): value is StoredCheck {
     Array.isArray(candidate.items) &&
     Array.isArray(candidate.review) &&
     Array.isArray(candidate.aaa) &&
+    (candidate.focusWatchSince === undefined || typeof candidate.focusWatchSince === 'number') &&
     (candidate.comparison === undefined || isComparison(candidate.comparison))
   );
 }
