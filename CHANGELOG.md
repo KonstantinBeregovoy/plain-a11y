@@ -10,12 +10,15 @@ Planned as part of 0.2.5 (`docs/ROADMAP.md`).
 
 ### Added
 - A check for keyboard focus that the page hides: a link, button or field whose focus outline the page's style sheets take away (`outline: none`, a zero width or a transparent outline) while no focus rule draws another sign, such as a ring, a box shadow, a border, a background or an underline. Hiding the outline for mouse clicks only (`:focus:not(:focus-visible)`) is fine and not reported. Each such element gets an item under “Needs manual review”, never an issue. The check only reads the style sheets: it never moves focus or changes the page. Style sheets loaded from another address cannot be read by an extension; then the review says once that the focus styles from other addresses could not be checked (`tasks/TASK-34.md`).
+- A check for keyboard focus that gets lost: you delete a row or confirm a dialog, the element you were on disappears, and focus falls back to the start of the page. One check of the page cannot see this, so from the first “Check page” the extension watches the page until it is reloaded. The next check lists what was lost under “Needs manual review”, and “Show on page” outlines the part of the page where it happened. A page that moves focus itself within a second is fine, and so is a change of the address. When nothing was lost, the popup says since when the page is watched (`tasks/TASK-37.md`).
 
 ### Privacy
 - No change: the same three permissions, nothing is sent anywhere. The new check reads the style sheets the page already has and does not download any.
+- The check for lost focus keeps what it saw only in the page, until the page is reloaded: the address and the place on the page, no text of the page. Nothing is watched before the first check.
 
 ### Internal
 - Test pages with focus styles, removed and replaced, and with a style sheet from another address, with unit and browser tests. The browser test server also serves `.css` files.
+- A test page with lists and a dialog that lose or keep focus, with unit and browser tests. `SPEC.md` allows an own check that watches the page over time outside `axe.configure`.
 
 ## 0.2.4 - 2026-12-13
 
