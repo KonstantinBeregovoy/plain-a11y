@@ -22,10 +22,12 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30, 31, 32, 33, 34 and 35
+## Done: stages 28, 30, 31, 32, 33, 34, 35, 36 and 37
 
 | Stage | What |
 | --- | --- |
+| 37 | Firefox for Android 142 or newer: the Firefox package says it works there (`gecko_android`), and the popup takes the width of a phone screen. The owner checks it on a phone once 0.2.5 is on AMO. See `tasks/TASK-37.md` and `docs/FIREFOX.md`. |
+| 36 | The hidden text cursor check no longer reports a cursor that the page makes blink by animating its color: the check read the color of the current frame, so in about half of the checks such a field was reported as hidden, in Chrome and in Firefox. It now gets only the item for an animated cursor. See `tasks/TASK-36.md`. |
 | 34 | The first check of release 0.2.5: focusable elements whose focus outline the page's style sheets take away without another sign (WCAG 2.4.7), review-only, read from the style sheets without moving focus, with one “cannot tell” item for style sheets from other addresses. Measured on twelve real pages first. See `tasks/TASK-34.md`. |
 | 32 | Two review-only checks for placeholders: a field whose only name is its placeholder, and a format or rule given only in the placeholder (recognised by its shape, not by words). See `tasks/TASK-32.md`. |
 | 33 | Two review-only checks for sign-in forms: a password field without `autocomplete` of `current-password`, `new-password` or `one-time-code`, and the name field before it without `username`. See `tasks/TASK-33.md`. |
@@ -93,7 +95,6 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 - **Manual checklist** for what automation cannot check (tab order, meaning of alt text, form clarity, captions). The state would be kept in `storage`. Needs more thought first.
 - **Check the content of iframes.** Same-origin frames are probably possible. Cross-origin frames likely need more than `activeTab`, which conflicts with the minimal-permissions principle. Needs a practical test.
-- **Firefox for Android.** After the desktop Firefox version (done: stages 26 and 27, on addons.mozilla.org since 0.2.1), as its own item with its own checks: the popup on a small screen, touch, and how `activeTab` behaves there. Not part of the desktop Firefox work.
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
 - **More form and focus checks (ideas).** Collected on 8 December 2026, not decided yet:

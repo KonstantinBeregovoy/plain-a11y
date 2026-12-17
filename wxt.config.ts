@@ -17,12 +17,17 @@ export default defineConfig({
     permissions: ['activeTab', 'scripting', 'storage'],
     // Only the Firefox package carries these. The id is permanent for the AMO listing.
     // data_collection_permissions "none": the extension collects nothing and sends nothing.
+    // gecko_android makes AMO offer the add-on in Firefox for Android; 142 is the first Android
+    // version that understands the data collection line (TASK-37).
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
           id: 'plain-a11y@bereg.dev',
           strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
+        },
+        gecko_android: {
+          strict_min_version: '142.0',
         },
       },
     }),

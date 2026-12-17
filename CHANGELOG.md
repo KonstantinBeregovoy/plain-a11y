@@ -9,6 +9,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 Planned as part of 0.2.5 (`docs/ROADMAP.md`).
 
 ### Added
+- Firefox for Android 142 or newer: the Firefox package now says it works there, so addons.mozilla.org offers it on Android. There the extension is opened from the browser menu, under Extensions, and its window takes the width of the phone screen; on a computer it stays as it was (`tasks/TASK-37.md`).
 - A check for keyboard focus that the page hides: a link, button or field whose focus outline the page's style sheets take away (`outline: none`, a zero width or a transparent outline) while no focus rule draws another sign, such as a ring, a box shadow, a border, a background or an underline. Hiding the outline for mouse clicks only (`:focus:not(:focus-visible)`) is fine and not reported. Each such element gets an item under “Needs manual review”, never an issue. The check only reads the style sheets: it never moves focus or changes the page. Style sheets loaded from another address cannot be read by an extension; then the review says once that the focus styles from other addresses could not be checked (`tasks/TASK-34.md`).
 
 ### Fixed
@@ -18,6 +19,7 @@ Planned as part of 0.2.5 (`docs/ROADMAP.md`).
 - No change: the same three permissions, nothing is sent anywhere. The new check reads the style sheets the page already has and does not download any.
 
 ### Internal
+- Browser tests for the popup on a narrow touch screen (320 pixels wide, no scrolling sideways, buttons at least 24 by 24 pixels) and for its desktop width, and a test that only the Firefox package names Android.
 - Test pages with focus styles, removed and replaced, and with a style sheet from another address, with unit and browser tests. The browser test server also serves `.css` files.
 
 ## 0.2.4 - 2026-12-13

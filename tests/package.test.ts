@@ -119,6 +119,12 @@ describe('package constraints', () => {
     expect(Number.parseInt(gecko?.strict_min_version ?? '', 10)).toBeGreaterThanOrEqual(140);
   });
 
+  it('offers the Firefox package for Android from the first version that understands the data collection line', async () => {
+    const android = (await manifestFor('firefox'))?.browser_specific_settings?.gecko_android;
+    expect(android).toBeDefined();
+    expect(Number.parseInt(android?.strict_min_version ?? '', 10)).toBeGreaterThanOrEqual(142);
+  });
+
   it('has no network calls or remotely loaded code in the sources', () => {
     expect(SOURCES.length).toBeGreaterThan(5);
     const forbidden = [

@@ -6,14 +6,14 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 
 | Part | State |
 | --- | --- |
-| Extension (this repository) | Version 0.2.4 (`tasks/TASK-35.md`, the text cursor checks) is in both stores since 13 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. In `main`, for 0.2.5: the focus indicator check (`tasks/TASK-34.md`), 104 rules with 10 own checks, 254 Vitest tests and 49 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
+| Extension (this repository) | Version 0.2.4 (`tasks/TASK-35.md`, the text cursor checks) is in both stores since 13 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. In `main`, for 0.2.5: the focus indicator check (`tasks/TASK-34.md`), the fix for a blinking text cursor (`tasks/TASK-36.md`) and Firefox for Android (`tasks/TASK-37.md`), 104 rules with 10 own checks, 257 Vitest tests and 52 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
 | Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`, so the Cloudflare check on a pull request branch always fails; only `main` builds. 105 tests. |
 | GitHub | Both repositories are public (made public on 29 October 2026). `main` is protected in both by a ruleset: changes only through a pull request, no force-push, no deletion (0 approvals, because the owner is the only maintainer; the owner merges). Two-factor authentication is on for the owner's account. The history was rewritten on 29 October 2026: every commit now uses `16078757+KonstantinBeregovoy@users.noreply.github.com`, no personal email is left in the history. |
 | Name | “Plain A11y” checked by search: no exact match in Chrome Web Store, Firefox Add-ons, npm, PyPI. Close names: Plainwork (Accessibility Report), Omi A11Y, A11Y Audit, A11yTrail. The mark “A11Y” exists in the US (class 42), see the log below. WIPO and USPTO were not searched directly. |
 | Contact | `contact@bereg.dev` (Cloudflare Email Routing to the owner's mailbox, tested). It is in the privacy policy (`PRIVACY.md` and the website) and in `store/listing.md`. |
 | Chrome Web Store | Live since 30 October 2026: https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb . Version 0.2.4 since 13 December 2026. The website links to it. |
 | Project card | Done: the page of the project in the `bereg.dev` portfolio (`src/content/projects/plain-a11y.md`). |
-| Firefox | Live on addons.mozilla.org since version 0.2.1 (14 November 2026): https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/ . Desktop Firefox 140 or newer; version 0.2.4 since 13 December 2026. How to build and send it: `docs/FIREFOX.md`. Firefox for Android is not checked yet. |
+| Firefox | Live on addons.mozilla.org since version 0.2.1 (14 November 2026): https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/ . Desktop Firefox 140 or newer; version 0.2.4 since 13 December 2026. How to build and send it: `docs/FIREFOX.md`. From 0.2.5 the package is also marked for Firefox for Android 142 or newer (`tasks/TASK-37.md`); the owner checks it on a phone once that version is on AMO. |
 | Testing by a person with a screen reader and a keyboard | First short run done on 29 October (logo, check, highlight). The full list in `docs/a11y-checklist.md` is not done. It is planned after publishing. |
 
 ### What is left, in order
@@ -53,7 +53,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 | Axe-core version and rules | 4.14.0, 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.getRules().length)"` |
 | Rules with a plain-language entry | 94 (90 by default, `target-size`, and 3 AAA rules) | `tests/dictionary.test.ts` |
 | Source | 25 files, about 2,700 lines of TypeScript, TSX and CSS | `git ls-files src` |
-| Tests | 254 Vitest tests and 49 browser tests (`npm run test:e2e`); 105 more in the website repository | `npm run test` |
+| Tests | 257 Vitest tests and 52 browser tests (`npm run test:e2e`); 105 more in the website repository | `npm run test` |
 | Package size | 281 KB zip, of which the axe-core content script is 653 KB unpacked | `npm run zip` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | axe-core, react, react-dom | `package.json` |
