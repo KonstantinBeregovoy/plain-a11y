@@ -55,6 +55,8 @@ Checked on 4 November 2026, in Firefox Developer Edition 160.0 (a temporary inst
 
 Checked again on 13 December 2026, in Firefox Developer Edition 163.0, the same way, for `tasks/TASK-35.md`: `caret.html`, `basic.html`, `clean.html` and `forms.html` give the same results as in Chromium, the text cursor whose color the page animates included. Firefox does not know `caret-animation`; the check does not need it.
 
+Checked again on 17 December 2026, in Firefox Developer Edition 163.0, the same way, for `tasks/TASK-38.md`: on `focus-loss.html` the lost focus check gives the same items and targets as in Chromium (19 of 19 cases of a script outside the repository: the bad list, the good and late lists, the dialog with cancel and confirm, the hidden button, the shadow list, a Tab right after a loss, and the noise). Firefox 163 fires no `focusout` when the focused element is removed, so the check also watches changes of the page; without that, the bad list and the Tab case found nothing.
+
 Found only in Firefox and fixed in this stage: for `history.pushState` and a change of the `#fragment` Firefox sends `tabs.onUpdated` with status `complete` and a new `url`, not status `loading` as Chrome does. Without the fix the kept result and the badge stayed after such a change (single-page sites). `startsNewPage` in `src/background/lastResult.ts` now treats both as a new page.
 
 Not checked, so a person should do it before sending the package:

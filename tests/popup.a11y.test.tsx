@@ -678,3 +678,39 @@ describe('the comparison with the previous check of the same page', () => {
     expect(container.querySelector('#fixed-heading')).toBeNull();
   });
 });
+
+describe('the note about watching for lost focus (TASK-38)', () => {
+  const SINCE = new Date(2026, 11, 17, 9, 30).getTime();
+  const LOST: ViolationItem = { id: 'plain-focus-lost', help: 'h', impact: 'unknown', nodeCount: 2, targets: ['#list'] };
+
+  it('says since when focus is watched and what to do, when no loss was seen', async () => {
+    respond = async () => ({ ok: true, url: 'https://example.com/', items: [], review: [], aaa: [], focusWatchSince: SINCE });
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).toMatch(/Lost focus is watched on this page since .*30.*, and none was seen\./);
+    expect(container.textContent).toContain('Delete or close something on the page, then check again.');
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('gives no note but a review item when focus was lost', async () => {
+    respond = async () => ({ ok: true, url: 'https://example.com/', items: [], review: [LOST], aaa: [], focusWatchSince: SINCE });
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).not.toContain('Lost focus is watched');
+    expect(container.textContent).toContain(describeRule('plain-focus-lost', 'h').title);
+    expect(container.textContent).toContain('Needs manual review: 2 (1 kind).');
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('comes back with the kept result', async () => {
+    kept = { url: 'https://example.com/', checkedAt: SINCE, items: [], review: [], aaa: [], focusWatchSince: SINCE };
+    await mount();
+    expect(container.textContent).toContain('Lost focus is watched on this page since');
+  });
+
+  it('is not shown without a watch', async () => {
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).not.toContain('Lost focus is watched');
+  });
+});

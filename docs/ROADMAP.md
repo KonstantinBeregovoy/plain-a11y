@@ -22,10 +22,11 @@ All of these are finished. The results and deviations are at the end of each tas
 | --- | --- |
 | 17 | “Show on page” for elements with no visible area (nearest visible parent, or a clear message). Still open: elements clipped by a parent with hidden overflow, and the real cases from the owner's manual run (page, issue, what happens), to be collected after publishing. |
 
-## Done: stages 28, 30, 31, 32, 33, 34, 35, 36 and 37
+## Done: stages 28, 30, 31, 32, 33, 34, 35, 36, 37 and 38
 
 | Stage | What |
 | --- | --- |
+| 38 | Lost focus: the focused element is removed or hidden and focus falls back to the page. Watched by the content script from the first check until the page is reloaded, review-only, with a grace time of one second; an address change is not counted. Probed on TodoMVC, MUI X Data Grid and Ant Design first. See `tasks/TASK-38.md`. |
 | 37 | Firefox for Android 142 or newer: the Firefox package says it works there (`gecko_android`), and the popup takes the width of a phone screen. The owner checks it on a phone once 0.2.5 is on AMO. See `tasks/TASK-37.md` and `docs/FIREFOX.md`. |
 | 36 | The hidden text cursor check no longer reports a cursor that the page makes blink by animating its color: the check read the color of the current frame, so in about half of the checks such a field was reported as hidden, in Chrome and in Firefox. It now gets only the item for an animated cursor. See `tasks/TASK-36.md`. |
 | 34 | The first check of release 0.2.5: focusable elements whose focus outline the page's style sheets take away without another sign (WCAG 2.4.7), review-only, read from the style sheets without moving focus, with one “cannot tell” item for style sheets from other addresses. Measured on twelve real pages first. See `tasks/TASK-34.md`. |
@@ -71,6 +72,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 1. **Release 0.2.5: more checks of our own.** All review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
    - ~~**Focus indicator removed** (WCAG 2.4.7)~~: done in stage 34, in `main`, not released yet (`tasks/TASK-34.md`).
+   - ~~**Lost focus**~~: done in stage 38, not released yet (`tasks/TASK-38.md`).
    - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
    - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
    - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.

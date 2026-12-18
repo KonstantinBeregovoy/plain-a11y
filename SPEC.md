@@ -17,6 +17,7 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - WXT as the build tool
 - axe-core for the check; do not write own rules in stages 1-4
 - Own checks (from stage 28) are added to axe as rules with `axe.configure`, with ids that start with `plain-`. They are review-only: what they find goes to “Needs manual review”, never to the issues. Each one has a dictionary entry and a fixture page in `tests/fixtures`.
+- One exception to `axe.configure` (stage 38): an own check that has to watch the page over time, which one axe run cannot do. Lost focus (`plain-focus-lost`) is watched by the content script from the first check until the page is reloaded, and its findings are added to “Needs manual review” in the same way.
 - Vitest for tests
 
 ## Hard limits

@@ -3,6 +3,7 @@ import { comparisonLine } from '../report/compare';
 import { groupByRole, groupReport } from '../report/groupReport';
 import { summarize, summaryLine } from '../report/summary';
 import { toMarkdown } from '../report/toMarkdown';
+import { FOCUS_LOSS_RULE_ID } from '../content/focusWatch';
 import { IssueGroups } from './IssueGroups';
 import { AaaSection } from './AaaSection';
 import { FixedSection } from './FixedSection';
@@ -150,6 +151,14 @@ export function App() {
           )}
         </>
       )}
+      {state.status === 'done' &&
+        state.focusWatchSince !== undefined &&
+        !state.review.some((item) => item.id === FOCUS_LOSS_RULE_ID) && (
+          <p>
+            Lost focus is watched on this page since {formatTime(state.focusWatchSince)}, and none
+            was seen. Delete or close something on the page, then check again.
+          </p>
+        )}
     </main>
   );
 }
