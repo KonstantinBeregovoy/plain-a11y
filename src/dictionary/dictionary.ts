@@ -966,6 +966,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'When something is deleted or closed, move focus on purpose: to the next row, to the previous one if the last row was deleted, to the list heading if the list is now empty, or back to the button that opened a dialog. “Show on page” shows the part of the page where it happened, when that part is still there.',
     role: 'code',
   },
+  // TASK-42: the edge of a form field against the page around it.
+  {
+    id: 'plain-field-border-contrast',
+    title: 'Form field is hard to tell apart from the page',
+    whoIsAffected:
+      'People with low vision, and anyone looking at a screen in bright light: they may not notice the field, or see where it starts and ends.',
+    howToFix:
+      'Give the field a border or a fill color that stands out from the page around it, with a contrast of at least 3:1. A line only under the field is enough when it is that dark.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

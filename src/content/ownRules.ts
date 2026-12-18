@@ -18,16 +18,18 @@ import {
   type FocusStyles,
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
+import { fieldEdgeResult, type FieldLook } from './fieldBorder';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35, TASK-42). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
  * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
- * browser lets a script read, and never move focus.
+ * browser lets a script read, and never move focus; the field edge check sees a field at rest,
+ * against the backgrounds of its parents.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -41,6 +43,7 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-username-autocomplete',
   'plain-focus-outline-removed',
   'plain-focus-styles-unreadable',
+  'plain-field-border-contrast',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -251,6 +254,19 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-field-edge',
+    evaluate: (node) =>
+      fieldEdgeResult(fieldLook(node), backgroundBehind(surroundingLayers(node), canvasColor), canvasColor),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The background, border, outline or a sharp shadow of the field has a contrast of at least 3:1 with its surroundings',
+        fail: 'Neither the background nor the border of the field has a contrast of 3:1 with its surroundings',
+        incomplete: 'The background around the field or the look of its edge could not be worked out',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -388,7 +404,60 @@ const rules: Rule[] = [
       helpUrl: `${UNDERSTANDING}focus-visible.html`,
     },
   },
+  {
+    id: 'plain-field-border-contrast',
+    selector: 'input, textarea, select',
+    matches: isBorderField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag21aa', 'wcag1411'],
+    all: ['plain-field-edge'],
+    metadata: {
+      description: 'Finds form fields whose background and border both have a contrast below 3:1 with the background around them',
+      help: 'The edge of a form field should stand out from the page',
+      helpUrl: `${UNDERSTANDING}non-text-contrast.html`,
+    },
+  },
 ];
 
 /** What `axe.configure` gets: our checks and rules, added to the ones axe has. */
 export const OWN_RULES_SPEC: Spec = { checks, rules };
+
+/**
+ * Fields whose edge must be visible (TASK-42): text inputs, text areas and selects that are
+ * enabled and visible on screen. A field that is transparent or smaller than 4 px on a side
+ * is hidden from sight, often the real select behind a custom one.
+ */
+export function isBorderField(node: Element): boolean {
+  const field =
+    (node instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(node.type)) ||
+    node instanceof HTMLTextAreaElement ||
+    node instanceof HTMLSelectElement;
+  if (!field || node.matches(':disabled') || style(node).opacity === '0') return false;
+  const box = node.getBoundingClientRect();
+  return box.width >= 4 && box.height >= 4;
+}
+
+/** What makes the edge of a field visible, as computed. */
+function fieldLook(node: Element): FieldLook {
+  const computed = style(node);
+  return {
+    backgroundColor: computed.backgroundColor,
+    backgroundImage: computed.backgroundImage,
+    borders: [
+      { width: computed.borderTopWidth, style: computed.borderTopStyle, color: computed.borderTopColor },
+      { width: computed.borderRightWidth, style: computed.borderRightStyle, color: computed.borderRightColor },
+      { width: computed.borderBottomWidth, style: computed.borderBottomStyle, color: computed.borderBottomColor },
+      { width: computed.borderLeftWidth, style: computed.borderLeftStyle, color: computed.borderLeftColor },
+    ],
+    borderImageSource: computed.borderImageSource,
+    outline: { width: computed.outlineWidth, style: computed.outlineStyle, color: computed.outlineColor },
+    boxShadow: computed.boxShadow,
+  };
+}
+
+/** The backgrounds around a field: from its parent outwards, across the host of a shadow root. */
+function surroundingLayers(node: Element): BackgroundLayer[] {
+  const root = node.getRootNode();
+  const parent = node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  return parent === null ? [] : backgroundLayers(parent);
+}
