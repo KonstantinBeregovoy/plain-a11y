@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with form fields that stand out and fields that do not</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label { display: block; margin-top: 16px; }
+      .styled { color: #000000; background: #ffffff; border: 1px solid #767676; padding: 4px; min-height: 24px; }
+      .underline { border: 0; border-bottom: 2px solid #555555; background: transparent; padding: 4px; }
+      .band { background: #555555; color: #ffffff; padding: 8px; }
+      .dark { background: #1a1a1a; color: #ffffff; padding: 8px; }
+      .dark .styled { background: #1a1a1a; color: #ffffff; }
+      .gradient { background: linear-gradient(#ffffff, #eeeeee); padding: 8px; }
+      .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Form fields and their edges</h1>
+
+      <!-- Below 3:1: a light gray border (#dddddd) on white, 1.36:1. -->
+      <label for="light-gray">Light gray border</label>
+      <input id="light-gray" class="styled" type="text" style="border-color: #dddddd" />
+
+      <!-- Below 3:1: no border, and the background of the page. -->
+      <label for="no-border">No border</label>
+      <input id="no-border" class="styled" type="email" style="border: 0" />
+
+      <!-- Below 3:1: an underline field with a pale line (#cccccc), 1.6:1. -->
+      <label for="underline-pale">Pale underline</label>
+      <input id="underline-pale" class="underline" type="text" style="border-bottom-color: #cccccc" />
+
+      <!-- Below 3:1: a pale border in modern color syntax (about #e2e2e2), read through the canvas. -->
+      <label for="oklch-pale">Pale oklch border</label>
+      <input id="oklch-pale" class="styled" type="search" style="border-color: oklch(0.9 0 0)" />
+
+      <!-- Below 3:1: a text area with a pale border. -->
+      <label for="note">Note</label>
+      <textarea id="note" class="styled" style="border-color: #e0e0e0"></textarea>
+
+      <!-- Below 3:1: a select without a border on a white page. -->
+      <label for="select-plain">Country</label>
+      <select id="select-plain" class="styled" style="border: 0; appearance: none">
+        <option>Norway</option>
+        <option>Sweden</option>
+      </select>
+
+      <!-- Passes: a dark border (#767676), 4.54:1. -->
+      <label for="dark-border">Dark border</label>
+      <input id="dark-border" class="styled" type="text" />
+
+      <!-- Passes: an underline field with a dark line (#555555), 7.5:1. -->
+      <label for="underline-dark">Dark underline</label>
+      <input id="underline-dark" class="underline" type="text" />
+
+      <!-- Passes: a dark border in modern color syntax (about #5e5e5e). -->
+      <label for="oklch-dark">Dark oklch border</label>
+      <input id="oklch-dark" class="styled" type="tel" style="border-color: oklch(0.45 0 0)" />
+
+      <!-- Passes: no border, but a box-shadow ring (#767676) draws the edge. -->
+      <label for="ring">Shadow ring</label>
+      <input id="ring" class="styled" type="url" style="border: 0; box-shadow: 0 0 0 1px #767676" />
+
+      <!-- Passes: the browser's own field. -->
+      <label for="default">Browser default</label>
+      <input id="default" type="text" />
+
+      <!-- Passes: a white field without a border on a gray band (#555555), 7.5:1. -->
+      <div class="band">
+        <label for="filled">Filled field</label>
+        <input id="filled" class="styled" type="text" style="border: 0" />
+      </div>
+
+      <div class="dark">
+        <!-- Below 3:1: a dark field with a dark border (#333333) on a dark page (#1a1a1a), 1.35:1. -->
+        <label for="dark-bad">Dark field, dark border</label>
+        <input id="dark-bad" class="styled" type="text" style="border-color: #333333" />
+
+        <!-- Passes: a dark field with a light border (#aaaaaa), 7.4:1. -->
+        <label for="dark-good">Dark field, light border</label>
+        <input id="dark-good" class="styled" type="text" style="border-color: #aaaaaa" />
+      </div>
+
+      <!-- Cannot tell: the field is over a gradient. -->
+      <label for="gradient">Field over a gradient</label>
+      <div class="gradient">
+        <input id="gradient" class="styled" type="text" style="background: transparent; border-color: #dddddd" />
+      </div>
+
+      <!-- Below 3:1: in a shadow root, a transparent field with a dark border (#333333) on its dark host. -->
+      <div id="host" class="dark"></div>
+      <script>
+        const root = document.getElementById('host').attachShadow({ mode: 'open' });
+        root.innerHTML =
+          '<label for="shadow-field">Field in a shadow root</label>' +
+          '<input id="shadow-field" type="text" ' +
+          'style="color: #ffffff; background: transparent; border: 1px solid #333333; padding: 4px; min-height: 24px">';
+      </script>
+
+      <!-- Not checked: a disabled field. -->
+      <label for="disabled">Disabled field</label>
+      <input id="disabled" class="styled" type="text" style="border-color: #eeeeee" disabled />
+
+      <!-- Not checked: a field hidden for screen readers only. -->
+      <label for="sr-field" class="sr-only">Hidden field</label>
+      <input id="sr-field" class="styled sr-only" type="text" />
+
+      <!-- Not checked: a checkbox is not a text field. -->
+      <label><input type="checkbox" style="border: 1px solid #eeeeee" /> A checkbox</label>
+    </main>
+  </body>
+</html>
