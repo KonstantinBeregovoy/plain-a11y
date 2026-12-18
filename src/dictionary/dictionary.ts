@@ -986,6 +986,25 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Show a short visible message next to the field that says what is wrong and how to correct it. Ask developers to connect that message to the field in the code, so that it is read out when the field is reached.',
     role: 'code',
   },
+  // TASK-41: endless motion and the reduced motion setting, shown under “AAA recommendations”.
+  {
+    id: 'plain-motion-reduced',
+    title: 'Moving parts do not calm down when a person asks for less motion',
+    whoIsAffected:
+      'People who feel dizzy or sick from movement on screen, and people who are easily distracted. They turned on “reduce motion” in their system, but these parts keep spinning or sliding.',
+    howToFix:
+      'Decide what each moving part shows without motion, for example a still frame, a slow fade or nothing. Ask developers to switch to it when the system setting for reduced motion is on.',
+    role: 'design',
+  },
+  {
+    id: 'plain-motion-styles-unreadable',
+    title: 'Could not check whether moving parts calm down for less motion',
+    whoIsAffected:
+      'People who feel dizzy or sick from movement on screen: if the page ignores their “reduce motion” setting, these parts keep moving.',
+    howToFix:
+      'Turn on “reduce motion” in the system settings, reload the page and check that these parts stop or move much less. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));
