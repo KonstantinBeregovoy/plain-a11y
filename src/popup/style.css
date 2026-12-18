@@ -160,3 +160,10 @@ button.secondary[aria-pressed='true'] {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* Buttons side by side, wrapping on a narrow screen. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
