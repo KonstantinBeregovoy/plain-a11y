@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with endless motion and a rule for reduced motion</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .box { display: inline-block; width: 24px; height: 24px; border: 2px solid #000000; }
+      #spinner { animation: spin 1s linear infinite; }
+    </style>
+    <script>
+      // The address chooses how the page writes its rule for reduced motion. Every way passes;
+      // ?way=none writes no rule, so the same motion is found.
+      const RULE = '* { animation: none !important; }';
+      const way = new URLSearchParams(location.search).get('way') ?? 'media';
+      const styles = {
+        media: `@media (prefers-reduced-motion: reduce) { ${RULE} }`,
+        nested: `@layer base { #spinner { color: #000000; @media (prefers-reduced-motion: reduce) { animation: none; } } }`,
+        'no-preference': `@media (prefers-reduced-motion: no-preference) { #spinner { animation-duration: 2s; } }`,
+        import: `@import url("motion-reduce.css") (prefers-reduced-motion: reduce);`,
+      };
+      if (way in styles) {
+        const style = document.createElement('style');
+        style.textContent = styles[way];
+        document.head.append(style);
+      } else if (way === 'style-media') {
+        const style = document.createElement('style');
+        style.media = '(prefers-reduced-motion: reduce)';
+        style.textContent = RULE;
+        document.head.append(style);
+      } else if (way === 'adopted') {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(`@media (prefers-reduced-motion: reduce) { ${RULE} }`);
+        document.adoptedStyleSheets = [sheet];
+      }
+      window.reducedMotionWay = way;
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Endless motion and a rule for reduced motion</h1>
+      <p><span id="spinner" class="box"></span> Loading</p>
+      <div id="host"></div>
+    </main>
+    <script>
+      const root = document.getElementById('host').attachShadow({ mode: 'open' });
+      const rule = window.reducedMotionWay === 'shadow'
+        ? `@media (prefers-reduced-motion: reduce) { ${RULE} }`
+        : '';
+      root.innerHTML =
+        `<style>@keyframes nudge { to { translate: 4px 0; } } #shadow-spin { animation: nudge 1s ease-in-out infinite alternate; } ${rule}</style>` +
+        '<p id="shadow-spin">Moving inside a shadow root</p>';
+    </script>
+  </body>
+</html>

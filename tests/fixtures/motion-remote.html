@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with endless motion from a style sheet of another address</title>
+    <script>
+      // The same test server under another name is another address: its style sheet cannot be read.
+      // ?way=inline adds a readable rule for reduced motion; ?way=link-media puts the media feature
+      // into the media of the link, which can be read even when the sheet cannot.
+      const way = new URLSearchParams(location.search).get('way');
+      const sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = `${location.protocol}//localhost:${location.port}/motion-remote.css`;
+      if (way === 'link-media') sheet.media = '(prefers-reduced-motion: no-preference)';
+      document.head.append(sheet);
+      if (way === 'inline') {
+        const style = document.createElement('style');
+        style.textContent = '@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }';
+        document.head.append(style);
+      }
+    </script>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      .box { display: inline-block; width: 24px; height: 24px; border: 2px solid #000000; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Endless motion from another address</h1>
+      <!-- plain-motion-styles-unreadable: the motion comes from a sheet that cannot be read. -->
+      <p><span id="remote-spinner" class="box spinner"></span> Loading</p>
+      <p><span id="remote-other" class="box spinner"></span> Loading more</p>
+    </main>
+  </body>
+</html>
