@@ -160,3 +160,40 @@ button.secondary[aria-pressed='true'] {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* The manual checklist (TASK-45): a check box next to each item, its text beside it. */
+.checklist-items {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist-items li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.checklist-items input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.checklist-items label {
+  display: block;
+  min-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checklist-items p {
+  margin: 4px 0;
+}
+
+.checklist-items .meta {
+  font-size: 0.75rem;
+}

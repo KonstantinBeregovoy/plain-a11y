@@ -290,8 +290,10 @@ describe('axe on the popup UI', () => {
     expect(container.querySelector('#aaa-heading')?.textContent).toBe(
       'AAA recommendations: 2',
     );
-    const sections = [...container.querySelectorAll('section')];
+    // The last section of the result; only the manual checklist (TASK-45) comes after it.
+    const sections = [...container.querySelectorAll('section:not(.checklist)')];
     expect(sections.at(-1)?.getAttribute('aria-labelledby')).toBe('aaa-heading');
+    expect(container.querySelector('section:last-of-type')?.classList.contains('checklist')).toBe(true);
     expect(container.textContent).toContain('not counted as issues');
     expect(await violationsOf()).toEqual([]);
   });
@@ -712,5 +714,123 @@ describe('the note about watching for lost focus (TASK-38)', () => {
     await mount();
     await clickByName('Check page');
     expect(container.textContent).not.toContain('Lost focus is watched');
+  });
+});
+
+describe('the manual checklist (TASK-45)', () => {
+  /** Stands in for storage.session, which keeps the ticks per tab. */
+  let session: Record<string, unknown> = {};
+
+  /** The popup's browser, plus the open tab and storage.session that the checklist uses. */
+  function stubWithSession(tabId: number) {
+    const base = (globalThis as unknown as { browser: Record<string, unknown> }).browser;
+    const local = (base.storage as { local: unknown }).local;
+    vi.stubGlobal('browser', {
+      ...base,
+      tabs: { query: async () => [{ id: tabId }] },
+      storage: {
+        local,
+        session: {
+          get: async (key: string) => (key in session ? { [key]: session[key] } : {}),
+          set: async (items: Record<string, unknown>) => {
+            Object.assign(session, items);
+          },
+          remove: async (key: string) => {
+            delete session[key];
+          },
+        },
+      },
+    });
+  }
+
+  function checkbox(title: string): HTMLInputElement {
+    const label = [...container.querySelectorAll('label')].find((candidate) => candidate.textContent === title);
+    const input = label ? document.getElementById(label.htmlFor) : null;
+    expect(input, title).toBeInstanceOf(HTMLInputElement);
+    return input as HTMLInputElement;
+  }
+
+  async function tick(title: string) {
+    await act(async () => {
+      checkbox(title).click();
+    });
+  }
+
+  beforeEach(() => {
+    session = {};
+  });
+
+  it('is not there before a check', async () => {
+    await mount();
+    expect(container.textContent).not.toContain('Check by hand');
+  });
+
+  it('is hidden after a check until opened, and is clean for axe both ways', async () => {
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).toContain('Check by hand: 0 of 9 done');
+    expect(container.querySelector('.checklist-items')).toBeNull();
+    const toggle = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Show the checklist');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(await violationsOf()).toEqual([]);
+
+    toggle?.focus();
+    await clickByName('Show the checklist');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle?.textContent).toBe('Hide the checklist');
+    expect(document.activeElement).toBe(toggle);
+    expect(container.querySelectorAll('.checklist-items input[type="checkbox"]').length).toBe(9);
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('links each box to its label and its explanation', async () => {
+    await mount();
+    await clickByName('Check page');
+    await clickByName('Show the checklist');
+    const box = checkbox('Nothing traps the keyboard');
+    const how = document.getElementById(box.getAttribute('aria-describedby') ?? '');
+    expect(how?.textContent).toContain('leave them again with Tab or Escape');
+  });
+
+  it('counts the ticks and keeps them for the tab in storage.session', async () => {
+    stubWithSession(7);
+    await mount();
+    await clickByName('Check page');
+    await clickByName('Show the checklist');
+    await tick('The page works when zoomed in');
+    await tick('Everything works with the keyboard alone');
+    expect(container.textContent).toContain('Check by hand: 2 of 9 done');
+    expect(session['checklist:7']).toEqual({ url: 'https://example.com/', done: ['keyboard', 'zoom'] });
+
+    await tick('The page works when zoomed in');
+    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
+    expect(session['checklist:7']).toEqual({ url: 'https://example.com/', done: ['keyboard'] });
+  });
+
+  it('shows the kept ticks again when the popup opens on the same page', async () => {
+    session['checklist:7'] = { url: 'https://example.com/#top', done: ['media'] };
+    kept = { url: 'https://example.com/', checkedAt: Date.now(), items: [], review: [], aaa: [] };
+    stubWithSession(7);
+    await mount();
+    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
+    await clickByName('Show the checklist');
+    expect(checkbox('Video has captions and audio has a text version').checked).toBe(true);
+  });
+
+  it('starts empty on another page of the tab, and in another tab', async () => {
+    session['checklist:7'] = { url: 'https://example.com/other', done: ['media'] };
+    session['checklist:8'] = { url: 'https://example.com/', done: ['zoom'] };
+    stubWithSession(7);
+    await mount();
+    await clickByName('Check page');
+    expect(container.textContent).toContain('Check by hand: 0 of 9 done');
+  });
+
+  it('still ticks without storage', async () => {
+    await mount();
+    await clickByName('Check page');
+    await clickByName('Show the checklist');
+    await tick('Forms say what to enter and what went wrong');
+    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
   });
 });

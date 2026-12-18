@@ -7,9 +7,11 @@ import { FOCUS_LOSS_RULE_ID } from '../content/focusWatch';
 import { IssueGroups } from './IssueGroups';
 import { AaaSection } from './AaaSection';
 import { FixedSection } from './FixedSection';
+import { ManualChecklist } from './ManualChecklist';
 import { ReviewSection } from './ReviewSection';
 import { RoleFilterField } from './RoleFilterField';
 import { useCheck } from './useCheck';
+import { useChecklist } from './useChecklist';
 import { useHighlight } from './useHighlight';
 import { useRoleFilter } from './useRoleFilter';
 import { useShowAaa } from './useShowAaa';
@@ -27,6 +29,7 @@ export function App() {
   });
   const { roleFilter, changeRoleFilter } = useRoleFilter();
   const { showAaa, changeShowAaa } = useShowAaa();
+  const checklist = useChecklist(state.status === 'done' ? state.url : undefined);
 
   const role = roleFilter === 'all' ? undefined : roleFilter;
   const groups = useMemo(
@@ -159,6 +162,14 @@ export function App() {
             was seen. Delete or close something on the page, then check again.
           </p>
         )}
+      {state.status === 'done' && (
+        <ManualChecklist
+          done={checklist.done}
+          onToggle={checklist.toggle}
+          shown={checklist.shown}
+          onChangeShown={checklist.setShown}
+        />
+      )}
     </main>
   );
 }
