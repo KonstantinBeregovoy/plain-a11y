@@ -8,9 +8,10 @@ import {
   type PingResponse,
 } from '../report/messages';
 import { buildCheckResult } from '../report/violations';
-import { AAA_RULE_IDS, AXE_RUN_OPTIONS } from './axeOptions';
+import { AAA_BLOCK_RULE_IDS, AXE_RUN_OPTIONS } from './axeOptions';
 import { focusLossItem, watchFocus } from './focusWatch';
 import { createHighlighter } from './highlight';
+import { resetMotionState } from './motion';
 import { OWN_RULES_SPEC, resetFocusStyles } from './ownRules';
 
 declare global {
@@ -44,12 +45,14 @@ export default defineContentScript({
       if (hasType(message, 'run-axe')) {
         // The focus check reads the style sheets once per check, as they are now.
         resetFocusStyles();
+        // The motion check (TASK-41) reads the animations and the style sheets once per check too.
+        resetMotionState();
         axe
           .run(document, AXE_RUN_OPTIONS)
           .then((results) => {
             // items: issues; review: cases axe could not decide on its own;
             // aaa: optional recommendations beyond the AA level.
-            const result = buildCheckResult(results, AAA_RULE_IDS);
+            const result = buildCheckResult(results, AAA_BLOCK_RULE_IDS);
             const lost = focusLossItem(focusWatch.losses(), location.href);
             const response: CheckResponse = {
               ok: true,

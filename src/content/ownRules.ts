@@ -19,10 +19,13 @@ import {
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
+import { motionState } from './motion';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35, TASK-41). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
+ * The motion checks (TASK-41) are AAA rules instead: they fail, and `OWN_AAA_RULE_IDS` sends them
+ * to the “AAA recommendations” block.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
@@ -41,6 +44,8 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-username-autocomplete',
   'plain-focus-outline-removed',
   'plain-focus-styles-unreadable',
+  'plain-motion-reduced',
+  'plain-motion-styles-unreadable',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -251,6 +256,28 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-motion-handled',
+    evaluate: () => motionState().verdict === 'handled',
+    metadata: {
+      impact: 'moderate',
+      messages: {
+        pass: 'A style sheet of the page has a rule for reduced motion',
+        fail: 'The element keeps moving and no style sheet of the page has a rule for reduced motion',
+      },
+    },
+  },
+  {
+    id: 'plain-motion-styles-read',
+    evaluate: () => false,
+    metadata: {
+      impact: 'moderate',
+      messages: {
+        pass: 'Every style sheet of the page could be read',
+        fail: 'The element keeps moving, and style sheets from other addresses could not be read for a rule for reduced motion',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -386,6 +413,33 @@ const rules: Rule[] = [
       description: 'Says when style sheets from other addresses could not be read for the focus check',
       help: 'Focus styles from other addresses could not be checked',
       helpUrl: `${UNDERSTANDING}focus-visible.html`,
+    },
+  },
+  {
+    id: 'plain-motion-reduced',
+    selector: '*',
+    matches: (node) => motionState().moving.has(node) && motionState().verdict !== 'unknown',
+    // A decorative spinner is often hidden from screen readers, but it still moves on screen.
+    excludeHidden: false,
+    tags: ['plain-a11y', 'wcag2aaa', 'wcag233'],
+    all: ['plain-motion-handled'],
+    metadata: {
+      description: 'Finds elements that keep moving while the page has no rule for reduced motion',
+      help: 'Endless motion should stop or calm down when a person asks for reduced motion',
+      helpUrl: `${UNDERSTANDING}animation-from-interactions.html`,
+    },
+  },
+  {
+    id: 'plain-motion-styles-unreadable',
+    selector: '*',
+    matches: (node) => motionState().moving.has(node) && motionState().verdict === 'unknown',
+    excludeHidden: false,
+    tags: ['plain-a11y', 'wcag2aaa', 'wcag233'],
+    all: ['plain-motion-styles-read'],
+    metadata: {
+      description: 'Says when style sheets from other addresses could not be read for the reduced motion check',
+      help: 'Whether endless motion stops for reduced motion could not be checked',
+      helpUrl: `${UNDERSTANDING}animation-from-interactions.html`,
     },
   },
 ];

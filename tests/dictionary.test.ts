@@ -155,6 +155,8 @@ describe('dictionary coverage by part', () => {
         'svg-img-alt:content',
         'target-size:design',
         'video-caption:content',
+        'plain-motion-reduced:design',
+        'plain-motion-styles-unreadable:design',
       ].sort(),
     );
   });

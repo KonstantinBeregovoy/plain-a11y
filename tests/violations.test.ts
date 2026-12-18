@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AAA_BLOCK_RULE_IDS } from '../src/content/axeOptions';
 import { buildCheckResult, toViolationItems } from '../src/report/violations';
 
 describe('toViolationItems', () => {
@@ -130,6 +131,19 @@ describe('buildCheckResult', () => {
     expect(result.review).toHaveLength(1);
     expect(result.review[0]?.nodeCount).toBe(3);
     expect(result.review[0]?.targets).toEqual(['p', 'a', 'b']);
+  });
+
+  it('sends failures of the own motion rules to the AAA block, not to the issues or the review (TASK-41)', () => {
+    const result = buildCheckResult(
+      {
+        violations: [rule('plain-motion-reduced'), rule('plain-motion-styles-unreadable')],
+        incomplete: [],
+      },
+      AAA_BLOCK_RULE_IDS,
+    );
+    expect(result.items).toEqual([]);
+    expect(result.review).toEqual([]);
+    expect(result.aaa.map((item) => item.id)).toEqual(['plain-motion-reduced', 'plain-motion-styles-unreadable']);
   });
 
   it('returns three empty lists for an empty result', () => {
