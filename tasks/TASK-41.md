@@ -50,9 +50,22 @@ Pause, stop or change any animation. Emulate the media feature. Download style s
 - An animation that is not running at the moment of the check (it starts on hover or on scroll) is not seen.
 - A mention inside a style sheet of another address cannot be read; then the page gets “cannot tell”, unless a readable sheet mentions it.
 
-## Results
-(Filled in at the end of the stage.)
+## Results (18 December 2026)
+1. Done as in the steps. `src/content/motion.ts` holds the pure parts (`isMotionProperty`, `animatesMotion`, `isEndlessMotion`, `mentionsReducedMotion`, `motionVerdict`) and the reading of the page (`readReducedMotion`, `readMotionState`, `motionState`, `resetMotionState`). Two rules, as for the focus check: the AAA list shows one item per rule with the title from the dictionary, so “cannot tell” needs its own rule and its own text.
+2. Decisions made during the work:
+   - Only CSS animations (`CSSAnimation`) count. Transitions end by themselves; a script animation may follow the setting through `matchMedia()`, which the check cannot see.
+   - Only animations that move something count. The first look at the fixtures showed why: `caret.html` animates the cursor color and a shadow forever, and these are not motion.
+   - The “cannot tell” item points to the moving elements, not to `html` as in TASK-34: here the check knows which elements move, so “Show on page” can show them.
+   - Probe in Chromium 156: `document.getAnimations()` leaves out the animations inside shadow roots, and `element.getAnimations()` leaves out those of `::before` and `::after`. So every open shadow root is asked, and an animation of a pseudo-element counts for its element (`KeyframeEffect.target`).
+   - axe left out elements with `aria-hidden="true"`: rules skip what is hidden from screen readers by default. The rules set `excludeHidden: false`, and elements with `visibility: hidden` are left out by the check itself (`checkVisibility`).
+   - Deviation from the plan: `AAA_RULE_IDS` was not changed. It switches on axe rules that are off by default, and its test checks that every id is an axe rule. The own ids are in `OWN_AAA_RULE_IDS`, and `AAA_BLOCK_RULE_IDS` (both lists) goes to `buildCheckResult`.
+   - The own rules test in `tests/caret.test.ts` now says: an own rule is review-only, or it is an AAA rule that fails and has the `wcag2aaa` tag.
+3. Tests: 287 Vitest tests pass (10 new: 8 in `tests/motion.test.ts`, 1 in `tests/axeOptions.test.ts`, 1 in `tests/violations.test.ts`). 72 browser tests pass (`npm run test:e2e`; 8 new in `tests/e2e/motion.spec.ts`, also the AAA block of the popup); the motion tests passed 4 runs in a row (`--repeat-each 4`). `typecheck`, `build` and `build:firefox` pass.
+4. Mutations (source changed, rebuilt, the motion browser tests and `tests/motion.test.ts` run, file restored). Each one made at least one test fail: hidden elements excluded by axe (1 browser test); finite, paused or script animations counted (1 browser test and 1 Vitest test each); every property counted as motion (2 and 2); shadow roots not asked for animations (2); the `@import` condition not read (1); the media of a `<style>` or `<link>` not read (2); nested and grouping rules not walked (1); unreadable sheets ignored (1 and 1); the AAA routing left out (4); invisible elements counted (1).
+5. Firefox Developer Edition 163.0 (temporary install of `.output/firefox-mv3` with a host permission standing in for the click on the icon, driven over WebDriver BiDi by a script outside the repository): 28 of 28 cases as in Chromium: `motion.html` with the same five targets, every way on `motion-handled.html`, `motion-remote.html` with “cannot tell” and its two ways out, and no motion item on the twelve other fixture pages. A content script in Firefox cannot read a sheet from another address either, but it can read the `media` of its `<link>`.
+6. Not done here: `SPEC.md` says own checks are review-only; it needs a line for own AAA checks. `CHANGELOG.md`, `README.md`, `docs/*` and `store/*` are left to the lead. No measurement on real pages was made.
 
 ## Questions for the owner
 1. One mention of `prefers-reduced-motion` anywhere in the readable style sheets is taken as “the page handles reduced motion” for every moving element. Checking that the rule really stops each element would need the cascade worked out (the same problem as in TASK-34). Is the simple version fine?
 2. Strictly, 2.3.3 is about motion that an interaction starts. Endless motion that starts by itself is closer to 2.2.2 (Pause, Stop, Hide, level A), which asks for a way to pause it, not for reduced motion. The check uses the 2.3.3 link and the AAA block, as approved. Is that fine, or should endless motion also be a hint for 2.2.2 later?
+3. Both items go to Design: someone has to decide what a moving part shows without motion, and developers then switch to it. Should it be Code instead?
