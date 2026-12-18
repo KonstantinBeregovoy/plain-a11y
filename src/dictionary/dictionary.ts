@@ -966,6 +966,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'When something is deleted or closed, move focus on purpose: to the next row, to the previous one if the last row was deleted, to the list heading if the list is now empty, or back to the button that opened a dialog. “Show on page” shows the part of the page where it happened, when that part is still there.',
     role: 'code',
   },
+  // TASK-40: a field marked invalid without a linked error text.
+  {
+    id: 'plain-error-not-linked',
+    title: 'Field is marked as wrong, but its error message is not connected to it',
+    whoIsAffected:
+      'Screen reader users hear only that the entry is invalid, not what is wrong or how to correct it. People who see the page may not know which message belongs to which field.',
+    howToFix:
+      'Show a short visible message next to the field that says what is wrong and how to correct it. Ask developers to connect that message to the field in the code, so that it is read out when the field is reached.',
+    role: 'code',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

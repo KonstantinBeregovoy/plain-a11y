@@ -19,9 +19,10 @@ import {
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
+import { ERROR_FIELD_SELECTOR, isInvalidField, linkedErrorText } from './errorLink';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35, TASK-40). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
@@ -41,6 +42,7 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-username-autocomplete',
   'plain-focus-outline-removed',
   'plain-focus-styles-unreadable',
+  'plain-error-not-linked',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -251,6 +253,17 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-error-linked',
+    evaluate: (node) => linkedErrorText(node) !== '',
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The field marked invalid has a visible error text linked with aria-describedby or aria-errormessage',
+        fail: 'The field is marked invalid, but no visible error text is linked to it',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -386,6 +399,19 @@ const rules: Rule[] = [
       description: 'Says when style sheets from other addresses could not be read for the focus check',
       help: 'Focus styles from other addresses could not be checked',
       helpUrl: `${UNDERSTANDING}focus-visible.html`,
+    },
+  },
+  {
+    id: 'plain-error-not-linked',
+    selector: ERROR_FIELD_SELECTOR,
+    matches: isInvalidField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag331'],
+    all: ['plain-error-linked'],
+    metadata: {
+      description: 'Finds fields marked invalid that have no visible error text linked to them',
+      help: 'A field marked invalid should have its error text linked to it',
+      helpUrl: `${UNDERSTANDING}error-identification.html`,
     },
   },
 ];
