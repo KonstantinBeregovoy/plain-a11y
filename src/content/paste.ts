@@ -20,7 +20,7 @@ export function isSignInSecretField(node: Element): boolean {
 const CANCEL_PATTERNS: readonly RegExp[] = [
   /\breturn(?:\s+false\b|\s*!\s*1\b)/,
   /\.\s*preventDefault\s*\(/,
-  /\.\s*returnValue\s*=(?!=)\s*(?:false\b|!\s*1\b)/,
+  /\.\s*returnValue\s*=\s*(?:false\b|!\s*1\b)/,
 ];
 
 /** Whether the text of an inline event handler cancels the event. The text is only read. */

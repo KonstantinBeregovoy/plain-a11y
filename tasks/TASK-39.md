@@ -40,4 +40,14 @@ Put a finding into the issues. Run, evaluate or call the handler text, or paste 
 - Code fields are found only by `autocomplete="one-time-code"`.
 - A blocker in a closed shadow root or in a frame axe does not reach is not seen.
 
-## Results
+## Results (18 December 2026)
+1. Done as in the steps. `src/content/paste.ts` has the helpers (`isSignInSecretField`, `cancelsEvent`, `pasteBlocker`); the rule `plain-paste-blocked` (check `plain-paste-allowed`) is appended at the end of `src/content/ownRules.ts`; the dictionary entry is appended after the own-rule entries, role code, so `tests/dictionary.test.ts` needed no change.
+2. Deviations: none from the steps. One addition to the first idea: the `onpaste` of elements around the field is read too (a form, the body, the host of a shadow root), because the paste event goes up through them. The first version of the `returnValue` pattern had a guard against `==`; a mutation showed it was never needed, so it was removed.
+3. Tests: 287 Vitest tests pass (10 new in `tests/paste.test.ts`: the helpers, an axe run in jsdom on the fixture, and the handler text is not run). 68 browser tests pass (`npm run test:e2e`; 4 new in `tests/e2e/paste.spec.ts`: the fixture really cancels pasting where it says so, the review targets and “Show on page”, the page is not changed and no handler runs, the other fixtures give nothing). `npm run typecheck`, `npm run build`, `npm run build:firefox`, `npm run zip` and `npm run zip:firefox` pass; both manifests have `activeTab`, `scripting`, `storage` and no host permissions.
+4. Mutations (source changed, `tests/paste.test.ts` run, file restored): no elements around the field fails 3 tests; no crossing of shadow roots 2; `preventDefault()` not counted 3; code fields left out 2; disabled password counted 2; the check always passes 2; every input matched 1. No crossing of shadow roots also fails the browser test of the review targets.
+5. Firefox Developer Edition 163.0 (temporary install of `.output/firefox-mv3` with a host permission standing in for the click on the icon, driven over WebDriver BiDi by a script outside the repository): on `paste.html` the same four targets as in Chromium, in the review and not in the issues, the page unchanged and no handler run; `forms.html`, `basic.html`, `clean.html`, `shadow.html` and `focus.html` give no `plain-paste-blocked` and the same other items as before.
+6. Not done here (the lead integrates them): `CHANGELOG.md`, `README.md`, `SPEC.md`, `docs/*`, `store/*`, the version number, the website.
+
+## Questions for the owner
+1. A code field is found only by `autocomplete="one-time-code"`. Should fields named like `otp` or `code` with `inputmode="numeric"` count too? That would find more, with some false findings. Now: no.
+2. `ondrop` is left out. Should a field that cancels dropping text count as well? Now: no.
