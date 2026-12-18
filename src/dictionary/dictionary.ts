@@ -1005,6 +1005,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Turn on “reduce motion” in the system settings, reload the page and check that these parts stop or move much less. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
     role: 'design',
   },
+  // TASK-42: the edge of a form field against the page around it.
+  {
+    id: 'plain-field-border-contrast',
+    title: 'Form field is hard to tell apart from the page',
+    whoIsAffected:
+      'People with low vision, and anyone looking at a screen in bright light: they may not notice the field, or see where it starts and ends.',
+    howToFix:
+      'Give the field a border or a fill color that stands out from the page around it, with a contrast of at least 3:1. A line only under the field is enough when it is that dark.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

@@ -19,14 +19,23 @@ import {
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { isSignInSecretField, pasteBlocker } from './paste';
+import {
+  coversField,
+  fieldFrameResult,
+  isFrame,
+  isSqueezed,
+  type Box,
+  type EdgeLevel,
+  type FieldLook,
+} from './fieldBorder';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 import { ERROR_FIELD_SELECTOR, isInvalidField, linkedErrorText } from './errorLink';
 import { motionState } from './motion';
 
 /**
  * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35,
- * TASK-39, TASK-40, TASK-41). They are review-only (`reviewOnFail`): a failure goes to “Needs manual
- * review”, never to the issues.
+ * TASK-39, TASK-40, TASK-41, TASK-42). They are review-only (`reviewOnFail`): a failure goes to “Needs
+ * manual review”, never to the issues.
  * The motion checks (TASK-41) are AAA rules instead: they fail, and `OWN_AAA_RULE_IDS` sends them
  * to the “AAA recommendations” block.
  * The caret checks cannot see whether the page shows focus another way without focusing
@@ -35,7 +44,9 @@ import { motionState } from './motion';
  * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
  * browser lets a script read, and never move focus; the paste check reads inline `onpaste`
  * attributes as text and cannot see listeners added by a script; the error check cannot tell an
- * error text from a hint, and does not see an error that is only announced or only near the field.
+ * error text from a hint, and does not see an error that is only announced or only near the field;
+ * the field edge check sees a field and the wrappers close around it as they are, against the
+ * backgrounds of their parents.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -53,6 +64,7 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-error-not-linked',
   'plain-motion-reduced',
   'plain-motion-styles-unreadable',
+  'plain-field-border-contrast',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -307,6 +319,19 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-field-edge',
+    evaluate: (node) =>
+      fieldFrameResult(edgeLevels(node), canvasColor),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The background, border, outline or a sharp shadow of the field has a contrast of at least 3:1 with its surroundings',
+        fail: 'Neither the background nor the border of the field has a contrast of 3:1 with its surroundings',
+        incomplete: 'The background around the field or the look of its edge could not be worked out',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -497,7 +522,130 @@ const rules: Rule[] = [
       helpUrl: `${UNDERSTANDING}animation-from-interactions.html`,
     },
   },
+  {
+    id: 'plain-field-border-contrast',
+    selector: 'input, textarea, select',
+    matches: isBorderField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag21aa', 'wcag1411'],
+    all: ['plain-field-edge'],
+    metadata: {
+      description: 'Finds form fields whose background and border both have a contrast below 3:1 with the background around them',
+      help: 'The edge of a form field should stand out from the page',
+      helpUrl: `${UNDERSTANDING}non-text-contrast.html`,
+    },
+  },
 ];
 
 /** What `axe.configure` gets: our checks and rules, added to the ones axe has. */
 export const OWN_RULES_SPEC: Spec = { checks, rules };
+
+/**
+ * Fields whose edge must be visible (TASK-42): text inputs, text areas and selects that are
+ * enabled, not read-only and visible on screen. A field that is transparent or smaller than
+ * 4 px on a side is hidden from sight, often the real select behind a custom one. A read-only
+ * field is not for typing, and pages often show it as plain text.
+ */
+export function isBorderField(node: Element): boolean {
+  const field =
+    (node instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(node.type)) ||
+    node instanceof HTMLTextAreaElement ||
+    node instanceof HTMLSelectElement;
+  if (!field || node.matches(':disabled') || style(node).opacity === '0') return false;
+  if ((node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) && node.readOnly) return false;
+  const box = node.getBoundingClientRect();
+  return box.width >= 4 && box.height >= 4;
+}
+
+/** What can make an edge visible, as computed for an element or one of its pseudo-elements. */
+function edgeLook(computed: CSSStyleDeclaration): FieldLook {
+  return {
+    backgroundColor: computed.backgroundColor,
+    borders: [
+      { width: computed.borderTopWidth, style: computed.borderTopStyle, color: computed.borderTopColor },
+      { width: computed.borderRightWidth, style: computed.borderRightStyle, color: computed.borderRightColor },
+      { width: computed.borderBottomWidth, style: computed.borderBottomStyle, color: computed.borderBottomColor },
+      { width: computed.borderLeftWidth, style: computed.borderLeftStyle, color: computed.borderLeftColor },
+    ],
+    borderImageSource: computed.borderImageSource,
+    outline: { width: computed.outlineWidth, style: computed.outlineStyle, color: computed.outlineColor },
+    boxShadow: computed.boxShadow,
+  };
+}
+
+/** True when an element or pseudo-element is drawn at all. */
+function isShown(computed: CSSStyleDeclaration): boolean {
+  return (
+    computed.display !== 'none' &&
+    computed.visibility !== 'hidden' &&
+    computed.opacity !== '0' &&
+    !isSqueezed(computed.transform)
+  );
+}
+
+function boxOf(node: Element): Box {
+  const { top, left, width, height } = node.getBoundingClientRect();
+  return { top, left, width, height };
+}
+
+/** The parent of an element, also across the host of a shadow root. */
+function parentOf(node: Element): Element | null {
+  const root = node.getRootNode();
+  return node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+}
+
+/** The background around an element: from its parent outwards. */
+function surroundingsOf(node: Element): Rgba | null {
+  const parent = parentOf(node);
+  return backgroundBehind(parent === null ? [] : backgroundLayers(parent), canvasColor);
+}
+
+/** True when a wrapper holds a label of the field, also across shadow roots: then it is a group, not the edge. */
+function holdsLabel(wrapper: Element, field: Element): boolean {
+  const labels =
+    field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement
+      ? Array.from(field.labels ?? [])
+      : [];
+  return labels.some((label) => {
+    for (let node: Element | null = label; node !== null; node = parentOf(node)) {
+      if (node === wrapper) return true;
+    }
+    return false;
+  });
+}
+
+/** At most this many wrappers around a field are measured. */
+const MAX_FRAMES = 5;
+
+/**
+ * The field, and each wrapper that fits closely around it and holds no label of it, with what
+ * may draw the edge there: the wrapper itself, its `::before` and `::after`, and positioned
+ * elements in it that lie over the whole field (a box drawn only to show the edge).
+ */
+function edgeLevels(field: Element): EdgeLevel[] {
+  const fieldBox = boxOf(field);
+  const levels: EdgeLevel[] = [{ looks: [edgeLook(style(field))], surroundings: surroundingsOf(field) }];
+  let inner = field;
+  let frame = parentOf(field);
+  for (
+    let count = 0;
+    frame !== null && count < MAX_FRAMES && isFrame(boxOf(frame), fieldBox) && !holdsLabel(frame, field);
+    count += 1
+  ) {
+    const looks = [edgeLook(style(frame))];
+    for (const pseudo of ['::before', '::after']) {
+      const computed = window.getComputedStyle(frame, pseudo);
+      if (computed.content !== 'none' && computed.content !== 'normal' && isShown(computed)) looks.push(edgeLook(computed));
+    }
+    for (const piece of Array.from(frame.children)) {
+      const computed = style(piece);
+      if (piece !== inner && computed.position === 'absolute' && isShown(computed) && coversField(boxOf(piece), fieldBox)) {
+        looks.push(edgeLook(computed));
+      }
+    }
+    levels.push({ looks, surroundings: surroundingsOf(frame) });
+    inner = frame;
+    frame = parentOf(frame);
+  }
+  return levels;
+}
