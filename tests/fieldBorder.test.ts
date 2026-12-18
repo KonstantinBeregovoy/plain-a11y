@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { ColorReader } from '../src/content/caret';
-import { fieldEdgeResult, isEdgeShadow, parseShadows, type FieldLook, type Line } from '../src/content/fieldBorder';
+import {
+  coversField,
+  fieldEdgeResult,
+  fieldFrameResult,
+  isEdgeShadow,
+  isFrame,
+  isSqueezed,
+  parseShadows,
+  type FieldLook,
+  type Line,
+} from '../src/content/fieldBorder';
 import { OWN_RULE_IDS, OWN_RULES_SPEC } from '../src/content/ownRules';
 
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
@@ -22,7 +32,6 @@ const fakeCanvas: ColorReader = (value) => {
 function field(line: Line, more: Partial<FieldLook> = {}): FieldLook {
   return {
     backgroundColor: 'rgb(255, 255, 255)',
-    backgroundImage: 'none',
     borders: [line, line, line, line],
     borderImageSource: 'none',
     outline: NO_LINE,
@@ -145,18 +154,61 @@ describe('fieldEdgeResult', () => {
 
   it('cannot tell when nothing passes and part of the edge cannot be read', () => {
     const pale = solid('rgb(221, 221, 221)');
-    // A select with its arrow as a background image.
-    expect(fieldEdgeResult(field(pale, { backgroundImage: 'url("arrow.svg")' }), WHITE)).toBeUndefined();
     expect(fieldEdgeResult(field(pale, { borderImageSource: 'linear-gradient(red, blue)' }), WHITE)).toBeUndefined();
     expect(fieldEdgeResult(field(pale, { boxShadow: 'something odd' }), WHITE)).toBeUndefined();
+    expect(fieldEdgeResult(field(pale, { outline: solid('lab(50 0 0)') }), WHITE)).toBeUndefined();
     // But a clear edge still passes.
-    expect(fieldEdgeResult(field(solid('rgb(0, 0, 0)'), { backgroundImage: 'url("arrow.svg")' }), WHITE)).toBe(true);
+    expect(fieldEdgeResult(field(solid('rgb(0, 0, 0)'), { boxShadow: 'something odd' }), WHITE)).toBe(true);
   });
 
   it('does not count the border color when a border image replaces it', () => {
     expect(
       fieldEdgeResult(field(solid('rgb(0, 0, 0)'), { borderImageSource: 'url("frame.png")' }), WHITE),
     ).toBeUndefined();
+  });
+});
+
+describe('isSqueezed', () => {
+  it('finds a transform that squeezes an element to nothing', () => {
+    expect(isSqueezed('matrix(0, 0, 0, 1, 0, 0)')).toBe(true);
+    expect(isSqueezed('matrix(1, 0, 0, 0, 0, 0)')).toBe(true);
+    expect(isSqueezed('matrix(1, 0, 0, 1, 0, 0)')).toBe(false);
+    expect(isSqueezed('none')).toBe(false);
+  });
+});
+
+describe('frames around a field', () => {
+  const input = { top: 100, left: 100, width: 200, height: 40 };
+
+  it('takes a wrapper as a frame when it is at most a little higher than the field', () => {
+    // A search bar with an icon and a button in it: wider, as high.
+    expect(isFrame({ top: 96, left: 60, width: 320, height: 48 }, input)).toBe(true);
+    expect(isFrame({ top: 92, left: 100, width: 200, height: 56 }, input)).toBe(true);
+    // A group with a label above the field.
+    expect(isFrame({ top: 70, left: 100, width: 200, height: 70 }, input)).toBe(false);
+  });
+
+  it('takes a positioned element as part of the edge when it lies over the whole field', () => {
+    expect(coversField({ top: 95, left: 100, width: 200, height: 45 }, input)).toBe(true);
+    // An icon inside the field.
+    expect(coversField({ top: 110, left: 270, width: 20, height: 20 }, input)).toBe(false);
+    // A large box behind the whole form.
+    expect(coversField({ top: 0, left: 0, width: 800, height: 600 }, input)).toBe(false);
+  });
+
+  it('passes a field whose wrapper draws the edge, and keeps a finding when nothing does', () => {
+    const bare = field(NO_LINE);
+    const box = field(solid('rgb(118, 118, 118)'));
+    // A field without a border in a white bar with a dark border.
+    expect(fieldFrameResult([{ looks: [bare], surroundings: WHITE }, { looks: [box], surroundings: WHITE }])).toBe(true);
+    // A white field in a white bar that sits on a dark band.
+    expect(fieldFrameResult([{ looks: [bare], surroundings: WHITE }, { looks: [bare], surroundings: DARK }])).toBe(true);
+    expect(fieldFrameResult([{ looks: [bare], surroundings: WHITE }, { looks: [bare], surroundings: WHITE }])).toBe(false);
+  });
+
+  it('cannot tell when nothing passes and one level cannot be told', () => {
+    const bare = field(NO_LINE);
+    expect(fieldFrameResult([{ looks: [bare], surroundings: WHITE }, { looks: [bare], surroundings: null }])).toBeUndefined();
   });
 });
 

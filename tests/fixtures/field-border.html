@@ -12,6 +12,22 @@
       .dark { background: #1a1a1a; color: #ffffff; padding: 8px; }
       .dark .styled { background: #1a1a1a; color: #ffffff; }
       .gradient { background: linear-gradient(#ffffff, #eeeeee); padding: 8px; }
+      .bar { display: flex; align-items: center; border: 1px solid #767676; background: #ffffff; }
+      .bar input { flex: 1; border: 0; background: transparent; padding: 4px; min-height: 24px; }
+      .bar button { min-width: 32px; min-height: 32px; border: 0; background: #ffffff; color: #000000; }
+      .lined { position: relative; }
+      .lined input, .boxed input { border: 0; background: transparent; padding: 4px; min-height: 24px; width: 100%; box-sizing: border-box; }
+      .lined::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid #767676; }
+      .lined::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 2px solid #003d99; transform: scaleX(0); }
+      .pale-line::before { border-bottom-color: #dddddd; }
+      .boxed { position: relative; }
+      .boxed span { position: absolute; inset: -4px 0 0 0; border: 1px solid #767676; pointer-events: none; }
+      .blue { background: #1d70b8; color: #ffffff; padding: 16px; }
+      .blue .hug { display: flex; background: #ffffff; }
+      .blue .hug input { flex: 1; border: 0; background: #ffffff; padding: 4px; min-height: 32px; }
+      .blue .hug button { min-width: 40px; border: 0; background: #d2e2f1; color: #000000; }
+      .card { background: #f0f0f0; padding: 16px; }
+      .card input { border: 0; background: #ffffff; padding: 4px; min-height: 24px; }
       .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
     </style>
   </head>
@@ -81,6 +97,46 @@
         <label for="dark-good">Dark field, light border</label>
         <input id="dark-good" class="styled" type="text" style="border-color: #aaaaaa" />
       </div>
+
+      <!-- Passes: a field without a border in a search bar whose border (#767676) draws the edge. -->
+      <label for="in-bar">Search in a bar</label>
+      <div class="bar">
+        <input id="in-bar" type="search" />
+        <button type="button">Go</button>
+      </div>
+
+      <!-- Passes: the wrapper draws a dark underline with ::before; the ::after line only grows on focus. -->
+      <label for="pseudo-line">Underline drawn by the wrapper</label>
+      <div class="lined"><input id="pseudo-line" type="text" /></div>
+
+      <!-- Below 3:1: the same with a pale ::before line (#dddddd); the dark ::after line is squeezed to nothing. -->
+      <label for="pseudo-pale">Pale underline drawn by the wrapper</label>
+      <div class="lined pale-line"><input id="pseudo-pale" type="text" /></div>
+
+      <!-- Passes: an element placed over the field draws a dark box around it. -->
+      <label for="outlined">Box drawn over the field</label>
+      <div class="boxed"><input id="outlined" type="text" /><span aria-hidden="true"></span></div>
+
+      <!-- Passes: a white field without a border in a white bar of the same height on a blue band. -->
+      <div class="blue">
+        <label for="hugged">Search on a blue band</label>
+        <div class="hug">
+          <input id="hugged" type="search" />
+          <button type="button">Go</button>
+        </div>
+      </div>
+
+      <!-- Below 3:1: a white field without a border on a light gray card (#f0f0f0) on a dark band. The card holds the label, so it is not the edge of the field. -->
+      <div class="dark">
+        <div class="card">
+          <label for="in-card" style="color: #000000">Field on a light card</label>
+          <input id="in-card" type="text" />
+        </div>
+      </div>
+
+      <!-- Not checked: a read-only field shown as plain text. -->
+      <label for="read-only">Read-only value</label>
+      <input id="read-only" type="text" value="Shown as text" readonly style="border: 0; background: transparent" />
 
       <!-- Cannot tell: the field is over a gradient. -->
       <label for="gradient">Field over a gradient</label>

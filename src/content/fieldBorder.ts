@@ -1,8 +1,10 @@
 /**
  * Pure helpers for the field edge check (TASK-42): does a form field stand out from the
  * background around it by 3:1, through its own background, a border, an outline or a box
- * shadow drawn as a line? They work on computed style values, so they can be tested without
- * a browser. Colors are read as for the caret checks (`readColor` in `caret.ts`).
+ * shadow drawn as a line? Pages often draw the edge on a wrapper around the field instead,
+ * so the wrappers that fit closely around it are measured too. The helpers work on computed
+ * style values and boxes, so they can be tested without a browser. Colors are read as for the
+ * caret checks (`readColor` in `caret.ts`).
  */
 
 import { contrastRatio, flatten, readColor, type ColorReader, type Rgba } from './caret';
@@ -17,10 +19,13 @@ export interface Line {
   color: string;
 }
 
-/** The computed style of a field that can make its edge visible. */
+/**
+ * The computed style that can make the edge of a field visible: of the field, of a wrapper,
+ * or of a pseudo-element or a positioned element that draws the edge of a wrapper.
+ * A background image is not read: on a field it is mostly an icon, such as the arrow of a select.
+ */
 export interface FieldLook {
   backgroundColor: string;
-  backgroundImage: string;
   /** The four sides of the border: top, right, bottom, left. */
   borders: readonly Line[];
   borderImageSource: string;
@@ -99,12 +104,12 @@ function isDrawn(line: Line): boolean {
  *   contrast of at least 3:1 with the surroundings.
  * - `false`: none of them has.
  * - `undefined`: cannot tell. The surroundings are unknown, or nothing passes and the field has
- *   a background image, a border image, or a color or shadow that cannot be read.
+ *   a border image, or a color or shadow that cannot be read.
  */
 export function fieldEdgeResult(look: FieldLook, surroundings: Rgba | null, reader?: ColorReader): boolean | undefined {
   if (surroundings === null) return undefined;
   const standsOut = (color: Rgba) => contrastRatio(color, surroundings) >= MIN_FIELD_EDGE_CONTRAST;
-  let unknown = look.backgroundImage !== 'none';
+  let unknown = false;
 
   const own = readColor(look.backgroundColor, reader);
   const fill = own === null ? null : flatten(own, surroundings);
@@ -133,6 +138,75 @@ export function fieldEdgeResult(look: FieldLook, surroundings: Rgba | null, read
     const color = readColor(line.color, reader);
     if (color === null) unknown = true;
     else if (standsOut(flatten(color, line.under))) return true;
+  }
+  return unknown ? undefined : false;
+}
+
+/**
+ * True when a computed `transform` squeezes an element to nothing, such as `scaleX(0)`:
+ * pages draw a focus underline this way and grow it only on focus.
+ */
+export function isSqueezed(transform: string): boolean {
+  const match = /^matrix\(([^)]*)\)$/.exec(transform.trim());
+  if (match === null) return false;
+  const [a, b, c, d] = (match[1] ?? '').split(',').map((part) => Number.parseFloat(part));
+  return (a === 0 && b === 0) || (c === 0 && d === 0);
+}
+
+/** A box on the page in pixels, as `getBoundingClientRect()` gives it. */
+export interface Box {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/** How much higher than the field a wrapper may be and still be its frame. */
+export const FRAME_SLACK = 16;
+
+/**
+ * True when a wrapper fits closely around a field: it is at most a little higher. It may be
+ * wider, for a search icon or a button in the same bar. A box with a label or a hint in it is
+ * higher, so it is a part of the page, not the edge of the field.
+ */
+export function isFrame(wrapper: Box, field: Box): boolean {
+  return wrapper.height <= field.height + FRAME_SLACK;
+}
+
+/**
+ * True when a positioned element inside a frame lies over the whole field and fits closely
+ * around it, as a box drawn only to show the edge of the field.
+ */
+export function coversField(piece: Box, field: Box): boolean {
+  const tolerance = 1;
+  return (
+    piece.top <= field.top + tolerance &&
+    piece.left <= field.left + tolerance &&
+    piece.top + piece.height >= field.top + field.height - tolerance &&
+    piece.left + piece.width >= field.left + field.width - tolerance &&
+    isFrame(piece, field)
+  );
+}
+
+/** One level around the field: what may draw its edge there, and the background around that. */
+export interface EdgeLevel {
+  looks: readonly FieldLook[];
+  surroundings: Rgba | null;
+}
+
+/**
+ * Whether a field stands out from the page, measured on the field and on each frame around
+ * it: `true` as soon as one of them stands out from its own surroundings; `undefined` when
+ * none does and one of them cannot be told; `false` otherwise.
+ */
+export function fieldFrameResult(levels: readonly EdgeLevel[], reader?: ColorReader): boolean | undefined {
+  let unknown = false;
+  for (const level of levels) {
+    for (const look of level.looks) {
+      const result = fieldEdgeResult(look, level.surroundings, reader);
+      if (result === true) return true;
+      if (result === undefined) unknown = true;
+    }
   }
   return unknown ? undefined : false;
 }

@@ -18,7 +18,15 @@ import {
   type FocusStyles,
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
-import { fieldEdgeResult, type FieldLook } from './fieldBorder';
+import {
+  coversField,
+  fieldFrameResult,
+  isFrame,
+  isSqueezed,
+  type Box,
+  type EdgeLevel,
+  type FieldLook,
+} from './fieldBorder';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
@@ -28,8 +36,8 @@ import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from '
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
  * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
- * browser lets a script read, and never move focus; the field edge check sees a field at rest,
- * against the backgrounds of its parents.
+ * browser lets a script read, and never move focus; the field edge check sees a field and the
+ * wrappers close around it as they are, against the backgrounds of their parents.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -257,7 +265,7 @@ const checks: Check[] = [
   {
     id: 'plain-field-edge',
     evaluate: (node) =>
-      fieldEdgeResult(fieldLook(node), backgroundBehind(surroundingLayers(node), canvasColor), canvasColor),
+      fieldFrameResult(edgeLevels(node), canvasColor),
     metadata: {
       impact: 'serious',
       messages: {
@@ -424,8 +432,9 @@ export const OWN_RULES_SPEC: Spec = { checks, rules };
 
 /**
  * Fields whose edge must be visible (TASK-42): text inputs, text areas and selects that are
- * enabled and visible on screen. A field that is transparent or smaller than 4 px on a side
- * is hidden from sight, often the real select behind a custom one.
+ * enabled, not read-only and visible on screen. A field that is transparent or smaller than
+ * 4 px on a side is hidden from sight, often the real select behind a custom one. A read-only
+ * field is not for typing, and pages often show it as plain text.
  */
 export function isBorderField(node: Element): boolean {
   const field =
@@ -433,16 +442,15 @@ export function isBorderField(node: Element): boolean {
     node instanceof HTMLTextAreaElement ||
     node instanceof HTMLSelectElement;
   if (!field || node.matches(':disabled') || style(node).opacity === '0') return false;
+  if ((node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) && node.readOnly) return false;
   const box = node.getBoundingClientRect();
   return box.width >= 4 && box.height >= 4;
 }
 
-/** What makes the edge of a field visible, as computed. */
-function fieldLook(node: Element): FieldLook {
-  const computed = style(node);
+/** What can make an edge visible, as computed for an element or one of its pseudo-elements. */
+function edgeLook(computed: CSSStyleDeclaration): FieldLook {
   return {
     backgroundColor: computed.backgroundColor,
-    backgroundImage: computed.backgroundImage,
     borders: [
       { width: computed.borderTopWidth, style: computed.borderTopStyle, color: computed.borderTopColor },
       { width: computed.borderRightWidth, style: computed.borderRightStyle, color: computed.borderRightColor },
@@ -455,9 +463,79 @@ function fieldLook(node: Element): FieldLook {
   };
 }
 
-/** The backgrounds around a field: from its parent outwards, across the host of a shadow root. */
-function surroundingLayers(node: Element): BackgroundLayer[] {
+/** True when an element or pseudo-element is drawn at all. */
+function isShown(computed: CSSStyleDeclaration): boolean {
+  return (
+    computed.display !== 'none' &&
+    computed.visibility !== 'hidden' &&
+    computed.opacity !== '0' &&
+    !isSqueezed(computed.transform)
+  );
+}
+
+function boxOf(node: Element): Box {
+  const { top, left, width, height } = node.getBoundingClientRect();
+  return { top, left, width, height };
+}
+
+/** The parent of an element, also across the host of a shadow root. */
+function parentOf(node: Element): Element | null {
   const root = node.getRootNode();
-  const parent = node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-  return parent === null ? [] : backgroundLayers(parent);
+  return node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+}
+
+/** The background around an element: from its parent outwards. */
+function surroundingsOf(node: Element): Rgba | null {
+  const parent = parentOf(node);
+  return backgroundBehind(parent === null ? [] : backgroundLayers(parent), canvasColor);
+}
+
+/** True when a wrapper holds a label of the field, also across shadow roots: then it is a group, not the edge. */
+function holdsLabel(wrapper: Element, field: Element): boolean {
+  const labels =
+    field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement
+      ? Array.from(field.labels ?? [])
+      : [];
+  return labels.some((label) => {
+    for (let node: Element | null = label; node !== null; node = parentOf(node)) {
+      if (node === wrapper) return true;
+    }
+    return false;
+  });
+}
+
+/** At most this many wrappers around a field are measured. */
+const MAX_FRAMES = 5;
+
+/**
+ * The field, and each wrapper that fits closely around it and holds no label of it, with what
+ * may draw the edge there: the wrapper itself, its `::before` and `::after`, and positioned
+ * elements in it that lie over the whole field (a box drawn only to show the edge).
+ */
+function edgeLevels(field: Element): EdgeLevel[] {
+  const fieldBox = boxOf(field);
+  const levels: EdgeLevel[] = [{ looks: [edgeLook(style(field))], surroundings: surroundingsOf(field) }];
+  let inner = field;
+  let frame = parentOf(field);
+  for (
+    let count = 0;
+    frame !== null && count < MAX_FRAMES && isFrame(boxOf(frame), fieldBox) && !holdsLabel(frame, field);
+    count += 1
+  ) {
+    const looks = [edgeLook(style(frame))];
+    for (const pseudo of ['::before', '::after']) {
+      const computed = window.getComputedStyle(frame, pseudo);
+      if (computed.content !== 'none' && computed.content !== 'normal' && isShown(computed)) looks.push(edgeLook(computed));
+    }
+    for (const piece of Array.from(frame.children)) {
+      const computed = style(piece);
+      if (piece !== inner && computed.position === 'absolute' && isShown(computed) && coversField(boxOf(piece), fieldBox)) {
+        looks.push(edgeLook(computed));
+      }
+    }
+    levels.push({ looks, surroundings: surroundingsOf(frame) });
+    inner = frame;
+    frame = parentOf(frame);
+  }
+  return levels;
 }
