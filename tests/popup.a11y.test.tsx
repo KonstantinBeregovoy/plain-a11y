@@ -834,3 +834,173 @@ describe('the manual checklist (TASK-45)', () => {
     expect(container.textContent).toContain('Check by hand: 1 of 9 done');
   });
 });
+
+describe('saving the result as CSV and JSON (TASK-43)', () => {
+  /** What the popup handed to the browser: the file name and the file. */
+  let saved: { name: string; blob: Blob }[];
+  let blobs: Map<string, Blob>;
+
+  beforeEach(() => {
+    saved = [];
+    blobs = new Map();
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, {
+      createObjectURL: (blob: Blob) => {
+        const url = `blob:test/${blobs.size}`;
+        blobs.set(url, blob);
+        return url;
+      },
+      revokeObjectURL: () => undefined,
+    }));
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      const blob = blobs.get(this.href);
+      if (blob && this.isConnected) saved.push({ name: this.download, blob });
+    });
+    respond = async () => ({
+      ok: true,
+      url: 'https://example.com/shop?token=secret',
+      items: ITEMS,
+      review: REVIEW,
+      aaa: AAA_ITEMS,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** The popup clears the message and lets the page show that before it saves. */
+  async function save(name: 'Save as CSV' | 'Save as JSON') {
+    await clickByName(name);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+
+  it('offers both buttons next to “Copy report”, and the popup stays free of axe violations', async () => {
+    await mount();
+    await clickByName('Check page');
+    const actions = [...container.querySelectorAll('button')].map((button) => button.textContent);
+    expect(actions).toEqual(expect.arrayContaining(['Copy report', 'Save as CSV', 'Save as JSON']));
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('saves a CSV file named after the host and the date, and announces it', async () => {
+    await mount();
+    await clickByName('Check page');
+    await save('Save as CSV');
+    expect(saved).toHaveLength(1);
+    const [file] = saved;
+    expect(file?.name).toMatch(/^plain-a11y-example\.com-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(file?.blob.type).toBe('text/csv;charset=utf-8');
+    const text = await file?.blob.text();
+    expect(text).toContain('List,Severity,Role,Title,Rule');
+    expect(text).toContain('https://example.com/shop');
+    expect(text).not.toContain('secret');
+    expect(text).toContain('AAA recommendation');
+    const status = container.querySelector('[role="status"]')?.textContent ?? '';
+    expect(status).toContain(`CSV file passed to the browser to save: ${file?.name}.`);
+  });
+
+  it('saves a JSON file with the version, and leaves AAA out when the AAA block is hidden', async () => {
+    store = { showAaa: false };
+    await mount();
+    await clickByName('Check page');
+    await save('Save as JSON');
+    const [file] = saved;
+    expect(file?.name).toMatch(/^plain-a11y-example\.com-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(file?.blob.type).toBe('application/json');
+    const data = JSON.parse((await file?.blob.text()) ?? '') as Record<string, unknown>;
+    expect(data.version).toBe(1);
+    expect(data.page).toBe('https://example.com/shop');
+    expect(data.aaaIncluded).toBe(false);
+    expect(data.aaa).toEqual([]);
+    expect((data.issues as unknown[]).length).toBe(ITEMS.length);
+    expect((data.review as unknown[]).length).toBe(REVIEW.length);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('JSON file passed to the browser to save');
+  });
+
+  it('says so when the file cannot be made', async () => {
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, {
+      createObjectURL: () => {
+        throw new Error('no blobs here');
+      },
+      revokeObjectURL: () => undefined,
+    }));
+    await mount();
+    await clickByName('Check page');
+    await save('Save as JSON');
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('Could not save the JSON file.');
+  });
+});
+
+describe('copying one finding as a ticket (TASK-44)', () => {
+  let written: string[];
+
+  beforeEach(() => {
+    written = [];
+    vi.stubGlobal('navigator', { clipboard: { writeText: async (text: string) => void written.push(text) } });
+    respond = async () => ({
+      ok: true,
+      url: 'https://example.com/shop?token=secret',
+      items: ITEMS,
+      review: REVIEW,
+      aaa: AAA_ITEMS,
+    });
+  });
+
+  function ticketButtons(): HTMLButtonElement[] {
+    return [...container.querySelectorAll('button')].filter((button) => button.textContent === 'Copy as ticket');
+  }
+
+  it('gives every finding in the three lists a button named after it, and the popup stays free of axe violations', async () => {
+    await mount();
+    await clickByName('Check page');
+    const buttons = ticketButtons();
+    expect(buttons).toHaveLength(ITEMS.length + REVIEW.length + AAA_ITEMS.length);
+    for (const button of buttons) {
+      const title = button.closest('li')?.querySelector('h4')?.textContent ?? '';
+      expect(button.getAttribute('aria-label')).toBe(`Copy as ticket: ${title}`);
+      expect(button.disabled).toBe(false);
+      expect(button.getAttribute('type')).toBe('button');
+    }
+    // The fixed list has no ticket buttons: those problems are gone.
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('copies only that finding, with the page address without the query, and announces it', async () => {
+    await mount();
+    await clickByName('Check page');
+    const label = describeRule('label', 'h').title;
+    const button = ticketButtons().find((candidate) => candidate.getAttribute('aria-label') === `Copy as ticket: ${label}`);
+    await act(async () => button?.click());
+    expect(written).toHaveLength(1);
+    expect(written[0]?.startsWith(`# ${label}\n`)).toBe(true);
+    expect(written[0]).toContain('- Page: https://example.com/shop\n');
+    expect(written[0]).toContain('- Found as: Critical issue\n');
+    expect(written[0]).toContain('- `input`');
+    expect(written[0]).not.toContain('secret');
+    expect(written[0]).not.toContain(describeRule('image-alt', 'h').title);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('Ticket copied to the clipboard.');
+  });
+
+  it('names the list of a review and an AAA finding', async () => {
+    await mount();
+    await clickByName('Check page');
+    const inSection = (heading: string) =>
+      [...container.querySelectorAll('section')]
+        .find((section) => section.querySelector('h2')?.id === heading)
+        ?.querySelector<HTMLButtonElement>('button[aria-label^="Copy as ticket"]');
+    await act(async () => inSection('review-heading')?.click());
+    await act(async () => inSection('aaa-heading')?.click());
+    expect(written[0]).toContain('- Found as: Needs manual review\n');
+    expect(written[1]).toContain('- Found as: AAA recommendation (optional)\n');
+  });
+
+  it('says so when the clipboard refuses', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText: async () => Promise.reject(new Error('denied')) } });
+    await mount();
+    await clickByName('Check page');
+    await act(async () => ticketButtons()[0]?.click());
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('Could not copy the ticket.');
+  });
+});

@@ -6,6 +6,10 @@ export interface AxeViolationLike {
   help: string;
   impact?: Impact | null;
   nodes: readonly { target: readonly unknown[] }[];
+  /** A page about the rule (axe gives one for every rule). */
+  helpUrl?: string;
+  /** Rule tags, for example `wcag2aa` and `wcag143`. */
+  tags?: readonly string[];
 }
 
 /**
@@ -25,6 +29,25 @@ export interface ViolationItem {
   nodeCount: number;
   /** Elements of this problem that can be highlighted on the page. */
   targets: HighlightTarget[];
+  /** A page about the rule. Missing in results kept by version 0.2.5 and older. */
+  helpUrl?: string;
+  /**
+   * WCAG success criteria of the rule, for example `1.4.3`. An empty list: the rule is not
+   * tied to a criterion (a best practice). Missing in results kept by version 0.2.5 and older.
+   */
+  wcag?: string[];
+}
+
+/** WCAG success criteria from axe tags: `wcag143` is 1.4.3, `wcag1411` is 1.4.11. */
+export function wcagCriteria(tags: readonly string[]): string[] {
+  const found: string[] = [];
+  for (const tag of tags) {
+    const match = /^wcag(\d)(\d)(\d{1,2})$/.exec(tag);
+    if (!match) continue;
+    const criterion = `${match[1]}.${match[2]}.${match[3]}`;
+    if (!found.includes(criterion)) found.push(criterion);
+  }
+  return found;
 }
 
 /**
@@ -58,6 +81,8 @@ export function toViolationItems(
       const found = highlightTarget(node.target);
       return found === null ? [] : [found];
     }),
+    ...(violation.helpUrl === undefined ? {} : { helpUrl: violation.helpUrl }),
+    ...(violation.tags === undefined ? {} : { wcag: wcagCriteria(violation.tags) }),
   }));
 }
 

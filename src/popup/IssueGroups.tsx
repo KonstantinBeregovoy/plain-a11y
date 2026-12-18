@@ -8,6 +8,8 @@ import type { GroupComparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
 
 type ToggleHighlight = (item: ViolationItem, key: string) => void;
+/** Copies one finding as a ticket (TASK-44). */
+export type CopyTicket = (item: ViolationItem) => void;
 
 interface RoleGroupListProps {
   roles: RoleGroup[];
@@ -15,6 +17,7 @@ interface RoleGroupListProps {
   /** Added to the rule id to make the highlight key unique per section. */
   keyPrefix: string;
   onToggleHighlight: ToggleHighlight;
+  onCopyTicket: CopyTicket;
   /** What changed in this list since the previous check of the page. */
   changes?: GroupComparison;
 }
@@ -33,6 +36,7 @@ export function RoleGroupList({
   highlightedId,
   keyPrefix,
   onToggleHighlight,
+  onCopyTicket,
   changes,
 }: RoleGroupListProps) {
   return (
@@ -66,19 +70,29 @@ export function RoleGroupList({
                   <p className="meta">
                     {elementsText(item, changes)} Rule: <code>{item.id}</code>
                   </p>
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-pressed={highlightedId === key}
-                    aria-label={`Show on page: ${rule.title}`}
-                    aria-describedby={
-                      item.targets.length === 0 ? `no-highlight-${key}` : undefined
-                    }
-                    disabled={item.targets.length === 0}
-                    onClick={() => onToggleHighlight(item, key)}
-                  >
-                    Show on page
-                  </button>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-pressed={highlightedId === key}
+                      aria-label={`Show on page: ${rule.title}`}
+                      aria-describedby={
+                        item.targets.length === 0 ? `no-highlight-${key}` : undefined
+                      }
+                      disabled={item.targets.length === 0}
+                      onClick={() => onToggleHighlight(item, key)}
+                    >
+                      Show on page
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label={`Copy as ticket: ${rule.title}`}
+                      onClick={() => onCopyTicket(item)}
+                    >
+                      Copy as ticket
+                    </button>
+                  </div>
                   {item.targets.length === 0 && (
                     <p className="meta" id={`no-highlight-${key}`}>
                       Cannot be shown on the page: the elements are inside an
@@ -99,6 +113,7 @@ interface IssueGroupsProps {
   groups: SeverityGroup[];
   highlightedId: string | null;
   onToggleHighlight: ToggleHighlight;
+  onCopyTicket: CopyTicket;
   changes?: GroupComparison;
 }
 
@@ -107,6 +122,7 @@ export function IssueGroups({
   groups,
   highlightedId,
   onToggleHighlight,
+  onCopyTicket,
   changes,
 }: IssueGroupsProps) {
   return (
@@ -125,6 +141,7 @@ export function IssueGroups({
             highlightedId={highlightedId}
             keyPrefix=""
             onToggleHighlight={onToggleHighlight}
+            onCopyTicket={onCopyTicket}
             changes={changes}
           />
         </section>

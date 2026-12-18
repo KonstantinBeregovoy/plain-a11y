@@ -197,3 +197,10 @@ button.secondary[aria-pressed='true'] {
 .checklist-items .meta {
   font-size: 0.75rem;
 }
+
+/* Buttons side by side, wrapping on a narrow screen. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

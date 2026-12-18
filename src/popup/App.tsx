@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react';
-import { comparisonLine } from '../report/compare';
+import { comparisonLine, type ComparedGroup } from '../report/compare';
+import { exportFileName } from '../report/fileName';
 import { groupByRole, groupReport } from '../report/groupReport';
 import { summarize, summaryLine } from '../report/summary';
+import { toCsv } from '../report/toCsv';
+import { toExportData, toJson } from '../report/toJson';
 import { toMarkdown } from '../report/toMarkdown';
+import { toTicket } from '../report/toTicket';
+import type { ViolationItem } from '../report/violations';
 import { FOCUS_LOSS_RULE_ID } from '../content/focusWatch';
 import { IssueGroups } from './IssueGroups';
 import { AaaSection } from './AaaSection';
@@ -10,6 +15,7 @@ import { FixedSection } from './FixedSection';
 import { ManualChecklist } from './ManualChecklist';
 import { ReviewSection } from './ReviewSection';
 import { RoleFilterField } from './RoleFilterField';
+import { saveFile } from './saveFile';
 import { useCheck } from './useCheck';
 import { useChecklist } from './useChecklist';
 import { useHighlight } from './useHighlight';
@@ -68,6 +74,44 @@ export function App() {
     }
   }
 
+  /** Saves the shown result as a file (TASK-43), with the same content as “Copy report”. */
+  async function saveReport(kind: 'csv' | 'json') {
+    if (state.status !== 'done') return;
+    const data = toExportData({
+      url: state.url,
+      checkedAt: state.checkedAt,
+      items: state.items,
+      review: state.review,
+      aaa: state.aaa,
+      includeAaa: showAaa,
+      comparison: state.comparison,
+    });
+    const name = exportFileName(state.url, state.checkedAt, kind);
+    const label = kind === 'csv' ? 'CSV' : 'JSON';
+    // Clear the message first, and let it be shown, so that saving again is announced again.
+    setNotice('');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    try {
+      if (kind === 'csv') saveFile(name, 'text/csv;charset=utf-8', toCsv(data));
+      else saveFile(name, 'application/json', toJson(data));
+      setNotice(`${label} file passed to the browser to save: ${name}.`);
+    } catch {
+      setNotice(`Could not save the ${label} file.`);
+    }
+  }
+
+  /** Copies one finding as a ticket (TASK-44). */
+  async function copyTicket(item: ViolationItem, list: ComparedGroup) {
+    if (state.status !== 'done') return;
+    setNotice('');
+    try {
+      await navigator.clipboard.writeText(toTicket(item, list, state.url));
+      setNotice('Ticket copied to the clipboard.');
+    } catch {
+      setNotice('Could not copy the ticket.');
+    }
+  }
+
   function setAaaShown(value: boolean) {
     changeShowAaa(value);
     setNotice(value ? 'AAA recommendations shown.' : 'AAA recommendations hidden.');
@@ -112,9 +156,17 @@ export function App() {
         <p role="alert">Could not check the page: {state.message}</p>
       )}
       {state.status === 'done' && (
-        <button type="button" className="secondary" onClick={copyReport}>
-          Copy report
-        </button>
+        <div className="actions">
+          <button type="button" className="secondary" onClick={copyReport}>
+            Copy report
+          </button>
+          <button type="button" className="secondary" onClick={() => void saveReport('csv')}>
+            Save as CSV
+          </button>
+          <button type="button" className="secondary" onClick={() => void saveReport('json')}>
+            Save as JSON
+          </button>
+        </div>
       )}
       {state.status === 'done' &&
         (state.items.length + state.review.length + state.aaa.length > 0 ||
@@ -128,12 +180,14 @@ export function App() {
             groups={groups}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            onCopyTicket={(item) => void copyTicket(item, 'issues')}
             changes={state.comparison?.issues}
           />
           <ReviewSection
             roles={reviewRoles}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            onCopyTicket={(item) => void copyTicket(item, 'review')}
             changes={state.comparison?.review}
           />
           <AaaSection
@@ -142,6 +196,7 @@ export function App() {
             onChangeShown={setAaaShown}
             highlightedId={highlight.highlightedId}
             onToggleHighlight={highlight.toggle}
+            onCopyTicket={(item) => void copyTicket(item, 'aaa')}
             changes={state.comparison?.aaa}
           />
           {state.comparison && (
