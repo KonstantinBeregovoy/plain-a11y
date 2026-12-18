@@ -48,12 +48,13 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.4:
+Version 0.2.5:
 
 ```
-- The check for an invisible text cursor also finds a cursor made transparent with newer color syntax, such as oklch() or color-mix(). A cursor or a field background in such a color is now measured for contrast too.
-- The check for a text cursor animated by the page speaks only when the page really animates the cursor. A cursor that simply does not blink is fine and no longer gets an item. An animated cursor is now found in Firefox too.
-- The advice for an animated text cursor speaks about the system setting for cursor blinking and about reduced motion, not about flashing content.
+- Firefox for Android 142 or newer: open the extension from the browser menu, under Extensions. Its window takes the width of the phone screen.
+- A check for keyboard focus that the page hides: a focus outline taken away by the page's style sheets with no other sign in its place. Each such element gets an item for a manual review.
+- A check for keyboard focus that gets lost: you delete a row or close a dialog, the element you were on disappears, and focus falls back to the start of the page. From the first check the page is watched until it is reloaded, and the next check lists what was lost for a manual review.
+- A text cursor that the page makes blink by animating its color is no longer also reported as an invisible cursor.
 ```
 
 ## Notes for the reviewer (paste into the form)
