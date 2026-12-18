@@ -18,16 +18,18 @@ import {
   type FocusStyles,
 } from './focusStyle';
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
+import { isSignInSecretField, pasteBlocker } from './paste';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35). They are
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35, TASK-39). They are
  * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
  * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
- * browser lets a script read, and never move focus.
+ * browser lets a script read, and never move focus; the paste check reads inline `onpaste`
+ * attributes as text and cannot see listeners added by a script.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -41,6 +43,7 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-username-autocomplete',
   'plain-focus-outline-removed',
   'plain-focus-styles-unreadable',
+  'plain-paste-blocked',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -251,6 +254,17 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-paste-allowed',
+    evaluate: (node) => pasteBlocker(node) === null,
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'No onpaste attribute on the field or around it cancels pasting',
+        fail: 'An onpaste attribute on the field or around it cancels pasting',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -386,6 +400,19 @@ const rules: Rule[] = [
       description: 'Says when style sheets from other addresses could not be read for the focus check',
       help: 'Focus styles from other addresses could not be checked',
       helpUrl: `${UNDERSTANDING}focus-visible.html`,
+    },
+  },
+  {
+    id: 'plain-paste-blocked',
+    selector: 'input',
+    matches: isSignInSecretField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag22aa', 'wcag338'],
+    all: ['plain-paste-allowed'],
+    metadata: {
+      description: 'Finds password and one-time code fields where an onpaste attribute cancels pasting',
+      help: 'People should be able to paste a password or a one-time code',
+      helpUrl: `${UNDERSTANDING}accessible-authentication-minimum.html`,
     },
   },
 ];

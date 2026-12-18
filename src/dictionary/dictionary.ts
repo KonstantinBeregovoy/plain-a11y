@@ -966,6 +966,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'When something is deleted or closed, move focus on purpose: to the next row, to the previous one if the last row was deleted, to the list heading if the list is now empty, or back to the button that opened a dialog. “Show on page” shows the part of the page where it happened, when that part is still there.',
     role: 'code',
   },
+  // TASK-39: sign-in fields that block pasting.
+  {
+    id: 'plain-paste-blocked',
+    title: 'Password or code field does not allow pasting',
+    whoIsAffected:
+      'People who use a password manager or copy a code from a message, often because of memory difficulties, dyslexia or slow typing: they have to type it by hand, and some cannot sign in at all.',
+    howToFix:
+      'Ask developers to remove the code that stops pasting into the field. Pasting a password or a code is safe and helps people sign in.',
+    role: 'code',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));
