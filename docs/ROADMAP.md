@@ -68,16 +68,19 @@ All of these are finished. The results and deviations are at the end of each tas
 
 ## Next: important features (in this order)
 
-The order was agreed with the owner on 13 December 2026 (after a review of other accessibility tools, ideas only). Each release is one set of own checks or one feature, with its own task file.
+The order was agreed with the owner on 13 December 2026 (after a review of other accessibility tools, ideas only). Each release is one set of own checks or one feature, with its own task file; 0.2.6 has both, as the owner decided on 18 December 2026.
 
-1. **Release 0.2.5: more checks of our own.** All review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
-   - ~~**Focus indicator removed** (WCAG 2.4.7)~~: done in stage 34, in `main`, not released yet (`tasks/TASK-34.md`).
-   - ~~**Lost focus**~~: done in stage 38, not released yet (`tasks/TASK-38.md`).
-   - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
-   - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
-   - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.
-   - **Form field border below 3:1** (WCAG 1.4.11): a text field whose border and background both stand out less than 3:1 from what is around it.
-2. **Release 0.2.6: the result outside the popup.**
+1. **Release 0.2.5: what is in `main`.** The owner decided on 18 December 2026 to release what is done and to move the four other own checks to 0.2.6.
+   - ~~**Focus indicator removed** (WCAG 2.4.7)~~: done in stage 34 (`tasks/TASK-34.md`).
+   - ~~**A blinking text cursor reported as hidden**~~: fixed in stage 36 (`tasks/TASK-36.md`).
+   - ~~**Firefox for Android**~~: done in stage 37 (`tasks/TASK-37.md`).
+   - ~~**Lost focus**~~: done in stage 38 (`tasks/TASK-38.md`).
+2. **Release 0.2.6: more checks of our own, and the result outside the popup.**
+   - Own checks, all review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
+     - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
+     - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
+     - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.
+     - **Form field border below 3:1** (WCAG 1.4.11): a text field whose border and background both stand out less than 3:1 from what is around it.
    - Export the result as CSV and as JSON, next to the Markdown report.
    - Copy one finding as a ticket.
    - A manual checklist for what automation cannot check (from the backlog): needs a decision on where its state is kept.
