@@ -976,6 +976,16 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Ask developers to remove the code that stops pasting into the field. Pasting a password or a code is safe and helps people sign in.',
     role: 'code',
   },
+  // TASK-40: a field marked invalid without a linked error text.
+  {
+    id: 'plain-error-not-linked',
+    title: 'Field is marked as wrong, but its error message is not connected to it',
+    whoIsAffected:
+      'Screen reader users hear only that the entry is invalid, not what is wrong or how to correct it. People who see the page may not know which message belongs to which field.',
+    howToFix:
+      'Show a short visible message next to the field that says what is wrong and how to correct it. Ask developers to connect that message to the field in the code, so that it is read out when the field is reached.',
+    role: 'code',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

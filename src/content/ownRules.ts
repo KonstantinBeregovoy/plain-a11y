@@ -20,16 +20,18 @@ import {
 import { CONTROL_SELECTOR, hasOtherName, titledSvgs } from './iconName';
 import { isSignInSecretField, pasteBlocker } from './paste';
 import { hintGivenElsewhere, isPlaceholderField, looksLikeHint, ownName } from './placeholder';
+import { ERROR_FIELD_SELECTOR, isInvalidField, linkedErrorText } from './errorLink';
 
 /**
- * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35, TASK-39). They are
- * review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
+ * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35,
+ * TASK-39, TASK-40). They are review-only (`reviewOnFail`): a failure goes to “Needs manual review”, never to the issues.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
  * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
  * browser lets a script read, and never move focus; the paste check reads inline `onpaste`
- * attributes as text and cannot see listeners added by a script.
+ * attributes as text and cannot see listeners added by a script; the error check cannot tell an
+ * error text from a hint, and does not see an error that is only announced or only near the field.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -44,6 +46,7 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-focus-outline-removed',
   'plain-focus-styles-unreadable',
   'plain-paste-blocked',
+  'plain-error-not-linked',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -265,6 +268,17 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-error-linked',
+    evaluate: (node) => linkedErrorText(node) !== '',
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The field marked invalid has a visible error text linked with aria-describedby or aria-errormessage',
+        fail: 'The field is marked invalid, but no visible error text is linked to it',
+      },
+    },
+  },
 ];
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
@@ -413,6 +427,19 @@ const rules: Rule[] = [
       description: 'Finds password and one-time code fields where an onpaste attribute cancels pasting',
       help: 'People should be able to paste a password or a one-time code',
       helpUrl: `${UNDERSTANDING}accessible-authentication-minimum.html`,
+    },
+  },
+  {
+    id: 'plain-error-not-linked',
+    selector: ERROR_FIELD_SELECTOR,
+    matches: isInvalidField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag331'],
+    all: ['plain-error-linked'],
+    metadata: {
+      description: 'Finds fields marked invalid that have no visible error text linked to them',
+      help: 'A field marked invalid should have its error text linked to it',
+      helpUrl: `${UNDERSTANDING}error-identification.html`,
     },
   },
 ];
