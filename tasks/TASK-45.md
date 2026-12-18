@@ -46,7 +46,7 @@ Count the ticks as a result of the check. Put them into the report. Keep them af
 2. One existing test expected the AAA block to be the last section of the popup. The checklist now comes after it, so the test checks that the AAA block is the last section of the result and the checklist the last section of the popup.
 3. Tests: 290 Vitest tests pass on this branch before the other stages of 0.2.6 were merged (new: `tests/checklist.test.ts`, 7 tests in `tests/popup.a11y.test.tsx`). 7 new browser tests in `tests/e2e/checklist.spec.ts` pass.
 4. Mutations (changed, tests run, restored): the ticks not removed when the tab is closed fails 1 browser test; saved ticks not shown again fails 1 popup test; ticks given back for any page fails 2 tests.
-5. Firefox: see the results of the release in the pull request.
+5. Firefox Developer Edition 163.0, with the release build of 0.2.6 and a script outside the repository (WebDriver BiDi): the popup opened as an extension tab next to `basic.html` shows “Check by hand: 0 of 9 done” and 9 boxes; two ticks give “2 of 9 done” and `checklist:<tab>` in `storage.session` with the page address and the two ids; after a reload of the popup the same two boxes are ticked; after the tab goes to another page the popup starts with “Check page”; after the tab is closed the key is gone. Note: a popup put into a page in an `iframe` has no `storage.session` in Firefox, so it cannot be tested that way; the real popup is not in a frame.
 
 ## Questions for the owner
 1. The texts of the nine items were written for this stage. Please read them in `src/popup/checklist.ts`; anything can be changed or dropped.
