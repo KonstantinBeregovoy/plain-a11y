@@ -966,6 +966,55 @@ export const dictionary: readonly DictionaryEntry[] = [
       'When something is deleted or closed, move focus on purpose: to the next row, to the previous one if the last row was deleted, to the list heading if the list is now empty, or back to the button that opened a dialog. “Show on page” shows the part of the page where it happened, when that part is still there.',
     role: 'code',
   },
+  // TASK-39: sign-in fields that block pasting.
+  {
+    id: 'plain-paste-blocked',
+    title: 'Password or code field does not allow pasting',
+    whoIsAffected:
+      'People who use a password manager or copy a code from a message, often because of memory difficulties, dyslexia or slow typing: they have to type it by hand, and some cannot sign in at all.',
+    howToFix:
+      'Ask developers to remove the code that stops pasting into the field. Pasting a password or a code is safe and helps people sign in.',
+    role: 'code',
+  },
+  // TASK-40: a field marked invalid without a linked error text.
+  {
+    id: 'plain-error-not-linked',
+    title: 'Field is marked as wrong, but its error message is not connected to it',
+    whoIsAffected:
+      'Screen reader users hear only that the entry is invalid, not what is wrong or how to correct it. People who see the page may not know which message belongs to which field.',
+    howToFix:
+      'Show a short visible message next to the field that says what is wrong and how to correct it. Ask developers to connect that message to the field in the code, so that it is read out when the field is reached.',
+    role: 'code',
+  },
+  // TASK-41: endless motion and the reduced motion setting, shown under “AAA recommendations”.
+  {
+    id: 'plain-motion-reduced',
+    title: 'Moving parts do not calm down when a person asks for less motion',
+    whoIsAffected:
+      'People who feel dizzy or sick from movement on screen, and people who are easily distracted. They turned on “reduce motion” in their system, but these parts keep spinning or sliding.',
+    howToFix:
+      'Decide what each moving part shows without motion, for example a still frame, a slow fade or nothing. Ask developers to switch to it when the system setting for reduced motion is on.',
+    role: 'design',
+  },
+  {
+    id: 'plain-motion-styles-unreadable',
+    title: 'Could not check whether moving parts calm down for less motion',
+    whoIsAffected:
+      'People who feel dizzy or sick from movement on screen: if the page ignores their “reduce motion” setting, these parts keep moving.',
+    howToFix:
+      'Turn on “reduce motion” in the system settings, reload the page and check that these parts stop or move much less. Plain A11y cannot read style sheets loaded from another address, such as a content delivery network.',
+    role: 'design',
+  },
+  // TASK-42: the edge of a form field against the page around it.
+  {
+    id: 'plain-field-border-contrast',
+    title: 'Form field is hard to tell apart from the page',
+    whoIsAffected:
+      'People with low vision, and anyone looking at a screen in bright light: they may not notice the field, or see where it starts and ends.',
+    howToFix:
+      'Give the field a border or a fill color that stands out from the page around it, with a contrast of at least 3:1. A line only under the field is enough when it is that dark.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

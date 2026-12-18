@@ -75,20 +75,20 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
    - ~~**A blinking text cursor reported as hidden**~~: fixed in stage 36 (`tasks/TASK-36.md`).
    - ~~**Firefox for Android**~~: done in stage 37 (`tasks/TASK-37.md`).
    - ~~**Lost focus**~~: done in stage 38 (`tasks/TASK-38.md`).
-2. **Release 0.2.6: more checks of our own, and the result outside the popup.**
-   - Own checks, all review-only, like the others: they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
-     - **Sign-in fields that block pasting** (WCAG 3.3.8): a password or one-time-code field with an `onpaste` attribute that cancels pasting. A listener added by a script cannot be seen; the task file says so.
-     - **An error text not linked to its field** (WCAG 3.3.1): a field with `aria-invalid="true"` and no `aria-describedby` or `aria-errormessage` that points to visible text.
-     - **Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block): animations that keep running on the page. Whether the page wraps them in `prefers-reduced-motion` can be read only from same-origin style sheets; decide in the task file.
-     - **Form field border below 3:1** (WCAG 1.4.11): a text field whose border and background both stand out less than 3:1 from what is around it.
-   - Export the result as CSV and as JSON, next to the Markdown report.
-   - Copy one finding as a ticket.
-   - A manual checklist for what automation cannot check (from the backlog): needs a decision on where its state is kept.
+2. **Release 0.2.6: more checks of our own, and the result outside the popup.** Done on 18 December 2026, in one pull request; the owner merges and sends it to the stores.
+   - Own checks, review-only like the others, except the motion check (an AAA check, shown in the AAA block): they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
+     - ~~**Sign-in fields that block pasting** (WCAG 3.3.8)~~: done in stage 39 (`tasks/TASK-39.md`).
+     - ~~**An error text not linked to its field** (WCAG 3.3.1)~~: done in stage 40 (`tasks/TASK-40.md`).
+     - ~~**Motion that ignores reduced motion** (WCAG 2.3.3, AAA, so in the AAA block)~~: done in stage 41 (`tasks/TASK-41.md`).
+     - ~~**Form field border below 3:1** (WCAG 1.4.11)~~: done in stage 42 (`tasks/TASK-42.md`).
+   - ~~Export the result as CSV and as JSON, next to the Markdown report~~: done in stage 43 (`tasks/TASK-43.md`).
+   - ~~Copy one finding as a ticket~~: done in stage 44 (`tasks/TASK-44.md`).
+   - ~~A manual checklist for what automation cannot check~~: done in stage 45 (`tasks/TASK-45.md`); the owner chose `storage.session` on 18 December 2026.
 3. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
 
 ## Website (plain-a11y-site)
 
-1. **Done on 13 December 2026:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps), #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage) and #20 (site checks in GitHub Actions) are merged. With release 0.2.5: the changelog page and the WCAG coverage get the new checks.
+1. **Done on 13 December 2026:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps), #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage) and #20 (site checks in GitHub Actions) are merged. With release 0.2.5: the changelog page and the WCAG coverage get the new checks. With release 0.2.6 the same, in a pull request next to the one of the extension.
 2. **After Bereg DS draws the corner ticks of cards and the line under section heads without large pseudo-elements** (a task given in the Bereg DS chat on 13 December 2026): `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, check the home page with Plain A11y (expected: 0 texts to review instead of 50, 45 on a phone) and update the accessibility statement.
 3. **A page for every rule**, made from the dictionary: what it checks, who is affected, how to fix it, the role and the WCAG criterion, with a list page grouped by WCAG principle. Decide how the pages are made without a build step (a script that writes the HTML, committed like the Bereg DS copy).
 4. **A public test page with planted problems and an answer key**, made from the fixture pages, so that anyone can see what the extension finds (idea).
@@ -98,7 +98,6 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 - **Automatic check on chosen sites (opt-in).** A switch “check automatically on this site” that asks for the permission for that one site at the moment it is turned on (`optional_host_permissions`), so that the badge updates by itself there. It must stay opt-in per site: checking every page would need access to all sites, which breaks the minimal-permissions promise, costs CPU on every page and would invite a misleading “accessible or not” badge. Needs a decision on the store justification for the optional permission.
 
-- **Manual checklist** for what automation cannot check (tab order, meaning of alt text, form clarity, captions). The state would be kept in `storage`. Needs more thought first.
 - **Check the content of iframes.** Same-origin frames are probably possible. Cross-origin frames likely need more than `activeTab`, which conflicts with the minimal-permissions principle. Needs a practical test.
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.

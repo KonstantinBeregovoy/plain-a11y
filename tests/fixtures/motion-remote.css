@@ -1,0 +1,3 @@
+/* Served to motion-remote.html from another address (localhost instead of 127.0.0.1), so a script cannot read it. */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 1s linear infinite; }

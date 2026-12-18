@@ -147,6 +147,7 @@ describe('dictionary coverage by part', () => {
         'plain-caret-animation:design',
         'plain-caret-contrast:design',
         'plain-caret-hidden:design',
+        'plain-field-border-contrast:design',
         'plain-focus-outline-removed:design',
         'plain-focus-styles-unreadable:design',
         'plain-placeholder-hint:content',
@@ -155,6 +156,8 @@ describe('dictionary coverage by part', () => {
         'svg-img-alt:content',
         'target-size:design',
         'video-caption:content',
+        'plain-motion-reduced:design',
+        'plain-motion-styles-unreadable:design',
       ].sort(),
     );
   });

@@ -13,8 +13,9 @@ Legend:
 
 ## Keyboard
 
-- [x] Tab order (checked in Chromium): “Check page”, “Copy report”, the role filter (one stop for the radio group, switched with arrow keys), then the “Show on page” buttons from top to bottom. The order matches the visual order.
-- [x] All actions are available from the keyboard: check, copy, filter, highlight (native `button` and `input[type=radio]`).
+- [x] Tab order (checked in Chromium, again on 18 December 2026 for 0.2.6 on `errors.html`): “Check page”, “Copy report”, “Save as CSV”, “Save as JSON”, the role filter (one stop for the radio group, switched with arrow keys), then for each finding from top to bottom “Show on page” and “Copy as ticket”, then “Show the checklist” or “Hide the checklist” and the 9 checkboxes of “Check by hand”. The order matches the visual order, and every stop has the 3 px outline. The checkboxes are 24 by 24 px.
+- [x] All actions are available from the keyboard: check, copy, save, filter, highlight, copy a ticket, open the checklist and tick its items (native `button`, `input[type=radio]` and `input[type=checkbox]`).
+- [ ] Person: in Chrome and Firefox, press “Save as CSV” and “Save as JSON” in the real popup and open the files (a download from a popup can behave differently from a test page).
 - [x] Focus stays on the “Check page” button while the check runs. There was a bug: `disabled` dropped focus to `body`. Fixed by replacing it with `aria-disabled`, and there is a regression test.
 - [ ] Person: go through the whole popup with the keyboard only in regular Chrome, opening the popup by clicking the icon, and make sure focus returns to the page after closing with Escape.
 

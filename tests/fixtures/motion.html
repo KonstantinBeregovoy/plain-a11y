@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page with endless motion and no rule for reduced motion</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes hop { from { translate: 0 0; } to { translate: 0 -4px; } }
+      @keyframes drift { to { background-position: 200px 0; } }
+      @keyframes fade { from { opacity: 0.85; } to { opacity: 1; } }
+      @keyframes tint { to { color: #333333; } }
+      .box { display: inline-block; width: 24px; height: 24px; border: 2px solid #000000; }
+      #spinner { animation: spin 1s linear infinite; }
+      #dots::before { content: '...'; display: inline-block; animation: hop 0.6s ease-in-out infinite alternate; }
+      #slide { height: 24px; background: repeating-linear-gradient(90deg, #000000 0 10px, #ffffff 10px 20px); animation: drift 4s linear infinite; }
+      #decor { animation: spin 2s linear infinite; }
+      #pulse { animation: fade 1s ease-in-out infinite alternate; }
+      #tint { animation: tint 2s infinite alternate; }
+      #once { animation: spin 1s linear 3; }
+      #paused { animation: spin 1s linear infinite paused; }
+      #invisible { visibility: hidden; animation: spin 1s linear infinite; }
+      #moved { display: inline-block; transition: translate 30s linear; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Endless motion and no rule for reduced motion</h1>
+
+      <!-- plain-motion-reduced: an endless rotation. -->
+      <p><span id="spinner" class="box"></span> Loading</p>
+
+      <!-- plain-motion-reduced: the endless motion is on ::before, so it counts for the element. -->
+      <p id="dots">Waiting</p>
+
+      <!-- plain-motion-reduced: an endless background slide. -->
+      <div id="slide"></div>
+
+      <!-- plain-motion-reduced: hidden from screen readers, but it still moves on screen. -->
+      <p><span id="decor" class="box" aria-hidden="true"></span> Decoration</p>
+
+      <!-- Passes: endless, but only the opacity changes. That is not motion. -->
+      <p id="pulse">Pulsing text</p>
+
+      <!-- Passes: endless, but only the color changes. -->
+      <p id="tint">Tinted text</p>
+
+      <!-- Passes: three turns, then it stops. -->
+      <p><span id="once" class="box"></span> Three turns</p>
+
+      <!-- Passes: endless, but paused. -->
+      <p><span id="paused" class="box"></span> Paused</p>
+
+      <!-- Passes: endless, but not visible. -->
+      <p><span id="invisible" class="box"></span> Invisible</p>
+
+      <!-- Passes: a transition ends by itself. -->
+      <p><span id="moved">Moving once</span></p>
+
+      <!-- Passes: an endless animation made by a script, which may read the setting itself. -->
+      <p><span id="scripted" class="box"></span> Scripted</p>
+
+      <!-- plain-motion-reduced: endless motion inside an open shadow root. -->
+      <div id="host"></div>
+    </main>
+    <script>
+      document.getElementById('scripted').animate(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        { duration: 1000, iterations: Infinity },
+      );
+      const root = document.getElementById('host').attachShadow({ mode: 'open' });
+      root.innerHTML =
+        '<style>@keyframes nudge { to { translate: 4px 0; } } #shadow-spin { animation: nudge 1s ease-in-out infinite alternate; }</style>' +
+        '<p id="shadow-spin">Moving inside a shadow root</p>';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.getElementById('moved').style.translate = '40px 0';
+      }));
+    </script>
+  </body>
+</html>

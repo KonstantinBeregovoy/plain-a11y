@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sign-in fields that block pasting</title>
+    <!-- TASK-39: inline onpaste attributes that cancel pasting into password and one-time code fields. -->
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label { display: block; margin-top: 16px; }
+      input, button { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px; min-width: 32px; }
+      form, section { margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sign-in fields and pasting</h1>
+
+      <h2>Pasting is blocked</h2>
+
+      <!-- plain-paste-blocked: return false on the password field. -->
+      <form id="login" action="#">
+        <label for="login-name">Email</label>
+        <input id="login-name" type="email" autocomplete="username" onpaste="return false" />
+        <label for="blocked-pass">Password</label>
+        <input id="blocked-pass" type="password" autocomplete="current-password" onpaste="return false" />
+        <button type="submit">Sign in</button>
+      </form>
+
+      <!-- plain-paste-blocked: event.preventDefault() on a one-time code field. -->
+      <form id="code" action="#">
+        <label for="blocked-code">Code from the text message</label>
+        <input id="blocked-code" type="text" inputmode="numeric" autocomplete="one-time-code" onpaste="event.preventDefault();" />
+        <button type="submit">Confirm</button>
+      </form>
+
+      <!-- plain-paste-blocked: the form cancels pasting for every field in it, the old way. -->
+      <form id="blocking-form" action="#" onpaste="event.returnValue = false">
+        <label for="form-pass">New password</label>
+        <input id="form-pass" type="password" autocomplete="new-password" />
+        <button type="submit">Save</button>
+      </form>
+
+      <!-- plain-paste-blocked: a password inside an open shadow root, the host cancels pasting. -->
+      <section id="shadow-host" onpaste="(function (e) { e.preventDefault(); })(event)"></section>
+
+      <h2>Pasting is allowed, or the field is not a sign-in field</h2>
+
+      <!-- Nothing: a harmless onpaste on a password and on a code field. -->
+      <form id="harmless" action="#">
+        <label for="harmless-pass">Password</label>
+        <input id="harmless-pass" type="password" autocomplete="current-password" onpaste="window.pasted = (window.pasted || 0) + 1" />
+        <label for="harmless-code">One-time code</label>
+        <input id="harmless-code" type="text" autocomplete="one-time-code" onpaste="setTimeout(function () { window.codePasted = true; })" />
+        <button type="submit">Sign in</button>
+      </form>
+
+      <!-- Nothing: a text field and a search field that block pasting are not sign-in fields. -->
+      <label for="nickname">Nickname</label>
+      <input id="nickname" type="text" onpaste="return false" />
+      <label for="find">Search</label>
+      <input id="find" type="search" onpaste="event.preventDefault()" />
+
+      <!-- Nothing: a disabled password that blocks pasting, and a password with no onpaste. -->
+      <form id="plain" action="#">
+        <label for="disabled-pass">Old password</label>
+        <input id="disabled-pass" type="password" autocomplete="current-password" disabled onpaste="return false" />
+        <label for="plain-pass">Password</label>
+        <input id="plain-pass" type="password" autocomplete="current-password" />
+        <button type="submit">Sign in</button>
+      </form>
+    </main>
+    <script>
+      document.getElementById('shadow-host').attachShadow({ mode: 'open' }).innerHTML =
+        '<label for="shadow-pass">Password in a component</label>' +
+        '<input id="shadow-pass" type="password" autocomplete="current-password" ' +
+        'style="color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px">';
+    </script>
+  </body>
+</html>

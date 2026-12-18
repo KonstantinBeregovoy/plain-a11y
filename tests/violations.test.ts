@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildCheckResult, toViolationItems } from '../src/report/violations';
+import { AAA_BLOCK_RULE_IDS } from '../src/content/axeOptions';
+import { buildCheckResult, toViolationItems, wcagCriteria } from '../src/report/violations';
 
 describe('toViolationItems', () => {
   it('converts axe violations into list rows', () => {
@@ -132,6 +133,19 @@ describe('buildCheckResult', () => {
     expect(result.review[0]?.targets).toEqual(['p', 'a', 'b']);
   });
 
+  it('sends failures of the own motion rules to the AAA block, not to the issues or the review (TASK-41)', () => {
+    const result = buildCheckResult(
+      {
+        violations: [rule('plain-motion-reduced'), rule('plain-motion-styles-unreadable')],
+        incomplete: [],
+      },
+      AAA_BLOCK_RULE_IDS,
+    );
+    expect(result.items).toEqual([]);
+    expect(result.review).toEqual([]);
+    expect(result.aaa.map((item) => item.id)).toEqual(['plain-motion-reduced', 'plain-motion-styles-unreadable']);
+  });
+
   it('returns three empty lists for an empty result', () => {
     expect(buildCheckResult({ violations: [], incomplete: [] }, AAA)).toEqual({
       items: [],
@@ -152,5 +166,45 @@ describe('buildCheckResult', () => {
       nodeCount: 1,
       targets: ['p'],
     });
+  });
+});
+
+describe('the WCAG criteria and the help link of a rule (TASK-43)', () => {
+  it('reads success criteria from axe tags and skips level and other tags', () => {
+    expect(
+      wcagCriteria(['cat.color', 'wcag2aa', 'wcag143', 'wcag21aa', 'wcag1411', 'TTv5', 'EN-301-549', 'EN-9.1.4.3', 'ACT']),
+    ).toEqual(['1.4.3', '1.4.11']);
+    expect(wcagCriteria(['wcag2aaa', 'wcag146'])).toEqual(['1.4.6']);
+    expect(wcagCriteria(['best-practice', 'cat.semantics'])).toEqual([]);
+    expect(wcagCriteria(['wcag111', 'wcag111'])).toEqual(['1.1.1']);
+  });
+
+  it('keeps the help link and the criteria when axe gives them', () => {
+    const [item] = toViolationItems([
+      {
+        id: 'image-alt',
+        help: 'h',
+        impact: 'critical',
+        helpUrl: 'https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI',
+        tags: ['cat.text-alternatives', 'wcag2a', 'wcag111', 'section508'],
+        nodes: [{ target: ['img'] }],
+      },
+    ]);
+    expect(item?.helpUrl).toBe('https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI');
+    expect(item?.wcag).toEqual(['1.1.1']);
+  });
+
+  it('keeps them in the review list when two copies of a rule are merged', () => {
+    const rule = { id: 'label-content-name-mismatch', help: 'h', helpUrl: 'https://example.com/r', tags: ['wcag21a', 'wcag253'] };
+    const result = buildCheckResult(
+      {
+        violations: [{ ...rule, impact: 'serious', nodes: [{ target: ['a'] }] }],
+        incomplete: [{ ...rule, impact: null, nodes: [{ target: ['b'] }] }],
+      },
+      [],
+    );
+    expect(result.review).toHaveLength(1);
+    expect(result.review[0]?.helpUrl).toBe('https://example.com/r');
+    expect(result.review[0]?.wcag).toEqual(['2.5.3']);
   });
 });

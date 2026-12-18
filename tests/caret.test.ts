@@ -11,6 +11,7 @@ import {
   readColor,
   type ColorReader,
 } from '../src/content/caret';
+import { OWN_AAA_RULE_IDS } from '../src/content/axeOptions';
 import { OWN_RULE_IDS, OWN_RULES_SPEC } from '../src/content/ownRules';
 
 const WHITE = { r: 255, g: 255, b: 255, a: 1 };
@@ -193,13 +194,16 @@ describe('hidden caret and animation (TASK-36)', () => {
 });
 
 describe('own rules for axe', () => {
-  it('are review-only, use only their own checks and have ids that cannot clash with axe', () => {
+  it('are review-only or AAA, use only their own checks and have ids that cannot clash with axe', () => {
     const checkIds = new Set((OWN_RULES_SPEC.checks ?? []).map((check) => check.id));
     const rules = OWN_RULES_SPEC.rules ?? [];
     expect(rules.map((rule) => rule.id)).toEqual(OWN_RULE_IDS);
     for (const rule of rules) {
       expect(rule.id, rule.id).toMatch(/^plain-/);
-      expect(rule.reviewOnFail, rule.id).toBe(true);
+      // An AAA rule must fail to reach the AAA block (TASK-41): its unclear results are dropped.
+      const aaa = OWN_AAA_RULE_IDS.includes(rule.id);
+      expect(rule.reviewOnFail === true, rule.id).toBe(!aaa);
+      expect(rule.tags?.includes('wcag2aaa'), rule.id).toBe(aaa);
       for (const check of [...(rule.all ?? []), ...(rule.any ?? []), ...(rule.none ?? [])]) {
         expect(typeof check === 'string' && checkIds.has(check), `${rule.id}: ${String(check)}`).toBe(true);
       }

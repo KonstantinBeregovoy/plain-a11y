@@ -1,6 +1,7 @@
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
-import { AAA_RULE_IDS, AXE_RUN_OPTIONS } from '../src/content/axeOptions';
+import { AAA_BLOCK_RULE_IDS, AAA_RULE_IDS, AXE_RUN_OPTIONS, OWN_AAA_RULE_IDS } from '../src/content/axeOptions';
+import { OWN_RULE_IDS } from '../src/content/ownRules';
 
 describe('AXE_RUN_OPTIONS', () => {
   it('switches the target-size rule on', () => {
@@ -34,5 +35,11 @@ describe('AXE_RUN_OPTIONS', () => {
     );
     expect(AXE_RUN_OPTIONS.preload).toBe(false);
     expect(Object.keys(AXE_RUN_OPTIONS).sort()).toEqual(['preload', 'rules']);
+  });
+
+  it('sends the own AAA rules to the AAA block without switching them on in the run options (TASK-41)', () => {
+    expect(OWN_AAA_RULE_IDS).toEqual(['plain-motion-reduced', 'plain-motion-styles-unreadable']);
+    for (const id of OWN_AAA_RULE_IDS) expect(OWN_RULE_IDS, id).toContain(id);
+    expect(AAA_BLOCK_RULE_IDS).toEqual([...AAA_RULE_IDS, ...OWN_AAA_RULE_IDS]);
   });
 });
