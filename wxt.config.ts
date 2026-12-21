@@ -5,6 +5,9 @@ export default defineConfig({
   publicDir: 'src/public',
   entrypointsDir: '.',
   modules: ['@wxt-dev/module-react'],
+  // The Claude Code plugin (TASK-46) is not part of the extension: its built check file stays
+  // out of the sources archive for addons.mozilla.org. Its sources in src/skill stay in.
+  zip: { excludeSources: ['plugin/**'] },
   filterEntrypoints: ['popup', 'background', 'content'],
   vite: () => ({
     // The module preload polyfill uses fetch, and the package must make no network requests.

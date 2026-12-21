@@ -11,6 +11,7 @@
     "wxt.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
+    "vite.skill.config.ts",
     ".wxt/wxt.d.ts"
   ]
 }
