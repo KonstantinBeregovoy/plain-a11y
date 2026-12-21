@@ -9,7 +9,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 ### Added
 - A Claude Code plugin in `plugin/plain-a11y` with the skill `check-accessibility`: Claude runs the checks of the extension on a page of the project under development in headless Chromium (from the project's own Playwright), fixes what is found in the code and checks again. The checks are built into one readable file from the same sources; on every test page it finds the same rules as the extension. The extension itself does not change (`tasks/TASK-46.md`).
 
-## 0.2.6 - under review
+## 0.2.6 - 2026-12-21
 
 ### Added
 - A check for password and one-time code fields that do not allow pasting: an `onpaste` attribute on the field, or on its form or any element around it, that cancels pasting (`return false`, `preventDefault()`). People who use a password manager or copy a code from a message then have to type it (WCAG 3.3.8). It goes to “Needs manual review”. A paste blocker added by a script cannot be seen (`tasks/TASK-39.md`).
