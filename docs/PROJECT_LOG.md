@@ -98,6 +98,7 @@ The mark “A11Y” is registered in the US (Reg. 4824150, class 42, owner Audio
 | --- | --- |
 | Check everything | `npm run typecheck && npm run test && npm run build` |
 | Package for the store | `npm run zip` |
-| Icons from `scripts/icon.svg` | `npm run icons` |
+| Icons from `scripts/icon.svg` (and the plugin icon) | `npm run icons` |
+| The check file of the Claude Code plugin | `npm run build:skill` |
 | Store screenshots (needs Playwright, see the script header) | `node scripts/make-screenshots.cjs` |
 | Website images | `npm run site-assets -- <site repository>/public/assets` |

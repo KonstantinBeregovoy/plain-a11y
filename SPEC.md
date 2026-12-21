@@ -35,6 +35,8 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - src/dictionary: the rule dictionary (axe rule id, plain description, role, advice)
 - src/report: grouping, and the Markdown, CSV and JSON reports and the ticket text of one finding
 - tests: unit tests and page fixtures
+- src/skill: the entry of the check file of the Claude Code plugin (stage 46)
+- plugin/plain-a11y: the Claude Code plugin; its check file is built from `src` and must give the same results as the extension
 - tasks: task files
 
 ## Dictionary entry format

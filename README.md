@@ -53,13 +53,18 @@ For Firefox (version 140 or newer, and Firefox for Android 142 or newer) run `np
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 96 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, own checks, export and ticket, the manual checklist, no network, the popup page with axe) |
-| `npm run icons` | Regenerates the 16, 48 and 128 px icons from `scripts/icon.svg` |
+| `npm run test:e2e` | Builds, then runs 118 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, own checks, export and ticket, the manual checklist, no network, the popup page with axe, the Claude Code plugin) |
+| `npm run icons` | Regenerates the 16, 48 and 128 px icons and the 512 px icon of the Claude Code plugin from `scripts/icon.svg` |
+| `npm run build:skill` | Builds the check file of the Claude Code plugin: `plugin/plain-a11y/skills/check-accessibility/scripts/plain-a11y-check.js` |
 | `npm run dev` | Development build with reload |
 
 ### Browser tests
 
 `npm run test:e2e` needs a Chromium for Playwright: run `npx playwright install chromium` once, or set `PLAYWRIGHT_CHROMIUM_PATH` to a browser that is already installed. The tests load a temporary copy of `.output/chrome-mv3` that has the extra host permission a driven browser needs, so the real manifest is never changed; a test checks that the copy differs only by that line. They use only the local pages in `tests/fixtures`.
+
+## Claude Code plugin
+
+`plugin/plain-a11y` is a Claude Code plugin with one skill, `check-accessibility`. Claude runs the same checks as the extension (axe-core with the same options, our own checks and the dictionary) on a page of a project under development in headless Chromium, fixes what is found in the code and checks again. The check file is built from `src/skill/entry.ts` with `npm run build:skill`; a test fails when the committed file is older than the sources, and browser tests compare its results with the extension on every test page. Install it with `claude plugin marketplace add KonstantinBeregovoy/plain-a11y` and `claude plugin install plain-a11y@plain-a11y`. See `plugin/plain-a11y/README.md` and `tasks/TASK-46.md`.
 
 ## Architecture
 
