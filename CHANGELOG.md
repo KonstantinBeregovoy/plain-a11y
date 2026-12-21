@@ -4,6 +4,11 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## Unreleased
+
+### Added
+- A Claude Code plugin in `plugin/plain-a11y` with the skill `check-accessibility`: Claude runs the checks of the extension on a page of the project under development in headless Chromium (from the project's own Playwright), fixes what is found in the code and checks again. The checks are built into one readable file from the same sources; on every test page it finds the same rules as the extension. The extension itself does not change (`tasks/TASK-46.md`).
+
 ## 0.2.6 - under review
 
 ### Added
