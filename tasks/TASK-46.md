@@ -6,6 +6,7 @@ Goal: a developer who works on a site with Claude Code can ask Claude to check a
 1. Make it. The owner submits it to the directory and does every registration; Claude does the rest and writes the instructions.
 2. The owner has the Max plan, so the owner can submit from the own account. The owner has the domain `bereg.dev`, for Verified status later if it is ever needed.
 3. In this repository, as in the proposed plan: the plugin in a new folder, built from the same sources as the extension.
+4. After the first build (21 December 2026): Playwright from the user's project is the way to get a browser; the site gets a section about the skill (a separate pull request in the website repository); the names stay `plain-a11y` and `check-accessibility`.
 
 ## How it works
 1. `src/skill/entry.ts` is built with Vite (already in the project through WXT) into one readable, not minified file: `plugin/plain-a11y/skills/check-accessibility/scripts/plain-a11y-check.js`. It holds axe-core, our own checks and the dictionary, and puts one function on the page: `window.plainA11y.check()`. The function runs the same steps as the content script of the extension (`axe.configure(OWN_RULES_SPEC)` once, `resetFocusStyles()`, `resetMotionState()`, `axe.run(document, AXE_RUN_OPTIONS)`, `buildCheckResult(results, AAA_BLOCK_RULE_IDS)`, lost focus since the file was put on the page) and gives the result in the shape of the JSON export (`toExportData`, AAA included), with the start of the markup of each element added for finding it in the code.
@@ -42,9 +43,7 @@ Add a dependency. Download a browser or a package from the plugin. Send anything
 - Lost focus is watched only while the script has the page open, so it is rarely found.
 
 ## Questions for the owner
-1. Is Playwright from the user's project the right way to get a browser? The other ways cannot put the file into a page (see above).
-2. Should the site get a page or a section about the skill? Not done in this stage.
-3. The plugin is named `plain-a11y`, the skill `check-accessibility`, so the command is `/plain-a11y:check-accessibility`. Other names are possible; it is easier to settle them before the first submission, because people who installed the plugin use the name in the install command.
+Answered on 21 December 2026, see the owner's decisions above.
 
 ## Results
 1. Done as in the steps. The plugin is `plugin/plain-a11y` (version 0.1.0), the marketplace is `.claude-plugin/marketplace.json`, the skill command is `/plain-a11y:check-accessibility`.
