@@ -1,7 +1,7 @@
 import type { RoleGroup } from '../report/groupReport';
 import type { GroupComparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
-import { RoleGroupList } from './IssueGroups';
+import { RoleGroupList, type CopyTicket } from './IssueGroups';
 
 interface Props {
   roles: RoleGroup[];
@@ -9,6 +9,7 @@ interface Props {
   onChangeShown: (shown: boolean) => void;
   highlightedId: string | null;
   onToggleHighlight: (item: ViolationItem, key: string) => void;
+  onCopyTicket: CopyTicket;
   changes?: GroupComparison;
 }
 
@@ -23,6 +24,7 @@ export function AaaSection({
   onChangeShown,
   highlightedId,
   onToggleHighlight,
+  onCopyTicket,
   changes,
 }: Props) {
   const count = roles.reduce((sum, role) => sum + role.issues.length, 0);
@@ -49,6 +51,7 @@ export function AaaSection({
           keyPrefix="aaa:"
           changes={changes}
           onToggleHighlight={onToggleHighlight}
+          onCopyTicket={onCopyTicket}
         />
       )}
     </section>

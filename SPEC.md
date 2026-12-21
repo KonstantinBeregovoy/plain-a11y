@@ -17,6 +17,7 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - WXT as the build tool
 - axe-core for the check; do not write own rules in stages 1-4
 - Own checks (from stage 28) are added to axe as rules with `axe.configure`, with ids that start with `plain-`. They are review-only: what they find goes to “Needs manual review”, never to the issues. Each one has a dictionary entry and a fixture page in `tests/fixtures`.
+- One exception to review-only (stage 41): an own check of an AAA criterion (endless motion, `plain-motion-reduced` and `plain-motion-styles-unreadable`) fails like the AAA rules of axe and is shown in the “AAA recommendations” block, never in the issues. Its id is listed in `OWN_AAA_RULE_IDS` (`src/content/axeOptions.ts`).
 - One exception to `axe.configure` (stage 38): an own check that has to watch the page over time, which one axe run cannot do. Lost focus (`plain-focus-lost`) is watched by the content script from the first check until the page is reloaded, and its findings are added to “Needs manual review” in the same way.
 - Vitest for tests
 
@@ -32,7 +33,7 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - src/background: service worker
 - src/content: running axe-core on the page
 - src/dictionary: the rule dictionary (axe rule id, plain description, role, advice)
-- src/report: grouping and export to Markdown
+- src/report: grouping, and the Markdown, CSV and JSON reports and the ticket text of one finding
 - tests: unit tests and page fixtures
 - tasks: task files
 
@@ -40,4 +41,4 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 axe rule id, title, whoIsAffected, howToFix, role (design, content or code).
 
 ## Out of scope
-Own checks beyond axe-core other than the review-only ones described above, user-defined check sets, interface translation, cloud sync. These are separate stages after the base.
+Own checks beyond axe-core other than the ones described above, user-defined check sets, interface translation, cloud sync. These are separate stages after the base.

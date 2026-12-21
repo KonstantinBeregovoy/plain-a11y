@@ -12,7 +12,7 @@ function attr(element: Element, name: string): string {
 }
 
 /** Hidden by an attribute or by its own style. */
-function isHidden(element: Element): boolean {
+export function isHidden(element: Element): boolean {
   if (attr(element, 'aria-hidden') === 'true' || element.hasAttribute('hidden')) return true;
   const view = element.ownerDocument.defaultView;
   if (view === null) return false;

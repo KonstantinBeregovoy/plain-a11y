@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Form fields with error messages</title>
+    <!-- TASK-40: fields marked invalid, with and without a linked error text. -->
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label { display: block; margin-top: 16px; }
+      input, select, textarea, [role="textbox"] { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px; min-width: 32px; }
+      .error { color: #a00000; }
+      .red { border-color: #a00000; }
+      .gone { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Error messages</h1>
+
+      <h2>Not linked</h2>
+
+      <!-- plain-error-not-linked: the error is next to the field, but not linked. -->
+      <label for="no-link">Email</label>
+      <input id="no-link" type="email" aria-invalid="true" value="jane@" />
+      <p class="error">Enter an email address like name@example.com</p>
+
+      <!-- plain-error-not-linked: the linked element is hidden. -->
+      <label for="hidden-target">Phone</label>
+      <input id="hidden-target" type="tel" aria-invalid="true" aria-describedby="hidden-target-error" />
+      <p id="hidden-target-error" class="error" hidden>Enter a phone number</p>
+
+      <!-- plain-error-not-linked: the linked element is inside a hidden part of the page. -->
+      <label for="hidden-parent">Postcode</label>
+      <input id="hidden-parent" type="text" aria-invalid="true" aria-describedby="hidden-parent-error" />
+      <div class="gone"><p id="hidden-parent-error" class="error">Enter a postcode</p></div>
+
+      <!-- plain-error-not-linked: the linked element has no text yet. -->
+      <label for="empty-target">City</label>
+      <input id="empty-target" type="text" aria-invalid="TRUE" aria-describedby="empty-target-error" />
+      <p id="empty-target-error" class="error"> </p>
+
+      <!-- plain-error-not-linked: the id does not exist (axe-core also asks for a review: aria-valid-attr-value). -->
+      <label for="missing-id">Street</label>
+      <input id="missing-id" type="text" aria-invalid="true" aria-describedby="no-such-id" />
+
+      <!-- plain-error-not-linked: a select. -->
+      <label for="select-bad">Country</label>
+      <select id="select-bad" aria-invalid="true">
+        <option value="">Choose a country</option>
+        <option>France</option>
+      </select>
+      <p class="error">Choose a country</p>
+
+      <!-- plain-error-not-linked: a custom text box. -->
+      <p id="custom-label">Your message</p>
+      <div id="custom-bad" role="textbox" contenteditable="true" tabindex="0" aria-labelledby="custom-label" aria-invalid="true"></div>
+      <p class="error">Write a message</p>
+
+      <!-- plain-error-not-linked: the error is only announced by an alert region, not linked. -->
+      <label for="live-only">Name</label>
+      <input id="live-only" type="text" aria-invalid="true" />
+      <div role="alert" class="error">Enter your name</div>
+
+      <!-- plain-error-not-linked, and an axe-core issue (aria-valid-attr-value): aria-errormessage points to a hidden element. -->
+      <label for="errmsg-hidden">Age</label>
+      <input id="errmsg-hidden" type="number" aria-invalid="true" aria-errormessage="errmsg-hidden-error" />
+      <p id="errmsg-hidden-error" class="error" role="alert" hidden>Enter your age</p>
+
+      <!-- plain-error-not-linked: inside an open shadow root, with the error outside of it (ids do not cross). -->
+      <div id="host">
+        <template shadowrootmode="open">
+          <label for="shadow-bad">Shadow field</label>
+          <input id="shadow-bad" type="text" aria-invalid="true" aria-describedby="shadow-outside-error" />
+          <label for="shadow-good">Shadow field, linked</label>
+          <input id="shadow-good" type="text" aria-invalid="true" aria-describedby="shadow-inside-error" />
+          <p id="shadow-inside-error" class="error" style="color: #a00000">Enter a value</p>
+        </template>
+      </div>
+      <p id="shadow-outside-error" class="error">Enter a value</p>
+
+      <h2>Linked, or not marked invalid</h2>
+
+      <!-- Nothing: the error is visible and linked. -->
+      <label for="linked">Full name</label>
+      <input id="linked" type="text" aria-invalid="true" aria-describedby="linked-error" />
+      <p id="linked-error" class="error">Enter your full name</p>
+
+      <!-- Nothing: a hint and an error, both linked. -->
+      <label for="linked-two">Date of birth</label>
+      <input id="linked-two" type="text" aria-invalid="true" aria-describedby="linked-two-hint linked-two-error" />
+      <p id="linked-two-hint">For example, 27 3 1990</p>
+      <p id="linked-two-error" class="error">Enter a real date</p>
+
+      <!-- Nothing: aria-errormessage to a visible alert. -->
+      <label for="errmsg">Card number</label>
+      <input id="errmsg" type="text" aria-invalid="true" aria-errormessage="errmsg-error" />
+      <p id="errmsg-error" class="error" role="alert">Enter the 16 digits on the front of the card</p>
+
+      <!-- Nothing: a text area with a linked error. -->
+      <label for="note">Note</label>
+      <textarea id="note" aria-invalid="true" aria-describedby="note-error"></textarea>
+      <p id="note-error" class="error">Write a short note</p>
+
+      <!-- Nothing: aria-invalid is false. -->
+      <label for="valid-false">Company</label>
+      <input id="valid-false" type="text" aria-invalid="false" />
+
+      <!-- Nothing: grammar and spelling are left out. -->
+      <label for="grammar">Summary</label>
+      <textarea id="grammar" aria-invalid="grammar"></textarea>
+      <label for="spelling">Title</label>
+      <input id="spelling" type="text" aria-invalid="spelling" />
+
+      <!-- Nothing, though it is a problem: the error is shown only by color and a text nearby, without aria-invalid. -->
+      <label for="color-only">Username</label>
+      <input id="color-only" type="text" class="red" />
+      <p class="error">This username is taken</p>
+
+      <!-- Nothing: a button is not a field. -->
+      <input id="submit" type="submit" value="Send" aria-invalid="true" />
+    </main>
+  </body>
+</html>

@@ -4,6 +4,30 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## 0.2.6 - under review
+
+### Added
+- A check for password and one-time code fields that do not allow pasting: an `onpaste` attribute on the field, or on its form or any element around it, that cancels pasting (`return false`, `preventDefault()`). People who use a password manager or copy a code from a message then have to type it (WCAG 3.3.8). It goes to “Needs manual review”. A paste blocker added by a script cannot be seen (`tasks/TASK-39.md`).
+- A check for an error message that is not connected to its field: a field marked as invalid (`aria-invalid="true"`) with no visible text linked to it by `aria-describedby` or `aria-errormessage`. Screen reader users then hear that the entry is wrong, but not why (WCAG 3.3.1). It goes to “Needs manual review” (`tasks/TASK-40.md`).
+- A check for endless motion that ignores the reduced motion setting: an element with a CSS animation that repeats without end and moves something, on a page whose style sheets have no rule for `prefers-reduced-motion`. It is an AAA recommendation (WCAG 2.3.3), so it is shown in the “AAA recommendations” block. When style sheets from other addresses cannot be read, the block says that the check could not tell (`tasks/TASK-41.md`).
+- A check for form fields that are hard to tell apart from the page: a text field, text area or select whose background, border, outline and sharp shadow all have a contrast below 3:1 with the page around it (WCAG 1.4.11). An edge drawn on a wrapper close around the field counts, such as a search bar with a button in it. Disabled and read-only fields are not checked. It goes to “Needs manual review” (`tasks/TASK-42.md`).
+- “Save as CSV” and “Save as JSON” next to “Copy report”: the same content as the Markdown report, with the WCAG criteria and the help link of each rule, and the comparison with the previous check. The file is made in the browser and saved like any download; no new permission (`tasks/TASK-43.md`).
+- “Copy as ticket” on every finding: one finding as a Markdown ticket with the page, the role, the WCAG criteria, what is wrong, who is affected, how to fix it and up to 10 elements (`tasks/TASK-44.md`).
+- “Check by hand”: a short list of 9 things an automated check cannot judge (keyboard, focus order, keyboard traps, focus hidden under other parts, the meaning of alt texts, headings and link texts, error messages, zoom and reflow, captions), each with how to check it, the role and the WCAG criteria. It is shown under the result and hidden until opened; the ticks are kept for the tab and the page (`tasks/TASK-45.md`).
+
+### Changed
+- Own checks were review-only until now. The motion check is the first own AAA check: it is shown with the AAA rules of axe, not under “Needs manual review”.
+
+### Privacy
+- No change: the same three permissions, nothing is sent anywhere. The new checks read the page and the style sheets it already has and download nothing.
+- The ticks of “Check by hand” are kept in the memory of the browser (`storage.session`) with the page address, until the tab is closed or the browser is closed. On another page the list starts empty.
+- “Save as CSV” and “Save as JSON” make the file in the browser; it goes only to your device.
+
+### Internal
+- Test pages for pasting, error messages, motion (handled, not handled and with a style sheet from another address) and field edges, with unit and browser tests. A test that the AAA ids of own rules match the rules.
+- Unit tests for the CSV, JSON and ticket texts and the file names, and browser tests for saving, the ticket and the checklist, on a narrow touch screen too.
+- All test pages were run in Firefox Developer Edition 163 with the release build: the same results as in Chromium.
+
 ## 0.2.5 - under review
 
 ### Added

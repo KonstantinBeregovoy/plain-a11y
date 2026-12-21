@@ -11,6 +11,16 @@ export const AAA_RULE_IDS: readonly string[] = [
 ];
 
 /**
+ * Our own AAA checks (TASK-41). `axe.configure` adds them switched on, so the run options
+ * leave them out. They fail instead of asking for a review, because the unclear results of
+ * AAA rules are dropped.
+ */
+export const OWN_AAA_RULE_IDS: readonly string[] = ['plain-motion-reduced', 'plain-motion-styles-unreadable'];
+
+/** Every rule whose failures go to the “AAA recommendations” block. */
+export const AAA_BLOCK_RULE_IDS: readonly string[] = [...AAA_RULE_IDS, ...OWN_AAA_RULE_IDS];
+
+/**
  * Options for every axe run.
  * - preload: false stops axe from downloading the page's styles and media.
  * - target-size (WCAG 2.2 AA, minimum clickable area) is off by default in axe,

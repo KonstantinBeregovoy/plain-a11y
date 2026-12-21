@@ -14,6 +14,7 @@ import {
   type StoredCheck,
 } from '../report/messages';
 import { summarize } from '../report/summary';
+import { forgetChecklist } from '../popup/checklist';
 import { browserBadgeApi, clearIssueCount, showResultBadge } from './badge';
 import { ensureContentScript } from './inject';
 import {
@@ -165,6 +166,7 @@ export default defineBackground(() => {
   browser.tabs.onRemoved.addListener((tabId) => {
     void forgetTab(tabId, false);
     void forgetPrevious(tabId, browserSessionStore()).catch(() => undefined);
+    void forgetChecklist(tabId, browserSessionStore()).catch(() => undefined);
   });
 
   // The port stays alive while the popup is open. Closing the popup drops it.
