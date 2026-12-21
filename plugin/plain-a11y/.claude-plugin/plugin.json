@@ -1,0 +1,14 @@
+{
+  "name": "plain-a11y",
+  "displayName": "Plain A11y",
+  "version": "0.1.0",
+  "description": "Check a page of your project for accessibility problems with the checks of the Plain A11y browser extension (axe-core plus own checks, explained in plain language), fix them in the code and check again.",
+  "author": {
+    "name": "Konstantin Beregovoy",
+    "url": "https://github.com/KonstantinBeregovoy"
+  },
+  "homepage": "https://github.com/KonstantinBeregovoy/plain-a11y/tree/main/plugin/plain-a11y",
+  "repository": "https://github.com/KonstantinBeregovoy/plain-a11y",
+  "license": "MIT",
+  "keywords": ["accessibility", "a11y", "wcag", "axe-core", "testing"]
+}

@@ -17,3 +17,8 @@ for (const size of [16, 48, 128]) {
     .toFile(join(outDir, `${size}.png`));
   console.log(`icon/${size}.png`);
 }
+
+// The icon of the Claude Code plugin (TASK-46): a square PNG of 512 to 2048 pixels.
+const pluginIcon = join(root, 'plugin', 'plain-a11y', '.claude-plugin', 'icon.png');
+await sharp(svg, { density: 384 }).resize(512, 512).png().toFile(pluginIcon);
+console.log('plugin/plain-a11y/.claude-plugin/icon.png');

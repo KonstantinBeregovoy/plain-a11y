@@ -1,0 +1,15 @@
+{
+  "name": "plain-a11y",
+  "description": "Plain A11y: accessibility checks in plain language for Claude Code.",
+  "owner": {
+    "name": "Konstantin Beregovoy",
+    "url": "https://github.com/KonstantinBeregovoy"
+  },
+  "plugins": [
+    {
+      "name": "plain-a11y",
+      "source": "./plugin/plain-a11y",
+      "description": "Check a page of your project for accessibility problems with the checks of the Plain A11y browser extension, fix them in the code and check again."
+    }
+  ]
+}
