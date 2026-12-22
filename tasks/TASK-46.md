@@ -38,7 +38,7 @@ Add a dependency. Download a browser or a package from the plugin. Send anything
 
 ## Known limits
 - The checks need Playwright and its Chromium in the user's project.
-- The file is larger than 256 KiB, so the directory holds the plugin for a person at Anthropic to read before it is listed. This is a hold, not a refusal.
+- The directory takes a plugin with scripts, and `allowed-tools` beyond Read, Grep, Glob and LS, only from a Verified organization (see Results, 11). The documentation of the directory, read on 21 December 2026, said less than the validator: it named only a hold for a person to read files over 256 KiB.
 - Pages behind a login, and states that appear only after clicks, are not reached by the script in this stage.
 - Lost focus is watched only while the script has the page open, so it is rarely found.
 
@@ -56,3 +56,5 @@ Answered on 21 December 2026, see the owner's decisions above.
 8. `.DS_Store` is added to `.gitignore`: the directory refuses a plugin folder with system files, and a test checks the files git would commit.
 9. Commands: `npm run typecheck` clean; `npm run test` 392 passed (32 files); `npm run test:e2e` 118 passed; `npm run build:skill`, `npm run zip:firefox` built.
 10. Not tried yet: the skill in a real Claude Code session on a real project. The owner tries it first (see the instructions in the pull request).
+11. Directory submission, 21 December 2026. The validation of the directory (`main` at `b61c978`, 7 checks) passed the source, the size limits, the manifest and the MCP check, and failed two: “Skills, agents, commands, hooks” and “Directory lints”. Both blocking findings say the same thing: an organization that is not Verified may ship only Markdown, text, JSON, YAML and images (non-image files at most 500 KiB together), and `allowed-tools` only Read, Grep, Glob and LS. The plugin needs `check.mjs`, the 1.6 MB check file and Bash to run them, so it cannot pass as a community plugin; the checks cannot be made without code. The plugin was not submitted and no appeal was sent (a decision can be appealed only once).
+12. Verified status, 21 December 2026. The owner proved the domain `bereg.dev` with a DNS TXT record in Cloudflare (the record stays) and sent the request in the developer portal (Help and appeals, Request verified) as an independent developer, legal name Konstantin Beregovoy, website `https://bereg.dev`: case `CASE-AFB4861B`, open. A person at Anthropic decides; the portal says Verified is for a real company, so the answer is not certain. Replies show only on the case page. If it is granted: validate again in the submission and go on. If not: the plugin stays installable from this repository (`claude plugin marketplace add KonstantinBeregovoy/plain-a11y`), as the website already says.
