@@ -9,6 +9,9 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 ### Added
 - A Claude Code plugin in `plugin/plain-a11y` with the skill `check-accessibility`: Claude runs the checks of the extension on a page of the project under development in headless Chromium (from the project's own Playwright), fixes what is found in the code and checks again. The checks are built into one readable file from the same sources; on every test page it finds the same rules as the extension. The extension itself does not change (`tasks/TASK-46.md`).
 
+### Internal
+- `npm run site-rules` writes every rule of the dictionary, with its role, WCAG criteria and part of the result, for the page https://a11y-ext.bereg.dev/rules of the website (`tasks/TASK-47.md`).
+
 ## 0.2.6 - 2026-12-21
 
 ### Added

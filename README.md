@@ -116,7 +116,7 @@ It is the format the Chrome Web Store requires for new extensions. It also enfor
 
 ## Website
 
-The website of the project is a separate static site in its own repository (plain HTML and CSS, deployed to Cloudflare Workers). Its images are made from `store/screenshots` with `npm run site-assets -- <path to the site repository>/assets`. The site repeats `PRIVACY.md` and `LICENSE` as web pages, so change them together.
+The website of the project is a separate static site in its own repository (plain HTML and CSS, deployed to Cloudflare Workers). Its images are made from `store/screenshots` with `npm run site-assets -- <path to the site repository>/assets`. Its page with every rule (https://a11y-ext.bereg.dev/rules) is made from the dictionary: `npm run site-rules -- <path to the site repository>/data/rules.json` writes the data, and `npm run rules` in the site repository makes the page. The site repeats `PRIVACY.md` and `LICENSE` as web pages, so change them together.
 
 ## Privacy
 

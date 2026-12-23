@@ -2,7 +2,7 @@
 
 Goal: one page, `https://a11y-ext.bereg.dev/rules`, that lists all 110 rules of the extension: what is wrong, who is affected, how to fix it and whose task it is. Every rule has its own link, such as `/rules#image-alt`, to use in a post, a ticket or a conversation.
 
-Status: a plan, written on 23 December 2026. No code yet. The owner agreed to the idea (one page, not 110) and does the work in a new chat. Stage 2 below is a separate decision.
+Status: stage 1 is done (23 December 2026), see “Results of stage 1” at the end. Stage 2 below is a separate decision.
 
 ## Owner's decisions (23 December 2026)
 1. One reference page with all rules comes first.
@@ -50,3 +50,14 @@ Pages of their own where there is something to tell. First the 16 own checks: no
 
 ## Questions for the owner
 None before the start. Choices made in the plan, which the owner can change: the address `/rules`, grouping by WCAG principle (not by role), and no sixth link in the main navigation.
+
+## Results of stage 1
+1. **Data.** `scripts/siteRules.ts` builds the data from the sources, `scripts/make-site-rules.mjs` (`npm run site-rules`) loads it with `runnerImport` of Vite and writes `data/rules.json` in the website repository. No new dependency. `runnerImport` is marked experimental in Vite 8, so a new Vite version may need a change here.
+2. **Page.** `scripts/make-rules.mjs` (`npm run rules` in the website repository) makes `public/rules.html`. The names, levels and addresses of the 31 criteria were compared with https://www.w3.org/WAI/WCAG22/wcag.json, and all 31 W3C pages answer. The rules of a group are in the order of their first criterion. The list of rules of each group in the contents is closed until opened, so that the keyboard does not have to pass 110 links.
+3. **A change from the plan: 10 more rules under “Needs manual review”.** The plan took the group only from `REVIEW_ONLY_RULES` and the own checks. But 10 rules of axe never fail, they always ask for a review: `aria-braille-equivalent`, `bypass`, `duplicate-id-aria`, `form-field-multiple-labels`, `frame-tested`, `frame-title-unique`, `no-autoplay-audio`, `server-side-image-map`, `th-has-data-cells` and `video-caption`. The page would have called them issues. Found in the documentation of axe-core 4.14.1 and checked in Chromium on a page that has all these problems. The list is in `scripts/siteRules.ts`, and a test runs axe on such a page. The page has 80 rules under issues, 25 under manual review and 5 under AAA.
+4. **`scrollable-region-focusable`** has two criteria too (2.1.1 and 2.1.3), of the same principle, so the list of five rules with more than one principle stays right.
+5. **Checks.** Plain A11y 0.2.6 on all 8 pages of the site at 1280, 375 and 320 pixels: 0 issues, no sideways scroll; `/rules` has nothing to review either, also with every list of the contents open. By keyboard: every stop has the 3 px outline, the lists open with Enter, a link to a rule moves to it. Changing a text in `data/rules.json` fails two tests. The accessibility statement has the new numbers for every page.
+
+## Questions for the owner after stage 1
+1. `identical-links-same-purpose` (AAA) never shows anything in the extension: axe only asks for a review for it, and the unclear results of AAA rules are dropped (noted in `tasks/TASK-15.md`). The page lists it under “AAA recommendations”, like the home page does. Show its findings in the AAA block, or take the rule out? Both change the extension, so nothing was changed here.
+2. `CHANGELOG.md` and the changelog page still say “under review” for 0.2.5, but the version is public on addons.mozilla.org. Which date should it get?
