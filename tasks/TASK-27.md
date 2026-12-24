@@ -21,6 +21,7 @@ Put a date on 0.2.1 before a store has approved it. Change the code or the permi
 1. Merge the extension pull request. Build the archives from `main`: `npm ci`, `npm run test`, `npm run zip` and `npm run zip:firefox`.
 2. The owner uploads `plain-a11y-<version>-chrome.zip` to the Chrome Web Store and `plain-a11y-<version>-firefox.zip` with `plain-a11y-<version>-sources.zip` to AMO (steps in `docs/FIREFOX.md`).
 3. When the first store approves the version: put its date into `CHANGELOG.md` and into `public/changelog.html`, make the website pull request ready, and the owner merges it (a merge deploys the site at once). The texts must be true on that day: if only one store has approved, say so in the entry.
+   When the rules or their texts changed, make the page `/rules` again in the same website pull request: `npm run site-rules -- <site repository>/data/rules.json` here, then `npm run rules` there (`tasks/TASK-47.md`).
 4. When the version is in the store: a tag and a GitHub release with the archive, built from the commit that made the archive (`40bec1e` and `v0.2.0` are the example); the owner decides.
 
 ## Results

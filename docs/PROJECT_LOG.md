@@ -1,19 +1,19 @@
 # Project log
 
-State of the project on 13 December 2026 (the status table; the rest was first written on 29 October 2026), the decisions behind it, and verifiable facts for writing about it. Facts come from the repository and from checks that can be run again; where a number was measured by a script outside the repository, the script is named.
+State of the project on 23 December 2026 (the status table; the rest was first written on 29 October 2026), the decisions behind it, and verifiable facts for writing about it. Facts come from the repository and from checks that can be run again; where a number was measured by a script outside the repository, the script is named.
 
 ## Where things stand
 
 | Part | State |
 | --- | --- |
-| Extension (this repository) | Version 0.2.4 (`tasks/TASK-35.md`, the text cursor checks) is in both stores since 13 December 2026. It explains 102 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 8 checks of our own, which only ask for a manual review. Version 0.2.5 (the focus indicator check `tasks/TASK-34.md`, the fix for a blinking text cursor `tasks/TASK-36.md`, Firefox for Android `tasks/TASK-37.md` and the lost focus check `tasks/TASK-38.md`, 105 rules with 11 own checks) is under review in the stores. Version 0.2.6 is prepared in a pull request (18 December 2026): four own checks (`tasks/TASK-39.md` to `tasks/TASK-42.md`), CSV and JSON export (`tasks/TASK-43.md`), a ticket for one finding (`tasks/TASK-44.md`) and the manual checklist (`tasks/TASK-45.md`), 110 rules with 16 own checks, 381 Vitest tests and 96 browser tests. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
-| Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`, so the Cloudflare check on a pull request branch always fails; only `main` builds. 150 tests (18 December 2026). |
+| Extension (this repository) | Version 0.2.6 is in both stores (checked on 23 December 2026). It explains 110 rules: 90 axe-core defaults, `target-size`, 3 AAA rules and 16 checks of our own (14 only ask for a manual review, 2 are AAA recommendations). New in it: four own checks (`tasks/TASK-39.md` to `tasks/TASK-42.md`), CSV and JSON export (`tasks/TASK-43.md`), a ticket for one finding (`tasks/TASK-44.md`) and the manual checklist (`tasks/TASK-45.md`). 397 Vitest tests on 23 December 2026. The history of versions is in `CHANGELOG.md`, the plan in `docs/ROADMAP.md`. All commits are authored by the owner with the GitHub noreply address. |
+| Website (`plain-a11y-site` repository) | Deployed on Cloudflare Workers at `a11y-ext.bereg.dev`. Pushes to `main` deploy by themselves. `workers.dev` and preview URLs are switched off in `wrangler.jsonc`, so the Cloudflare check on a pull request branch always fails; only `main` builds. 178 tests (23 December 2026). The page `/rules` lists every rule and is made from the dictionary (`tasks/TASK-47.md`). |
 | GitHub | Both repositories are public (made public on 29 October 2026). `main` is protected in both by a ruleset: changes only through a pull request, no force-push, no deletion (0 approvals, because the owner is the only maintainer; the owner merges). Two-factor authentication is on for the owner's account. The history was rewritten on 29 October 2026: every commit now uses `16078757+KonstantinBeregovoy@users.noreply.github.com`, no personal email is left in the history. |
 | Name | “Plain A11y” checked by search: no exact match in Chrome Web Store, Firefox Add-ons, npm, PyPI. Close names: Plainwork (Accessibility Report), Omi A11Y, A11Y Audit, A11yTrail. The mark “A11Y” exists in the US (class 42), see the log below. WIPO and USPTO were not searched directly. |
 | Contact | `contact@bereg.dev` (Cloudflare Email Routing to the owner's mailbox, tested). It is in the privacy policy (`PRIVACY.md` and the website) and in `store/listing.md`. |
-| Chrome Web Store | Live since 30 October 2026: https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb . Version 0.2.4 since 13 December 2026. The website links to it. |
+| Chrome Web Store | Live since 30 October 2026: https://chromewebstore.google.com/detail/plain-a11y/cnldihaficjignkhpgodanceilllbjfb . Version 0.2.6 (checked on 23 December 2026). The website links to it. |
 | Project card | Done: the page of the project in the `bereg.dev` portfolio (`src/content/projects/plain-a11y.md`). |
-| Firefox | Live on addons.mozilla.org since version 0.2.1 (14 November 2026): https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/ . Desktop Firefox 140 or newer; version 0.2.4 since 13 December 2026. How to build and send it: `docs/FIREFOX.md`. From 0.2.5 the package is also marked for Firefox for Android 142 or newer (`tasks/TASK-37.md`); the owner checks it on a phone once that version is on AMO. |
+| Firefox | Live on addons.mozilla.org since version 0.2.1 (14 November 2026): https://addons.mozilla.org/en-US/firefox/addon/plain-a11y/ . Desktop Firefox 140 or newer; version 0.2.6 since 21 December 2026. How to build and send it: `docs/FIREFOX.md`. From 0.2.5 the package is also marked for Firefox for Android 142 or newer (`tasks/TASK-37.md`); the owner checks it on a phone once that version is on AMO. |
 | Claude Code plugin | `plugin/plain-a11y` (version 0.1.0, `tasks/TASK-46.md`) is in `main` since 21 December 2026 and installs from this repository: `claude plugin marketplace add KonstantinBeregovoy/plain-a11y`, then `claude plugin install plain-a11y@plain-a11y`. The home page of the website has a section about it. The Anthropic plugin directory refuses it for now: scripts and Bash are allowed only for Verified organizations. The owner proved `bereg.dev` and asked for Verified status on 21 December 2026 (case `CASE-AFB4861B`, open; the answer shows only on the case page in the developer portal). |
 | Testing by a person with a screen reader and a keyboard | First short run done on 29 October (logo, check, highlight). The full list in `docs/a11y-checklist.md` is not done. It is planned after publishing. |
 
@@ -24,7 +24,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 3. The owner's full manual check with a keyboard, NVDA and VoiceOver, and the real cases of “Show on page” that still miss (page, issue, what happens; the issue template in `.github/ISSUE_TEMPLATE/` collects them), then fixes.
 4. The article series (`docs/articles/`, seven drafts, `FACTS.md`, numbers as of 12 December 2026): add covers, publish one by one on bereg.dev (none is there yet) with a LinkedIn teaser. To do first: the owner sends the links of the posts about Plain A11y already on LinkedIn, so that one list shows what is published and what is not. No post about 0.2.4 is written yet.
 5. Turn on secret scanning, push protection and Dependabot alerts in both repositories (the owner's settings).
-6. Next stages: see “Next” and “Website” in `docs/ROADMAP.md` (on 18 December 2026: release 0.2.5 is under review, 0.2.6 with four more own checks, export and a manual checklist is in a pull request; on the website, pull requests #18, #19 and #20 were merged on 13 December 2026).
+6. Next stages: see “Next” and “Website” in `docs/ROADMAP.md`. On 23 December 2026: stage 1 of `tasks/TASK-47.md` (the page `/rules`) is done, stage 2 (pages for the own checks) waits for a decision of the owner; the post about 0.2.6 and the plugin is planned in `docs/articles/POST-0-2-6-PLAN.md`.
 
 ### What only the owner can do
 
@@ -54,7 +54,7 @@ State of the project on 13 December 2026 (the status table; the rest was first w
 | Axe-core version and rules | 4.14.0, 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.getRules().length)"` |
 | Rules with a plain-language entry | 94 (90 by default, `target-size`, and 3 AAA rules) | `tests/dictionary.test.ts` |
 | Source | 25 files, about 2,700 lines of TypeScript, TSX and CSS | `git ls-files src` |
-| Tests | 381 Vitest tests and 96 browser tests (`npm run test:e2e`), on 18 December 2026; 150 more in the website repository | `npm run test` |
+| Tests | 397 Vitest tests on 23 December 2026, 118 browser tests (`npm run test:e2e`); 178 more in the website repository | `npm run test` |
 | Package size | 281 KB zip, of which the axe-core content script is 653 KB unpacked | `npm run zip` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions | `.output/chrome-mv3/manifest.json` |
 | Runtime dependencies | axe-core, react, react-dom | `package.json` |
@@ -103,3 +103,4 @@ The mark “A11Y” is registered in the US (Reg. 4824150, class 42, owner Audio
 | The check file of the Claude Code plugin | `npm run build:skill` |
 | Store screenshots (needs Playwright, see the script header) | `node scripts/make-screenshots.cjs` |
 | Website images | `npm run site-assets -- <site repository>/public/assets` |
+| The rules page of the website | `npm run site-rules -- <site repository>/data/rules.json`, then `npm run rules` in the site repository |

@@ -75,7 +75,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
    - ~~**A blinking text cursor reported as hidden**~~: fixed in stage 36 (`tasks/TASK-36.md`).
    - ~~**Firefox for Android**~~: done in stage 37 (`tasks/TASK-37.md`).
    - ~~**Lost focus**~~: done in stage 38 (`tasks/TASK-38.md`).
-2. **Release 0.2.6: more checks of our own, and the result outside the popup.** Done on 18 December 2026, in one pull request; the owner merges and sends it to the stores.
+2. **Release 0.2.6: more checks of our own, and the result outside the popup.** Done on 18 December 2026, in one pull request; in both stores (checked on 23 December 2026).
    - Own checks, review-only like the others, except the motion check (an AAA check, shown in the AAA block): they go to “Needs manual review”, never to the issues. Each one gets a task file with what can and cannot be found, a fixture page, unit and browser tests and a check in Firefox.
      - ~~**Sign-in fields that block pasting** (WCAG 3.3.8)~~: done in stage 39 (`tasks/TASK-39.md`).
      - ~~**An error text not linked to its field** (WCAG 3.3.1)~~: done in stage 40 (`tasks/TASK-40.md`).
@@ -91,7 +91,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 1. **Done on 13 December 2026:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps), #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage) and #20 (site checks in GitHub Actions) are merged. With release 0.2.5: the changelog page and the WCAG coverage get the new checks. With release 0.2.6 the same, in a pull request next to the one of the extension.
 2. **After Bereg DS draws the corner ticks of cards and the line under section heads without large pseudo-elements** (a task given in the Bereg DS chat on 13 December 2026): `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, check the home page with Plain A11y (expected: 0 texts to review instead of 50, 45 on a phone) and update the accessibility statement.
-3. **A page for every rule**, made from the dictionary: what it checks, who is affected, how to fix it, the role and the WCAG criterion, with a list page grouped by WCAG principle. Decide how the pages are made without a build step (a script that writes the HTML, committed like the Bereg DS copy).
+3. **A page with every rule** (stage 47, `tasks/TASK-47.md`). Stage 1, done on 23 December 2026: one page, `/rules`, with all 110 rules grouped by WCAG principle, made by a script from the dictionary, each rule with its own link (`/rules#image-alt`). It replaces the idea of a page for every rule: 110 pages of about 40 words each would help nobody. Stage 2, a separate decision of the owner: pages of their own for the 16 own checks first, then for the 10 most common problems.
 4. **A public test page with planted problems and an answer key**, made from the fixture pages, so that anyone can see what the extension finds (idea).
 5. The accessibility statement is dated: run the check again and update the table when a page changes.
 
@@ -120,7 +120,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 
 Done by the agent at the start of a month, or when the owner asks. Each change found becomes its own pull request; a pinned version is raised only after the owner says yes.
 
-1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the notes for the reviewer in `store/firefox.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
+1. **A new axe-core version.** `npm view axe-core version` against the pinned version in `package.json`. Read the release notes, then compare the rules: `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` before and after. A new or removed rule needs a dictionary entry or its removal. Check the list `AXE_REVIEW_RULE_IDS` in `scripts/siteRules.ts` against the column “Issue Type” of `doc/rule-descriptions.md` in axe-core, then make the page `/rules` of the website again (`npm run site-rules`). Update the version in `THIRD_PARTY_NOTICES.md` (both copies), the notes for the reviewer in `store/firefox.md` and `docs/articles/FACTS.md`, and name the update in the next changelog entry.
 2. **Experimental axe rules** (the table below): has any of them lost the `experimental` tag?
 3. **Browser support of the CSS properties our own checks read** (the second table below). Look up their status in Web Platform Baseline (https://webstatus.dev). When a property becomes Baseline, the check that reads it may be widened.
 4. **The laws page of the website** (`public/laws.html` in plain-a11y-site, checked on 13 December 2026). Open each source again. Watch for: EN 301 549 V4.1.1 (WCAG 2.2 AA) cited in the Official Journal of the EU, the ADA Title II dates (26 April 2027 and 2028), new rules in Canada and the UK. Update the text and the date on the page.

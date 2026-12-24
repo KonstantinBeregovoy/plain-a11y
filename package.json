@@ -18,6 +18,7 @@
     "build:firefox": "wxt build -b firefox --mv3",
     "zip:firefox": "wxt zip -b firefox --mv3",
     "site-assets": "node scripts/make-site-assets.cjs",
+    "site-rules": "node scripts/make-site-rules.mjs",
     "build:skill": "vite build --config vite.skill.config.ts"
   },
   "dependencies": {
