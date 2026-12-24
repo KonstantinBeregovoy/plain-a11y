@@ -25,6 +25,7 @@ What you get:
 - Three separate groups: issues, items that need a manual review, and optional AAA recommendations.
 - A Markdown report with checkboxes in one click: paste it into a ticket. Or save the result as a CSV or JSON file, or copy one finding as a ticket of its own.
 - A short list of what to check by hand, such as the keyboard, zoom and captions, with how to do it and who should. Tick items off as you go.
+- A “Learn more” link on every problem. It opens the rule on our website in a new tab, only when you press it.
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
@@ -49,13 +50,12 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.6:
+Version 0.2.7:
 
 ```
-- New checks: password and code fields that do not allow pasting, error messages not connected to their field, and form fields that are hard to tell apart from the page. They go to the manual review.
-- Endless motion on a page that ignores the reduced motion setting, as an AAA recommendation.
-- Save the result as a CSV or JSON file, or copy one finding as a ticket.
-- “Check by hand”: 9 things an automated check cannot judge, with how to check each. Your ticks are kept for the tab and the page.
+- “Learn more” on every problem: a link that opens the rule on our website in a new tab. Nothing is loaded until you press it.
+- Links with the same text that go to different addresses, such as several “Read more” links, are shown as an AAA recommendation.
+- Clearer advice in twelve rules: for text contrast it now names the numbers to reach.
 ```
 
 ## Notes for the reviewer (paste into the form)
@@ -71,6 +71,8 @@ Build:
 The output is in .output/firefox-mv3 and is identical, file by file, to the uploaded package.
 
 Permissions: activeTab, scripting, storage. No host permissions, no network requests, no remote code, no data is collected or sent anywhere. The last result of a tab and the ticks of the manual checklist are kept in storage.session (browser memory) and the role filter in storage.local. CSV and JSON files are made in the page with a Blob and a download link; the downloads permission is not used.
+
+“Learn more” in the popup is an ordinary link (target="_blank", rel="noopener noreferrer") to the project website, https://a11y-ext.bereg.dev/rules, with the id of the rule after #. It opens only when the user presses it; the extension itself requests nothing.
 
 The warnings about Function() and innerHTML come from the bundled third-party libraries (axe-core and React), not from the extension's own code. The extension's own sources are in src/.
 ```

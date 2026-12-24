@@ -40,8 +40,25 @@ test.describe('the check, through the real path', () => {
     const page = await tools.open('aaa.html');
     const popup = await tools.popup();
     const result = await tools.check(page, popup);
-    expect(ids(result.aaa)).toEqual(['color-contrast-enhanced']);
+    expect(ids(result.aaa)).toEqual(['color-contrast-enhanced', 'identical-links-same-purpose']);
     expect(result.items.map((item) => item.id)).not.toContain('color-contrast-enhanced');
+  });
+
+  test('lists every link with the same text and another address, and outlines all of them (TASK-48)', async ({ tools }) => {
+    const page = await tools.open('links.html');
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    expect(result.review).toEqual([]);
+    expect(ids(result.aaa)).toEqual(['identical-links-same-purpose']);
+    const [item] = result.aaa;
+    expect(item?.targets).toEqual(['#pricing', '#careers', '#news', '#more-next', '#more-last']);
+    expect(item?.nodeCount).toBe(5);
+    const before = await tools.markup(page);
+    expect((await tools.highlight(popup, item?.targets ?? [])).found).toBe(5);
+    expect(await tools.outlined(page)).toBe(5);
+    await tools.clearHighlight(popup);
+    expect(await tools.markup(page)).toBe(before);
   });
 
   test('puts styled text cursors into the review, one item per kind and only for text fields (TASK-28, TASK-35)', async ({ tools }) => {

@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { describeRule } from '../src/dictionary/dictionary';
+import { describeRule, rulePageUrl } from '../src/dictionary/dictionary';
 import { App } from '../src/popup/App';
 import { compareChecks } from '../src/report/compare';
 import type { CheckResponse, StoredCheck } from '../src/report/messages';
@@ -1002,5 +1002,40 @@ describe('copying one finding as a ticket (TASK-44)', () => {
     await clickByName('Check page');
     await act(async () => ticketButtons()[0]?.click());
     expect(container.querySelector('[role="status"]')?.textContent).toContain('Could not copy the ticket.');
+  });
+});
+
+describe('“Learn more” links to the rules on the website (TASK-48)', () => {
+  beforeEach(() => {
+    respond = async () => ({ ok: true, url: 'https://example.com/', items: ITEMS, review: REVIEW, aaa: AAA_ITEMS });
+  });
+
+  const links = () => [...container.querySelectorAll<HTMLAnchorElement>('a.learn-more')];
+
+  it('gives every finding of the dictionary, in the three lists, a link that opens its rule in a new tab', async () => {
+    await mount();
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    await clickByName('Check page');
+    const known = [...ITEMS, ...REVIEW, ...AAA_ITEMS].filter((item) => item.id !== 'brand-new-rule');
+    expect(links().map((link) => link.getAttribute('href')).sort()).toEqual(
+      known.map((item) => `https://a11y-ext.bereg.dev/rules#${item.id}`).sort(),
+    );
+    for (const link of links()) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      const title = link.closest('li')?.querySelector('h4')?.textContent ?? '';
+      expect(link.getAttribute('aria-label')).toBe(`Learn more: ${title} (opens in a new tab)`);
+      expect(link.textContent).toMatch(/^Learn more /);
+    }
+    expect(await violationsOf()).toEqual([]);
+  });
+
+  it('gives no link for a rule that is not in the dictionary, because the website does not have it', async () => {
+    await mount();
+    await clickByName('Check page');
+    const unknown = [...container.querySelectorAll('li')].find((item) => item.textContent?.includes('brand-new-rule'));
+    expect(unknown).toBeDefined();
+    expect(unknown?.querySelector('a')).toBeNull();
+    expect(rulePageUrl('brand-new-rule')).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import {
   type RoleGroup,
   type SeverityGroup,
 } from '../report/groupReport';
+import { rulePageUrl } from '../dictionary/dictionary';
 import type { GroupComparison } from '../report/compare';
 import type { ViolationItem } from '../report/violations';
 
@@ -30,7 +31,28 @@ function elementsText(item: ViolationItem, changes?: GroupComparison): string {
     : `Elements: ${item.nodeCount} (was ${before}).`;
 }
 
-/** Role headings, each with its issues and “Show on page” buttons. */
+/**
+ * The rule on the website, in a new tab (TASK-48). An ordinary link: nothing is loaded until it is
+ * pressed, and the website does not learn which page was checked. The name starts with the visible
+ * text, tells the links apart and says that a tab opens; the arrow says it to the eye.
+ */
+function LearnMoreLink({ id, title }: { id: string; title: string }) {
+  const url = rulePageUrl(id);
+  if (url === null) return null;
+  return (
+    <a
+      className="learn-more"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Learn more: ${title} (opens in a new tab)`}
+    >
+      Learn more <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+/** Role headings, each with its issues, “Show on page” buttons and links to the rules. */
 export function RoleGroupList({
   roles,
   highlightedId,
@@ -92,6 +114,7 @@ export function RoleGroupList({
                     >
                       Copy as ticket
                     </button>
+                    <LearnMoreLink id={item.id} title={rule.title} />
                   </div>
                   {item.targets.length === 0 && (
                     <p className="meta" id={`no-highlight-${key}`}>

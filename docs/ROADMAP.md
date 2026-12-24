@@ -85,7 +85,8 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
    - ~~Copy one finding as a ticket~~: done in stage 44 (`tasks/TASK-44.md`).
    - ~~A manual checklist for what automation cannot check~~: done in stage 45 (`tasks/TASK-45.md`); the owner chose `storage.session` on 18 December 2026.
 3. **A Claude Code skill with the same checks.** Stage 46, started on 21 December 2026 at the owner's request: a plugin in `plugin/plain-a11y` that runs the checks of the extension on a page under development, installable from this repository and to be submitted to the Anthropic plugin directory by the owner (`tasks/TASK-46.md`). It is a first base for the “Check in CI” idea in the backlog.
-4. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
+4. **Release 0.2.7: links to the rules.** Stage 48, done on 25 December 2026 (`tasks/TASK-48.md`): “Learn more” on every finding, links with the same text in the AAA block, twelve corrected rule texts.
+5. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
 
 ## Website (plain-a11y-site)
 

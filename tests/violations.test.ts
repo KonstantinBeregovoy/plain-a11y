@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AAA_BLOCK_RULE_IDS } from '../src/content/axeOptions';
-import { buildCheckResult, toViolationItems, wcagCriteria } from '../src/report/violations';
+import { UNCLEAR_AAA_RULES, buildCheckResult, toViolationItems, wcagCriteria } from '../src/report/violations';
 
 describe('toViolationItems', () => {
   it('converts axe violations into list rows', () => {
@@ -100,6 +100,38 @@ describe('buildCheckResult', () => {
     );
     expect(result.review.map((item) => item.id)).toEqual(['video-caption']);
     expect(result.aaa).toEqual([]);
+  });
+
+  it('shows links with the same text and different addresses in the AAA block, with every link of each group (TASK-48)', () => {
+    const group = (first: string, others: string[]) => ({
+      target: [first],
+      any: [],
+      none: [],
+      all: [{ relatedNodes: others.map((target) => ({ target: [target] })) }],
+    });
+    const result = buildCheckResult(
+      {
+        violations: [],
+        incomplete: [
+          { ...rule('identical-links-same-purpose', 'minor'), nodes: [group('#a', ['#b', '#c']), group('#x', ['#y'])] },
+          rule('color-contrast-enhanced', null),
+          rule('meta-refresh-no-exceptions', null),
+        ],
+      },
+      AAA_BLOCK_RULE_IDS,
+    );
+    expect(result.items).toEqual([]);
+    expect(result.review).toEqual([]);
+    expect(result.aaa).toHaveLength(1);
+    expect(result.aaa[0]).toMatchObject({
+      id: 'identical-links-same-purpose',
+      nodeCount: 5,
+      targets: ['#a', '#b', '#c', '#x', '#y'],
+    });
+  });
+
+  it('takes unclear results only of rules that belong to the AAA block', () => {
+    for (const id of UNCLEAR_AAA_RULES) expect(AAA_BLOCK_RULE_IDS, id).toContain(id);
   });
 
   it('sends a violation of a review-only rule to the manual review, not to the issues', () => {

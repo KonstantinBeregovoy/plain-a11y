@@ -4,10 +4,18 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
-## Unreleased
+## 0.2.7 - under review
 
 ### Added
-- A Claude Code plugin in `plugin/plain-a11y` with the skill `check-accessibility`: Claude runs the checks of the extension on a page of the project under development in headless Chromium (from the project's own Playwright), fixes what is found in the code and checks again. The checks are built into one readable file from the same sources; on every test page it finds the same rules as the extension. The extension itself does not change (`tasks/TASK-46.md`).
+- “Learn more” on every finding: a link that opens the rule on the website, https://a11y-ext.bereg.dev/rules, in a new tab. It is an ordinary link: nothing is loaded until you press it (`tasks/TASK-48.md`).
+- Links with the same text that go to different addresses, such as several “Read more” links, are now shown under “AAA recommendations” (WCAG 2.4.9). The rule (`identical-links-same-purpose`) was switched on before, but axe only marks what it finds as unclear, and the unclear results of AAA rules were dropped. “Show on page” outlines every such link (`tasks/TASK-48.md`).
+- A Claude Code plugin in `plugin/plain-a11y` with the skill `check-accessibility`: Claude runs the checks of the extension on a page of the project under development in headless Chromium (from the project's own Playwright), fixes what is found in the code and checks again. The checks are built into one readable file from the same sources; on every test page it finds the same rules as the extension. The plugin is not part of the extension package (`tasks/TASK-46.md`).
+
+### Changed
+- Twelve rule texts are corrected. The advice about text contrast now names the numbers to reach and fits light text on a dark background too. An image description that repeats the text next to it should be left empty, not deleted. The advice about embedded frames says what really works: open the framed page and check it there. The others are clearer or more exact (the list is in `tasks/TASK-48.md`).
+
+### Privacy
+- The extension still sends nothing and makes no requests, with the same three permissions. “Learn more” opens the website only when you press it. The privacy policy says what the website can and cannot see then.
 
 ### Internal
 - `npm run site-rules` writes every rule of the dictionary, with its role, WCAG criteria and part of the result, for the page https://a11y-ext.bereg.dev/rules of the website (`tasks/TASK-47.md`).
@@ -36,7 +44,7 @@ How it is kept: each version has a heading `## <version> - <date>`, with the dat
 - Unit tests for the CSV, JSON and ticket texts and the file names, and browser tests for saving, the ticket and the checklist, on a narrow touch screen too.
 - All test pages were run in Firefox Developer Edition 163 with the release build: the same results as in Chromium.
 
-## 0.2.5 - under review
+## 0.2.5 - 2026-12-18
 
 ### Added
 - Firefox for Android 142 or newer: the Firefox package now says it works there, so addons.mozilla.org offers it on Android. There the extension is opened from the browser menu, under Extensions, and its window takes the width of the phone screen; on a computer it stays as it was (`tasks/TASK-37.md`).

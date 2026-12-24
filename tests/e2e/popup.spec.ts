@@ -56,8 +56,8 @@ test.describe('the popup page in a real browser', () => {
       wider: [...document.querySelectorAll('body *')]
         .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
         .map((element) => element.tagName),
-      smallButtons: [...document.querySelectorAll('button')]
-        .map((button) => button.getBoundingClientRect())
+      smallButtons: [...document.querySelectorAll('button, a')]
+        .map((control) => control.getBoundingClientRect())
         .filter((box) => box.width > 0 && (box.width < 24 || box.height < 24)).length,
       buttons: document.querySelectorAll('button').length,
     }));
@@ -66,6 +66,55 @@ test.describe('the popup page in a real browser', () => {
     expect(layout.wider).toEqual([]);
     expect(layout.buttons).toBeGreaterThan(3);
     expect(layout.smallButtons).toBe(0);
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`has no axe violations in the ${scheme} scheme with a result and its “Learn more” links (TASK-48)`, async ({ tools }) => {
+      const page = await tools.open('aaa.html');
+      const popup = await tools.popup();
+      await tools.check(page, popup);
+      await popup.emulateMedia({ colorScheme: scheme });
+      await page.bringToFront();
+      await popup.reload();
+      await expect(popup.getByRole('link', { name: /^Learn more: / })).toHaveCount(4);
+      await popup.evaluate(axeSource);
+      const results = await popup.evaluate(
+        async () => (await (window as unknown as AxeWindow).axe.run()) as AxeResults,
+      );
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.length}`)).toEqual([]);
+    });
+  }
+
+  test('“Learn more” opens the rule in a new tab, from the keyboard too, and tells the website nothing (TASK-48)', async ({ tools }) => {
+    const page = await tools.open('links.html');
+    const popup = await tools.popup();
+    await tools.check(page, popup);
+    await page.bringToFront();
+    await popup.reload();
+    const link = popup.getByRole('link', { name: /^Learn more: Links with the same text/ });
+    await expect(link).toBeVisible();
+    // Until the link is pressed nothing is asked from the website. The test answers in its place.
+    expect(tools.requests.filter((url) => url.includes('bereg.dev'))).toEqual([]);
+    const context = popup.context();
+    const seen: { url: string; referer: string | undefined }[] = [];
+    await context.route('https://a11y-ext.bereg.dev/**', async (route) => {
+      seen.push({ url: route.request().url(), referer: route.request().headers()['referer'] });
+      await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Rules</title>' });
+    });
+    const address = popup.url();
+    const opened = context.waitForEvent('page');
+    await link.focus();
+    await popup.keyboard.press('Enter');
+    const tab = await opened;
+    await tab.waitForLoadState();
+    expect(tab.url()).toBe('https://a11y-ext.bereg.dev/rules#identical-links-same-purpose');
+    expect(await tab.evaluate(() => [window.opener, document.referrer])).toEqual([null, '']);
+    expect(popup.url()).toBe(address);
+    const first = seen.find((request) => new URL(request.url).pathname === '/rules');
+    expect(first).toBeDefined();
+    expect(first?.referer).toBeUndefined();
+    await tab.close();
+    await context.unroute('https://a11y-ext.bereg.dev/**');
   });
 
   test('the audit itself can fail: it reports a contrast problem that is made on purpose', async ({ tools }) => {

@@ -35,8 +35,8 @@ async function runRunner(args: string[]): Promise<{ code: number; stdout: string
 }
 
 test.describe('the Claude Code skill', () => {
-  test('finds 18 fixture pages to compare', () => {
-    expect(FIXTURES).toHaveLength(18);
+  test('finds 19 fixture pages to compare', () => {
+    expect(FIXTURES).toHaveLength(19);
   });
 
   for (const fixture of FIXTURES) {

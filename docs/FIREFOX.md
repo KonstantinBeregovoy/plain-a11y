@@ -59,6 +59,8 @@ Checked again on 17 December 2026, in Firefox Developer Edition 163.0, the same 
 
 Checked again on 18 December 2026, in Firefox Developer Edition 163.0, the same way, for release 0.2.6 (`tasks/TASK-39.md` to `tasks/TASK-45.md`): all 18 fixture pages give the same issues, review items with their targets and AAA items as in Chromium, `paste.html`, `errors.html`, `motion.html`, `motion-handled.html`, `motion-remote.html` and `field-border.html` included. The manual checklist keeps its ticks in `storage.session` for the tab and the page, shows them again after the popup is opened again, starts empty on another page and is removed when the tab is closed. A popup put into a page in an `iframe` has no `storage.session` in Firefox; the real popup is not in a frame.
 
+Checked again on 25 December 2026, in Firefox Developer Edition 163.0, the same way, for release 0.2.7 (`tasks/TASK-48.md`): all 19 fixture pages give the same issues, review items and AAA items, with the same elements, as in Chromium. “Learn more” opens the rule on the website in a new tab. The popup was open as an extension page in a tab, so a person should press the link once in the real popup.
+
 Found only in Firefox and fixed in this stage: for `history.pushState` and a change of the `#fragment` Firefox sends `tabs.onUpdated` with status `complete` and a new `url`, not status `loading` as Chrome does. Without the fix the kept result and the badge stayed after such a change (single-page sites). `startsNewPage` in `src/background/lastResult.ts` now treats both as a new page.
 
 Not checked, so a person should do it before sending the package:

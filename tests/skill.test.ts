@@ -57,6 +57,27 @@ describe('skillResult', () => {
     expect(result.review[0]?.severity).toBeNull();
   });
 
+  it('gives the markup of every link of a group with the same text, which axe marks as unclear (TASK-48)', () => {
+    const result = skillResult({
+      url: 'http://localhost/',
+      checkedAt,
+      result: { items: [], review: [], aaa: [item('identical-links-same-purpose', 2)] },
+      raw: {
+        violations: [],
+        incomplete: [
+          {
+            id: 'identical-links-same-purpose',
+            nodes: [{ html: '<a href="/a">Read more</a>', all: [{ relatedNodes: [{ html: '<a href="/b">Read more</a>' }] }] }],
+          },
+        ],
+      },
+      aaaRuleIds: ['identical-links-same-purpose'],
+    });
+    expect(result.aaa.map((f) => [f.rule, f.html])).toEqual([
+      ['identical-links-same-purpose', ['<a href="/a">Read more</a>', '<a href="/b">Read more</a>']],
+    ]);
+  });
+
   it('gives an empty markup list for a finding axe has no elements for, such as lost focus', () => {
     const result = skillResult({
       url: 'http://localhost/',

@@ -8,9 +8,9 @@ Who it is for: designers, content editors, PMs and QA people without deep knowle
 
 - The “Check page” button runs the check on the current tab.
 - Problems are grouped by severity (critical, serious, minor) and by role (design, content, code). A role filter is available and is remembered.
-- For every problem: what is wrong, who it affects, how to fix it. The technical rule id stays as a small caption.
+- For every problem: what is wrong, who it affects, how to fix it. The technical rule id stays as a small caption, and “Learn more” opens the rule on the website (https://a11y-ext.bereg.dev/rules) in a new tab.
 - Cases the automated check could not decide on its own (axe calls them “incomplete”, for example text over a background picture or a video whose captions it cannot judge) are listed in a separate “Needs manual review” section. They are not counted as issues, have the same texts and highlight, and appear in the Markdown report in their own section. The rule that compares the visible text of a link or button with its accessible name (`label-content-name-mismatch`) is always listed here, because a difference is often fine (a link “Notifications” that shows “5”) and a person has to decide.
-- Three rules of the optional AAA level (enhanced contrast, links with the same text that lead to different places, delayed page refresh) and our own check of endless motion that ignores the reduced motion setting are shown in a separate “AAA recommendations” block at the bottom. It is not counted as issues, can be hidden (the choice is remembered), and is included in the Markdown report only while it is shown.
+- Three rules of the optional AAA level (enhanced contrast, links with the same text that go to different addresses, delayed page refresh) and our own check of endless motion that ignores the reduced motion setting are shown in a separate “AAA recommendations” block at the bottom. It is not counted as issues, can be hidden (the choice is remembered), and is included in the Markdown report only while it is shown.
 - The “Show on page” button outlines the problem elements and scrolls to the first one. The highlight is removed by pressing the button again or by closing the popup, and the page markup returns to its original state.
 - The summary line counts elements and shows three groups: issues, items for a manual review and AAA recommendations (for example “Issues found: 8 (5 kinds)”).
 - After a check the icon shows the number of elements with issues on that tab, or a yellow “!” when there are no issues but there are items for a manual review or AAA recommendations. Nothing is shown when nothing is found, because an automated check cannot say that a page is accessible. The number goes away when the tab loads another page.
@@ -53,7 +53,7 @@ For Firefox (version 140 or newer, and Firefox for Android 142 or newer) run `np
 | `npm run zip:firefox` | Builds the archives for addons.mozilla.org: the package `.output/plain-a11y-<version>-firefox.zip` and the sources `.output/plain-a11y-<version>-sources.zip` |
 | `npm run typecheck` | Type check (TypeScript strict) |
 | `npm run test` | Tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs 118 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, own checks, export and ticket, the manual checklist, no network, the popup page with axe, the Claude Code plugin) |
+| `npm run test:e2e` | Builds, then runs 123 browser tests: the built extension is loaded into a real Chromium (check, “Show on page”, badge, kept result, comparison, own checks, export and ticket, the manual checklist, no network, the popup page with axe, the Claude Code plugin) |
 | `npm run icons` | Regenerates the 16, 48 and 128 px icons and the 512 px icon of the Claude Code plugin from `scripts/icon.svg` |
 | `npm run build:skill` | Builds the check file of the Claude Code plugin: `plugin/plain-a11y/skills/check-accessibility/scripts/plain-a11y-check.js` |
 | `npm run dev` | Development build with reload |

@@ -25,6 +25,7 @@ What you get:
 - Three separate groups: issues, items that need a manual review, and optional AAA recommendations.
 - A Markdown report with checkboxes in one click: paste it into a ticket. Or save the result as a CSV or JSON file, or copy one finding as a ticket of its own.
 - A short list of what to check by hand, such as the keyboard, zoom and captions, with how to do it and who should. Tick items off as you go.
+- A “Learn more” link on every problem. It opens the rule on our website in a new tab, only when you press it.
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
