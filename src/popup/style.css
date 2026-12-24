@@ -204,3 +204,13 @@ button.secondary[aria-pressed='true'] {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* The link to the rule on the website, next to the buttons (TASK-48). */
+.learn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--accent);
+  font-weight: 600;
+}

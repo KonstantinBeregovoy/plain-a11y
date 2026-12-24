@@ -53796,10 +53796,10 @@
 	/**
 	* Our own AAA checks (TASK-41). `axe.configure` adds them switched on, so the run options
 	* leave them out. They fail instead of asking for a review, because the unclear results of
-	* AAA rules are dropped.
+	* AAA rules are dropped (except `UNCLEAR_AAA_RULES` in `src/report/violations.ts`).
 	*/
 	var OWN_AAA_RULE_IDS = ["plain-motion-reduced", "plain-motion-styles-unreadable"];
-	/** Every rule whose failures go to the “AAA recommendations” block. */
+	/** Every rule whose findings go to the “AAA recommendations” block. */
 	var AAA_BLOCK_RULE_IDS = [...AAA_RULE_IDS, ...OWN_AAA_RULE_IDS];
 	/**
 	* Options for every axe run.
@@ -55761,6 +55761,25 @@
 	* is named "Find" is not. Their violations go to the manual review, not to the issues.
 	*/
 	var REVIEW_ONLY_RULES = ["label-content-name-mismatch"];
+	/**
+	* AAA rules that axe never fails and only marks as unclear, but whose finding is a plain fact worth
+	* showing (TASK-48): two links with the same text do go to different addresses, and only whether both
+	* pages serve the same purpose is left to a person. Their unclear results go to the AAA block. The
+	* unclear results of the other AAA rules stay out: enhanced contrast alone gives dozens on many pages.
+	*/
+	var UNCLEAR_AAA_RULES = ["identical-links-same-purpose"];
+	/**
+	* For each group of links with the same text axe gives the first link and names the others as related
+	* elements. Here every link of a group becomes an element of the finding, group by group, so that
+	* all of them are counted, outlined on the page and listed in a ticket.
+	*/
+	function withRelatedNodes(nodes) {
+		return nodes.flatMap((node) => [node, ...[
+			...node.any ?? [],
+			...node.all ?? [],
+			...node.none ?? []
+		].flatMap((check) => check.relatedNodes ?? [])]);
+	}
 	/** The same rule can be in two lists of one axe run: one item per rule, the elements added up. */
 	function mergeById(list) {
 		const merged = /* @__PURE__ */ new Map();
@@ -55778,8 +55797,9 @@
 	/**
 	* Splits an axe result. AAA rules are optional recommendations, so their
 	* violations go to `aaa`, and neither their violations nor their unclear cases
-	* end up in the main list or in the manual-review list. Violations of the
-	* review-only rules go to the manual-review list.
+	* end up in the main list or in the manual-review list. Their unclear cases are
+	* dropped, except those of `UNCLEAR_AAA_RULES`, which go to `aaa` too. Violations
+	* of the review-only rules go to the manual-review list.
 	*/
 	function buildCheckResult(results, aaaRuleIds) {
 		const isAaa = (rule) => aaaRuleIds.includes(rule.id);
@@ -55792,7 +55812,10 @@
 				...item,
 				impact: "unknown"
 			}))]),
-			aaa: toViolationItems(results.violations.filter(isAaa))
+			aaa: toViolationItems([...results.violations.filter(isAaa), ...results.incomplete.filter((rule) => isAaa(rule) && UNCLEAR_AAA_RULES.includes(rule.id)).map((rule) => ({
+				...rule,
+				nodes: withRelatedNodes(rule.nodes)
+			}))])
 		};
 	}
 	var byId = new Map([
@@ -55800,7 +55823,7 @@
 			id: "color-contrast",
 			title: "Text is hard to read against its background",
 			whoIsAffected: "People with low vision, and anyone reading a screen in bright light.",
-			howToFix: "Make the text darker or the background lighter until the text is easy to read, and keep the same hue so the color stays recognizable. Check the color pair with any contrast checker.",
+			howToFix: "Make the text and its background differ more in lightness, until any contrast checker shows at least 4.5:1, or 3:1 for large text. Keep the same hue so that the color stays recognizable.",
 			role: "design"
 		},
 		{
@@ -55813,7 +55836,7 @@
 		{
 			id: "label",
 			title: "Form field has no label",
-			whoIsAffected: "Blind people and people who use voice control or a keyboard: they cannot tell what to enter.",
+			whoIsAffected: "Blind people and people who use voice control: they cannot tell what to enter.",
 			howToFix: "Attach a visible label to the field instead of relying on placeholder text alone. The label should stay in place while someone types.",
 			role: "code"
 		},
@@ -56024,7 +56047,7 @@
 			id: "aria-valid-attr-value",
 			title: "Accessibility setting has an invalid value",
 			whoIsAffected: "Screen reader users: the setting is ignored, so the element may be described wrongly.",
-			howToFix: "Ask developers to correct the value, for example a reference to an element that does not exist on the page.",
+			howToFix: "Ask developers to correct the value. It may be misspelled, or point to an element that does not exist on the page.",
 			role: "code"
 		},
 		{
@@ -56185,7 +56208,7 @@
 			id: "frame-tested",
 			title: "Content of an embedded frame was not checked",
 			whoIsAffected: "Everyone who relies on that content: problems inside the frame stay unseen.",
-			howToFix: "Check the framed page separately, or ask developers to let the check run inside the frame.",
+			howToFix: "Open the framed page in its own tab and check it there. Plain A11y does not look inside embedded frames.",
 			role: "code"
 		},
 		{
@@ -56220,7 +56243,7 @@
 			id: "image-redundant-alt",
 			title: "Image description repeats the text next to it",
 			whoIsAffected: "Screen reader users, who hear the same words twice.",
-			howToFix: "Shorten or remove the image description if it only repeats the text beside it. Keep it only when it adds something new.",
+			howToFix: "Leave the image description empty (an empty “alt”) if it only repeats the text beside it, but do not delete the attribute. Write a description only when it adds something new.",
 			role: "content"
 		},
 		{
@@ -56262,7 +56285,7 @@
 			id: "video-caption",
 			title: "Video has no captions",
 			whoIsAffected: "Deaf and hard-of-hearing people, and anyone watching without sound.",
-			howToFix: "Add captions that include speech and important sounds. Most video platforms can add them to the file.",
+			howToFix: "Add captions that include speech and important sounds. If a video platform makes them automatically, read them through and correct the mistakes.",
 			role: "content"
 		},
 		{
@@ -56344,7 +56367,7 @@
 		},
 		{
 			id: "td-headers-attr",
-			title: "Table cell points to a header that does not exist",
+			title: "Table cell points to something that is not a header of its table",
 			whoIsAffected: "Screen reader users: the cell is read without its header.",
 			howToFix: "Ask developers to point each cell only to header cells that are in the same table.",
 			role: "code"
@@ -56372,7 +56395,7 @@
 		},
 		{
 			id: "valid-lang",
-			title: "Language of a text part is invalid",
+			title: "Language code of a part of the text is invalid",
 			whoIsAffected: "Blind people: a screen reader may read that part with the wrong pronunciation.",
 			howToFix: "Ask developers to use a valid language code, such as “fr” for French, on that part of the page.",
 			role: "code"
@@ -56414,9 +56437,9 @@
 		},
 		{
 			id: "meta-viewport",
-			title: "Zooming is disabled",
+			title: "Zooming is disabled or limited",
 			whoIsAffected: "People with low vision, who need to enlarge the page on a phone or tablet.",
-			howToFix: "Ask developers to remove the settings that block pinch zoom from the page.",
+			howToFix: "Ask developers to remove the settings that block or limit zooming from the page.",
 			role: "code"
 		},
 		{
@@ -56437,14 +56460,14 @@
 			id: "color-contrast-enhanced",
 			title: "Text contrast is below the enhanced level",
 			whoIsAffected: "People with low vision, and anyone reading in poor conditions.",
-			howToFix: "Make the text darker or the background lighter for easier reading. This is an optional recommendation, not a requirement at the standard level.",
+			howToFix: "Make the text and its background differ more in lightness, until any contrast checker shows at least 7:1, or 4.5:1 for large text. This is an optional recommendation, not a requirement at the standard level.",
 			role: "design"
 		},
 		{
 			id: "identical-links-same-purpose",
-			title: "Links with the same text lead to different places",
+			title: "Links with the same text go to different addresses",
 			whoIsAffected: "Screen reader users, who hear a list of links out of context and cannot tell them apart.",
-			howToFix: "Give links that go to different places different text, for example “Read the pricing page” and “Read the careers page”.",
+			howToFix: "Check whether these pages serve the same purpose. If they do not, give each link its own text, for example “Read about pricing” and “Read about careers” instead of “Read more” twice.",
 			role: "content"
 		},
 		{
@@ -56484,7 +56507,7 @@
 		},
 		{
 			id: "plain-placeholder-label",
-			title: "Field is labelled only by the hint text inside it",
+			title: "Field is labeled only by the hint text inside it",
 			whoIsAffected: "People with memory or attention difficulties and people with low vision: the hint disappears as soon as they type, and it is often too pale to read.",
 			howToFix: "Put a visible label next to the field that stays there while people type. Use the text inside the field only for an example, if at all.",
 			role: "design"
@@ -56734,8 +56757,8 @@
 		const flat = html.replace(/\s+/g, " ").trim();
 		return flat.length <= 300 ? flat : `${flat.slice(0, 299)}…`;
 	}
-	function markup(rules, id) {
-		return rules.filter((rule) => rule.id === id).flatMap((rule) => rule.nodes.map((node) => node.html)).slice(0, 10).map(cutHtml);
+	function markup(rules, id, related = false) {
+		return rules.filter((rule) => rule.id === id).flatMap((rule) => related ? withRelatedNodes(rule.nodes) : rule.nodes).map((node) => node.html).slice(0, 10).map(cutHtml);
 	}
 	/**
 	* The lists as the extension shows them, in the shape of its JSON export, with markup added.
@@ -56759,7 +56782,10 @@
 			...data,
 			issues: withHtml(data.issues, (id) => markup(raw.violations, id)),
 			review: withHtml(data.review, (id) => [...markup(raw.incomplete, id), ...REVIEW_ONLY_RULES.includes(id) ? markup(raw.violations, id) : []].slice(0, 10)),
-			aaa: withHtml(data.aaa, (id) => input.aaaRuleIds.includes(id) ? markup(raw.violations, id) : [])
+			aaa: withHtml(data.aaa, (id) => {
+				if (!input.aaaRuleIds.includes(id)) return [];
+				return UNCLEAR_AAA_RULES.includes(id) ? markup(raw.incomplete, id, true) : markup(raw.violations, id);
+			})
 		};
 	}
 	// src/skill/entry.ts

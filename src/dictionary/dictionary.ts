@@ -24,7 +24,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'People with low vision, and anyone reading a screen in bright light.',
     howToFix:
-      'Make the text darker or the background lighter until the text is easy to read, and keep the same hue so the color stays recognizable. Check the color pair with any contrast checker.',
+      'Make the text and its background differ more in lightness, until any contrast checker shows at least 4.5:1, or 3:1 for large text. Keep the same hue so that the color stays recognizable.',
     role: 'design',
   },
   {
@@ -40,7 +40,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     id: 'label',
     title: 'Form field has no label',
     whoIsAffected:
-      'Blind people and people who use voice control or a keyboard: they cannot tell what to enter.',
+      'Blind people and people who use voice control: they cannot tell what to enter.',
     howToFix:
       'Attach a visible label to the field instead of relying on placeholder text alone. The label should stay in place while someone types.',
     role: 'code',
@@ -312,7 +312,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Screen reader users: the setting is ignored, so the element may be described wrongly.',
     howToFix:
-      'Ask developers to correct the value, for example a reference to an element that does not exist on the page.',
+      'Ask developers to correct the value. It may be misspelled, or point to an element that does not exist on the page.',
     role: 'code',
   },
   {
@@ -519,7 +519,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Everyone who relies on that content: problems inside the frame stay unseen.',
     howToFix:
-      'Check the framed page separately, or ask developers to let the check run inside the frame.',
+      'Open the framed page in its own tab and check it there. Plain A11y does not look inside embedded frames.',
     role: 'code',
   },
   {
@@ -564,7 +564,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Screen reader users, who hear the same words twice.',
     howToFix:
-      'Shorten or remove the image description if it only repeats the text beside it. Keep it only when it adds something new.',
+      'Leave the image description empty (an empty “alt”) if it only repeats the text beside it, but do not delete the attribute. Write a description only when it adds something new.',
     role: 'content',
   },
   {
@@ -618,7 +618,7 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'Deaf and hard-of-hearing people, and anyone watching without sound.',
     howToFix:
-      'Add captions that include speech and important sounds. Most video platforms can add them to the file.',
+      'Add captions that include speech and important sounds. If a video platform makes them automatically, read them through and correct the mistakes.',
     role: 'content',
   },
   {
@@ -722,7 +722,7 @@ export const dictionary: readonly DictionaryEntry[] = [
   },
   {
     id: 'td-headers-attr',
-    title: 'Table cell points to a header that does not exist',
+    title: 'Table cell points to something that is not a header of its table',
     whoIsAffected:
       'Screen reader users: the cell is read without its header.',
     howToFix:
@@ -758,7 +758,7 @@ export const dictionary: readonly DictionaryEntry[] = [
   },
   {
     id: 'valid-lang',
-    title: 'Language of a text part is invalid',
+    title: 'Language code of a part of the text is invalid',
     whoIsAffected:
       'Blind people: a screen reader may read that part with the wrong pronunciation.',
     howToFix:
@@ -812,11 +812,11 @@ export const dictionary: readonly DictionaryEntry[] = [
   },
   {
     id: 'meta-viewport',
-    title: 'Zooming is disabled',
+    title: 'Zooming is disabled or limited',
     whoIsAffected:
       'People with low vision, who need to enlarge the page on a phone or tablet.',
     howToFix:
-      'Ask developers to remove the settings that block pinch zoom from the page.',
+      'Ask developers to remove the settings that block or limit zooming from the page.',
     role: 'code',
   },
   {
@@ -843,16 +843,16 @@ export const dictionary: readonly DictionaryEntry[] = [
     whoIsAffected:
       'People with low vision, and anyone reading in poor conditions.',
     howToFix:
-      'Make the text darker or the background lighter for easier reading. This is an optional recommendation, not a requirement at the standard level.',
+      'Make the text and its background differ more in lightness, until any contrast checker shows at least 7:1, or 4.5:1 for large text. This is an optional recommendation, not a requirement at the standard level.',
     role: 'design',
   },
   {
     id: 'identical-links-same-purpose',
-    title: 'Links with the same text lead to different places',
+    title: 'Links with the same text go to different addresses',
     whoIsAffected:
       'Screen reader users, who hear a list of links out of context and cannot tell them apart.',
     howToFix:
-      'Give links that go to different places different text, for example “Read the pricing page” and “Read the careers page”.',
+      'Check whether these pages serve the same purpose. If they do not, give each link its own text, for example “Read about pricing” and “Read about careers” instead of “Read more” twice.',
     role: 'content',
   },
   {
@@ -903,7 +903,7 @@ export const dictionary: readonly DictionaryEntry[] = [
   },
   {
     id: 'plain-placeholder-label',
-    title: 'Field is labelled only by the hint text inside it',
+    title: 'Field is labeled only by the hint text inside it',
     whoIsAffected:
       'People with memory or attention difficulties and people with low vision: the hint disappears as soon as they type, and it is often too pale to read.',
     howToFix:
@@ -1033,4 +1033,15 @@ export function describeRule(id: string, axeHelp: string): RuleDescription {
     howToFix: null,
     role: 'code',
   };
+}
+
+/** The page of the website with every rule. Each rule has its own place on it, by its id. */
+export const RULES_PAGE = 'https://a11y-ext.bereg.dev/rules';
+
+/**
+ * The address of a rule on the website, for the “Learn more” link. Null for a rule outside the
+ * dictionary (for example after an axe-core update): the page does not have it.
+ */
+export function rulePageUrl(id: string): string | null {
+  return byId.has(id) ? `${RULES_PAGE}#${id}` : null;
 }

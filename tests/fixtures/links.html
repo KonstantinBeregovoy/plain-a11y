@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Links with the same text</title>
+  </head>
+  <body>
+    <main>
+      <h1>Links with the same text</h1>
+
+      <!-- identical-links-same-purpose: three links, one text, three addresses. -->
+      <p><a id="pricing" href="/pricing">Read more</a></p>
+      <p><a id="careers" href="/careers">Read more</a></p>
+      <p><a id="news" href="/news">Read more</a></p>
+
+      <!-- identical-links-same-purpose: a second text of its own, two addresses. -->
+      <p><a id="more-next" href="/next">More</a></p>
+      <p><a id="more-last" href="/last">More</a></p>
+
+      <!-- Passes: the same text and the same address. -->
+      <p><a href="/contact">Contact us</a></p>
+      <p><a href="/contact">Contact us</a></p>
+
+      <!-- Passes: every link has its own text. -->
+      <p><a href="/shipping">Read about shipping</a></p>
+      <p><a href="/returns">Read about returns</a></p>
+    </main>
+  </body>
+</html>

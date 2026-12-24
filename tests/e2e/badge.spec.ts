@@ -45,10 +45,10 @@ test.describe('the toolbar badge', () => {
     const popup = await tools.popup();
     const result = await tools.check(page, popup);
     expect(result.items.map((item) => item.id).sort()).toEqual(['image-alt', 'meta-refresh']);
-    expect(result.aaa).toHaveLength(1);
+    expect(result.aaa).toHaveLength(2);
     expect(await tools.badge(page.url())).toEqual({
       text: '2',
-      title: 'Plain A11y: 2 issues, 1 AAA recommendation in the last check',
+      title: 'Plain A11y: 2 issues, 3 AAA recommendations in the last check',
     });
   });
 

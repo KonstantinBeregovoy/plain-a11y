@@ -1,15 +1,26 @@
 import { toExportData, type ExportData, type ExportFinding } from '../report/toJson';
-import { REVIEW_ONLY_RULES, type CheckResult } from '../report/violations';
+import {
+  REVIEW_ONLY_RULES,
+  UNCLEAR_AAA_RULES,
+  withRelatedNodes,
+  type CheckResult,
+  type WithRelated,
+} from '../report/violations';
 
 /** The elements whose markup goes into the result, per finding. */
 export const HTML_LIMIT = 10;
 /** The longest markup of one element, in characters. */
 export const HTML_LENGTH = 300;
 
+/** The markup of an element, and of the elements its checks point to. */
+export interface RawNode extends WithRelated<{ html: string }> {
+  html: string;
+}
+
 /** The parts of an axe rule result the markup is read from. */
 export interface RawRule {
   id: string;
-  nodes: readonly { html: string }[];
+  nodes: readonly RawNode[];
 }
 
 export interface RawResults {
@@ -47,10 +58,13 @@ export function cutHtml(html: string): string {
   return flat.length <= HTML_LENGTH ? flat : `${flat.slice(0, HTML_LENGTH - 1)}…`;
 }
 
-function markup(rules: readonly RawRule[], id: string): string[] {
+function markup(rules: readonly RawRule[], id: string, related = false): string[] {
   return rules
     .filter((rule) => rule.id === id)
-    .flatMap((rule) => rule.nodes.map((node) => node.html))
+    .flatMap((rule): readonly { html: string }[] =>
+      related ? withRelatedNodes<{ html: string }>(rule.nodes) : rule.nodes,
+    )
+    .map((node) => node.html)
     .slice(0, HTML_LIMIT)
     .map(cutHtml);
 }
@@ -78,8 +92,9 @@ export function skillResult(input: SkillInput): SkillPageResult {
       ...markup(raw.incomplete, id),
       ...(REVIEW_ONLY_RULES.includes(id) ? markup(raw.violations, id) : []),
     ].slice(0, HTML_LIMIT)),
-    aaa: withHtml(data.aaa, (id) =>
-      input.aaaRuleIds.includes(id) ? markup(raw.violations, id) : [],
-    ),
+    aaa: withHtml(data.aaa, (id) => {
+      if (!input.aaaRuleIds.includes(id)) return [];
+      return UNCLEAR_AAA_RULES.includes(id) ? markup(raw.incomplete, id, true) : markup(raw.violations, id);
+    }),
   };
 }

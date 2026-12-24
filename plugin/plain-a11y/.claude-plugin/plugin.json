@@ -1,7 +1,7 @@
 {
   "name": "plain-a11y",
   "displayName": "Plain A11y",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check a page of your project for accessibility problems with the checks of the Plain A11y browser extension (axe-core plus own checks, explained in plain language), fix them in the code and check again.",
   "author": {
     "name": "Konstantin Beregovoy",
