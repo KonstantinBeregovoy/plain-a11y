@@ -1,6 +1,6 @@
 # Plain A11y privacy policy
 
-Last updated: 18 December 2026.
+Last updated: 25 December 2026.
 
 ## In short
 
@@ -18,6 +18,7 @@ This policy covers both versions: Plain A11y for Chrome (Chrome Web Store) and P
 - **Number on the icon.** After a check, the extension shows on its icon for that tab the number of elements with issues, or a yellow mark when there are no issues but there are items for a manual review or AAA recommendations. This is kept by the browser for that tab only, until the tab loads another page or is closed. The extension does not save it and does not send it anywhere. When nothing is found, the icon shows nothing.
 - **Clipboard.** The extension writes to the clipboard only when you press “Copy report” (the report) or “Copy as ticket” (one finding). It cannot read the clipboard.
 - **Saved files.** “Save as CSV” and “Save as JSON” make a file with the report in the browser and save it to your device, like any download. The file is not sent anywhere, and the extension does not keep a copy.
+- **“Learn more” links.** Every finding has a link to the description of its rule on the website of the extension, a11y-ext.bereg.dev. Nothing is loaded until you press it; then your browser opens the website in a new tab, like any link. The link carries only the name of the rule, after the `#` sign, a part of the address that browsers do not send to the server. It carries nothing about the page you checked or its result. What the website itself does is described under “This website” in the policy on the website.
 - **Settings.** Only two choices are saved: the selected role filter (“All”, “Design”, “Content” or “Code”) and whether the “AAA recommendations” block is shown or hidden. They are stored locally in the browser (`storage.local`) and never leave your device.
 
 ## What the extension does not have

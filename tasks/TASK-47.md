@@ -59,5 +59,7 @@ None before the start. Choices made in the plan, which the owner can change: the
 5. **Checks.** Plain A11y 0.2.6 on all 8 pages of the site at 1280, 375 and 320 pixels: 0 issues, no sideways scroll; `/rules` has nothing to review either, also with every list of the contents open. By keyboard: every stop has the 3 px outline, the lists open with Enter, a link to a rule moves to it. Changing a text in `data/rules.json` fails two tests. The accessibility statement has the new numbers for every page.
 
 ## Questions for the owner after stage 1
+Both are answered in `tasks/TASK-48.md`: the findings are shown in the AAA block, and 0.2.5 is dated 18 December 2026.
+
 1. `identical-links-same-purpose` (AAA) never shows anything in the extension: axe only asks for a review for it, and the unclear results of AAA rules are dropped (noted in `tasks/TASK-15.md`). The page lists it under “AAA recommendations”, like the home page does. Show its findings in the AAA block, or take the rule out? Both change the extension, so nothing was changed here.
 2. `CHANGELOG.md` and the changelog page still say “under review” for 0.2.5, but the version is public on addons.mozilla.org. Which date should it get?

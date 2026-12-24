@@ -8,7 +8,8 @@ A Chrome extension (Manifest V3) that checks the open page for accessibility pro
 - who it affects;
 - how to fix it;
 - the role to hand the task to: design, content or code;
-- the severity: critical, serious or minor.
+- the severity: critical, serious or minor;
+- a link to the rule on the website, which opens in a new tab and only when pressed (stage 48).
 
 ## Stack (do not change without a request)
 - Chrome, Manifest V3
