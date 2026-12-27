@@ -61,6 +61,8 @@ Checked again on 18 December 2026, in Firefox Developer Edition 163.0, the same 
 
 Checked again on 25 December 2026, in Firefox Developer Edition 163.0, the same way, for release 0.2.7 (`tasks/TASK-48.md`): all 19 fixture pages give the same issues, review items and AAA items, with the same elements, as in Chromium. “Learn more” opens the rule on the website in a new tab. The popup was open as an extension page in a tab, so a person should press the link once in the real popup.
 
+Checked again on 27 December 2026, in Firefox Developer Edition 163.0, the same way, for release 0.2.8 (`tasks/TASK-49.md`): all 20 fixture pages give the same issues, review items and AAA items, with the same elements, as in Chromium. With own colors on (`browser.display.document_color_use` = 2) every focus sign found on `forced-colors.html` is really gone, and the exceptions stay.
+
 Found only in Firefox and fixed in this stage: for `history.pushState` and a change of the `#fragment` Firefox sends `tabs.onUpdated` with status `complete` and a new `url`, not status `loading` as Chrome does. Without the fix the kept result and the badge stayed after such a change (single-page sites). `startsNewPage` in `src/background/lastResult.ts` now treats both as a new page.
 
 Not checked, so a person should do it before sending the package:

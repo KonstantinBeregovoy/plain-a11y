@@ -29,7 +29,7 @@ What you get:
 
 Privacy: the check runs entirely in your browser. The extension collects nothing, sends nothing and loads nothing from the network. It asks only for the activeTab, scripting and storage permissions, with no access to all sites.
 
-Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, keyboard focus that a page hides, keyboard focus that gets lost when the element you were on disappears (watched from the first check until the page is reloaded), a button or link named only by the title inside its icon, a form field labelled only by the hint text inside it, a password field that password managers cannot fill or that does not allow pasting, an error message that is not connected to its field, a form field that is hard to tell apart from the page, or endless motion that ignores the reduced motion setting. Our own checks only ever ask for a manual review, or give an AAA recommendation.
+Important: automated checking finds only part of the accessibility problems. It does not judge the meaning of texts, how understandable forms are or how the keyboard flow works, so it does not replace checking by a person. If no problems are found, that does not mean the page is accessible. The check itself is performed by the axe-core engine, plus a few checks of our own for what axe does not look at, such as a text cursor that a page makes hard to see, keyboard focus that a page hides, keyboard focus that gets lost when the element you were on disappears (watched from the first check until the page is reloaded), a button or link named only by the title inside its icon, a form field labelled only by the hint text inside it, a password field that password managers cannot fill or that does not allow pasting, an error message that is not connected to its field, a form field that is hard to tell apart from the page, keyboard focus or a field edge that disappears in a contrast theme, or endless motion that ignores the reduced motion setting. Our own checks only ever ask for a manual review, or give an AAA recommendation.
 
 The interface and the dictionary are in English only for now.
 
@@ -50,12 +50,13 @@ The interface and the dictionary are in English only for now.
 
 Shown on the add-on page. Replace them with each new version: a short version of the newest entry in `CHANGELOG.md`, the same as on the website page `/changelog`.
 
-Version 0.2.7:
+Version 0.2.8:
 
 ```
-- “Learn more” on every problem: a link that opens the rule on our website in a new tab. Nothing is loaded until you press it.
-- Links with the same text that go to different addresses, such as several “Read more” links, are shown as an AAA recommendation.
-- Clearer advice in twelve rules: for text contrast it now names the numbers to reach.
+- New check: keyboard focus that disappears in a contrast theme of Windows or with your own colors in Firefox, because it is drawn only with a shadow or a color.
+- New check: form fields that lose their edge there.
+- Both go to the manual review, with a simple way to fix them.
+- “Check by hand” has a tenth item: how to look at your page in forced colors.
 ```
 
 ## Notes for the reviewer (paste into the form)

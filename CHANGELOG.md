@@ -4,6 +4,22 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## 0.2.8 - under review
+
+### Added
+- A check for keyboard focus that disappears in a contrast theme of Windows or with own colors in Firefox (forced colors). There the browser removes shadows and gradients and replaces colors, so a focus ring drawn only with `box-shadow`, a background or a border color is gone. An outline that is transparent on focus is enough to fix it. Rules inside `@media (forced-colors: active)` and `forced-color-adjust: none` are taken into account. It goes to “Needs manual review” (`tasks/TASK-49.md`).
+- A check for form fields whose edge disappears there: a text field, text area or select that is visible only through its background or a shadow, without a border or an outline on the field or close around it. It goes to “Needs manual review” (`tasks/TASK-49.md`).
+- “Check by hand” has a tenth item: turn forced colors on in Chrome DevTools and see whether focus, the selected tab, switches and icons are still visible (`tasks/TASK-49.md`).
+
+No WCAG criterion is about forced colors, and the extension says so.
+
+### Privacy
+- No change: the same three permissions, nothing is sent anywhere. The new checks read the style sheets the page already has.
+
+### Internal
+- The browser tests turn forced colors on and compare pictures, to prove that what is found really disappears and the exceptions stay.
+- The Claude Code plugin has the same checks, version 0.1.2.
+
 ## 0.2.7 - 2026-12-27
 
 ### Added

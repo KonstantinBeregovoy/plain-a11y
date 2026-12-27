@@ -86,13 +86,14 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
    - ~~A manual checklist for what automation cannot check~~: done in stage 45 (`tasks/TASK-45.md`); the owner chose `storage.session` on 18 December 2026.
 3. **A Claude Code skill with the same checks.** Stage 46, started on 21 December 2026 at the owner's request: a plugin in `plugin/plain-a11y` that runs the checks of the extension on a page under development, installable from this repository and to be submitted to the Anthropic plugin directory by the owner (`tasks/TASK-46.md`). It is a first base for the “Check in CI” idea in the backlog.
 4. **Release 0.2.7: links to the rules.** Stage 48, done on 25 December 2026 (`tasks/TASK-48.md`): “Learn more” on every finding, links with the same text in the AAA block, twelve corrected rule texts.
-5. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
+5. **Release 0.2.8: forced colors.** Stage 49, done on 27 December 2026 (`tasks/TASK-49.md`): focus signs and field edges that disappear in a contrast theme, and a tenth item of “Check by hand”.
+6. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
 
 ## Website (plain-a11y-site)
 
 1. **Done on 13 December 2026:** #18 (the laws page `/laws`, the accessibility statement `/accessibility`, the first check in four steps), #19 (the site on Bereg DS 1.6.0: a shorter menu, the grid in the side margins, rem sizes, “The same problem, two reports”, WCAG coverage) and #20 (site checks in GitHub Actions) are merged. With release 0.2.5: the changelog page and the WCAG coverage get the new checks. With release 0.2.6 the same, in a pull request next to the one of the extension.
 2. **After Bereg DS draws the corner ticks of cards and the line under section heads without large pseudo-elements** (a task given in the Bereg DS chat on 13 December 2026): `npm install --save-dev --save-exact bereg-ds@<version>`, `npm run ds`, `npm test`, check the home page with Plain A11y (expected: 0 texts to review instead of 50, 45 on a phone) and update the accessibility statement.
-3. **A page with every rule** (stage 47, `tasks/TASK-47.md`). Stage 1, done on 23 December 2026: one page, `/rules`, with all 110 rules grouped by WCAG principle, made by a script from the dictionary, each rule with its own link (`/rules#image-alt`). It replaces the idea of a page for every rule: 110 pages of about 40 words each would help nobody. Stage 2, a separate decision of the owner: pages of their own for the 16 own checks first, then for the 10 most common problems.
+3. **A page with every rule** (stage 47, `tasks/TASK-47.md`). Stage 1, done on 23 December 2026: one page, `/rules`, with every rule (110 then, 112 from 0.2.8) grouped by WCAG principle, made by a script from the dictionary, each rule with its own link (`/rules#image-alt`). It replaces the idea of a page for every rule: 110 pages of about 40 words each would help nobody. Stage 2, a separate decision of the owner: pages of their own for the 16 own checks first, then for the 10 most common problems.
 4. **A public test page with planted problems and an answer key**, made from the fixture pages, so that anyone can see what the extension finds (idea).
 5. The accessibility statement is dated: run the check again and update the table when a page changes.
 
@@ -138,6 +139,7 @@ A row is added here with each own check that reads a CSS property which is not y
 | `caret-color` | `plain-caret-hidden`, `plain-caret-contrast` | Read in all browsers we support. No change needed. |
 | `caret-animation` | not read since stage 35 | Not Baseline. `plain-caret-animation` now reads the running animations of a field (`getAnimations()`), which every browser we support has, so it works in Firefox too. `manual` alone only stops the blinking and is not reported. |
 | `caret-shape` | not checked yet | Not Baseline. The source article says Chromium behind a flag; Chromium 156 reads it. Recheck whether a `block` or `underscore` caret needs a check (its contrast against the covered text). |
+| `forced-color-adjust` | `plain-focus-forced-colors`, `plain-field-forced-colors` | Read in Chromium and Firefox (27 December 2026). No change needed. |
 
 ## Experimental axe rules: recheck later
 
