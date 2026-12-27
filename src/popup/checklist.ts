@@ -8,8 +8,8 @@ export interface ChecklistItem {
   /** How to check it, in plain words. */
   how: string;
   role: Role;
-  /** The WCAG success criteria it is about, for people who want the reference. */
-  wcag: string;
+  /** The WCAG success criteria it is about, for people who want the reference; null when there is none. */
+  wcag: string | null;
 }
 
 /**
@@ -79,6 +79,14 @@ export const CHECKLIST: readonly ChecklistItem[] = [
     how: 'Turn on the captions of each video and check that they match what is said. Audio alone needs a text version.',
     role: 'content',
     wcag: '1.2.1, 1.2.2',
+  },
+  {
+    id: 'forced-colors',
+    title: 'Nothing important disappears in a contrast theme',
+    how: 'In Chrome DevTools open the Rendering tab and set “Emulate CSS media feature forced-colors” to “forced-colors: active”. You should still see keyboard focus, the selected tab, whether each switch is on or off, and the icons.',
+    role: 'design',
+    // Contrast themes of the system are not the subject of any success criterion.
+    wcag: null,
   },
 ];
 
