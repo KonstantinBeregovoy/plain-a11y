@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { isTransparentColor, isZeroLength, type Declarations } from '../src/content/cssValues';
 import {
   drawsFocusSign,
   isFontService,
-  isTransparentColor,
-  isZeroLength,
   readFocusSelector,
   removesOutline,
   resolveNested,
   splitSelectorList,
-  type Declarations,
 } from '../src/content/focusStyle';
 
 /** Declared values of one rule, as `getPropertyValue` gives them: '' for what is not set. */

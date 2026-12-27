@@ -162,8 +162,9 @@ test.describe('the check, through the real path', () => {
     const popup = await tools.popup();
     const result = await tools.check(page, popup);
     expect(result.items).toEqual([]);
-    expect(ids(result.review)).toEqual(['plain-focus-outline-removed']);
-    expect(result.review[0]?.targets).toEqual([
+    const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
+    expect(Object.keys(targets).sort()).toEqual(['plain-focus-forced-colors', 'plain-focus-outline-removed']);
+    expect(targets['plain-focus-outline-removed']).toEqual([
       '#removed',
       '#zero',
       '#transparent',
@@ -176,6 +177,11 @@ test.describe('the check, through the real path', () => {
       '#media-on',
       ['#host', '#shadow-removed'],
     ]);
+    // Signs drawn only with a shadow, a background or a border color, which forced colors remove (TASK-49).
+    expect(targets['plain-focus-forced-colors']).toHaveLength(6);
+    expect(targets['plain-focus-forced-colors']).toEqual(
+      expect.arrayContaining(['#with-shadow', '#bordered', '#bg', '#utility', '#nest-sign', ['#host', '#shadow-ok']]),
+    );
   });
 
   test('says once that a style sheet from another address could not be read for the focus check (TASK-34)', async ({ tools }) => {

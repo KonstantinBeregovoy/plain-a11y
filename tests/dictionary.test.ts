@@ -148,6 +148,8 @@ describe('dictionary coverage by part', () => {
         'plain-caret-contrast:design',
         'plain-caret-hidden:design',
         'plain-field-border-contrast:design',
+        'plain-focus-forced-colors:design',
+        'plain-field-forced-colors:design',
         'plain-focus-outline-removed:design',
         'plain-focus-styles-unreadable:design',
         'plain-placeholder-hint:content',

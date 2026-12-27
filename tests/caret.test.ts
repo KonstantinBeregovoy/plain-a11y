@@ -207,7 +207,11 @@ describe('own rules for axe', () => {
       for (const check of [...(rule.all ?? []), ...(rule.any ?? []), ...(rule.none ?? [])]) {
         expect(typeof check === 'string' && checkIds.has(check), `${rule.id}: ${String(check)}`).toBe(true);
       }
-      expect(rule.metadata?.helpUrl, rule.id).toMatch(/^https:\/\/www\.w3\.org\/WAI\/WCAG22\/Understanding\//);
+      // No success criterion is about forced colors, so those rules link to what the mode does (TASK-49).
+      const help = rule.id.endsWith('-forced-colors')
+        ? /^https:\/\/developer\.mozilla\.org\/.*forced-colors$/
+        : /^https:\/\/www\.w3\.org\/WAI\/WCAG22\/Understanding\//;
+      expect(rule.metadata?.helpUrl, rule.id).toMatch(help);
     }
   });
 });

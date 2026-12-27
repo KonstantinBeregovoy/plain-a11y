@@ -54151,7 +54151,199 @@
 	function isCaretAlwaysHidden(caretColor, animations) {
 		return isCaretHidden(caretColor) && !animatesCaretColor(animations);
 	}
+	// src/content/cssValues.ts
+	/** Reading declared CSS values, for the checks that read style sheets (TASK-34, TASK-49). */
+	/** True for a length of zero: `0`, `0px`, `0.0em`. */
+	function isZeroLength(value) {
+		return /^[+-]?0*\.?0+([a-z]+)?$/i.test(value.trim());
+	}
+	/** True for a color that cannot be seen: `transparent`, or any color with an alpha of 0. */
+	function isTransparentColor(value) {
+		const text = value.trim().toLowerCase();
+		if (text === "transparent") return true;
+		const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/.exec(text)?.[1];
+		if (hex !== void 0) return hex.length === 4 ? hex.endsWith("0") : hex.endsWith("00");
+		const rgb = parseRgb(text);
+		if (rgb !== null) return rgb.a === 0;
+		return parseAlpha(text) === 0;
+	}
+	/** Declared values that draw nothing by themselves. */
+	var EMPTY_VALUES = /* @__PURE__ */ new Set([
+		"",
+		"none",
+		"initial",
+		"unset",
+		"inherit"
+	]);
+	/** True for a declared value that draws something: not empty, not none, not zero and not transparent. */
+	function drawsWith(value) {
+		const text = value.trim().toLowerCase();
+		return !EMPTY_VALUES.has(text) && !isZeroLength(text) && !isTransparentColor(text);
+	}
+	/** The sides of a box, as in `border-top-width`. */
+	var SIDES = [
+		"top",
+		"right",
+		"bottom",
+		"left",
+		"block-start",
+		"block-end",
+		"inline-start",
+		"inline-end"
+	];
+	// src/content/forcedColors.ts
+	/**
+	* What is left of a style in forced colors (TASK-49): contrast themes in Windows, or own colors
+	* in Firefox. The browser then removes box shadows and gradients and replaces the colors of
+	* texts, backgrounds, borders and outlines with a few system colors. So a line stays, and a
+	* transparent one even becomes visible, while a shadow or a tint is gone.
+	*
+	* Pure helpers on declared and computed values, so they can be tested without a browser.
+	* What they say was compared with Chromium 156 and Firefox 163 (`tests/e2e/forcedColors.spec.ts`).
+	*/
+	/** Conditions that are true and false on every screen, put in place of the forced colors ones. */
+	var ALWAYS = "(min-width: 0px)";
+	var NEVER = "(min-width: 1000000px)";
+	/** The same media query as it would answer with forced colors on; unchanged when it does not ask about them. */
+	function forcedMediaQuery(text) {
+		return text.replace(/\(\s*forced-colors\s*(?::\s*active\s*)?\)/gi, ALWAYS).replace(/\(\s*forced-colors\s*:\s*none\s*\)/gi, NEVER);
+	}
+	var SYSTEM_COLORS = /* @__PURE__ */ new Set([
+		"accentcolor",
+		"accentcolortext",
+		"activetext",
+		"buttonborder",
+		"buttonface",
+		"buttontext",
+		"canvas",
+		"canvastext",
+		"field",
+		"fieldtext",
+		"graytext",
+		"highlight",
+		"highlighttext",
+		"linktext",
+		"mark",
+		"marktext",
+		"selecteditem",
+		"selecteditemtext",
+		"visitedtext"
+	]);
+	/** True for a system color such as `Highlight`: forced colors leave it as the page wrote it. */
+	function isSystemColor(value) {
+		return SYSTEM_COLORS.has(value.trim().toLowerCase());
+	}
+	function hasVariable(value) {
+		return /var\(/i.test(value);
+	}
+	/** True for a declared line style that is drawn. */
+	function isLineStyle(value) {
+		const text = value.trim().toLowerCase();
+		return !EMPTY_VALUES.has(text) && text !== "hidden";
+	}
+	/** True when a rule draws an outline. Its color does not matter: a transparent one becomes visible. */
+	function drawsOutline(get) {
+		const width = get("outline-width");
+		return hasVariable(get("outline")) || isLineStyle(get("outline-style")) && (width === "" || !isZeroLength(width));
+	}
+	/**
+	* True when a rule takes the outline away in forced colors too: no style or no width. A style with
+	* a transparent color counts as well: written without a focus state, it is a line that is always
+	* there in forced colors, so it does not show focus. A transparent color alone does not count:
+	* the browser's own outline comes back in a system color.
+	*/
+	function removesForcedOutline(get) {
+		const style = get("outline-style").trim().toLowerCase();
+		const width = get("outline-width");
+		if (style === "none" || width !== "" && isZeroLength(width)) return true;
+		return isLineStyle(style) && isTransparentColor(get("outline-color"));
+	}
+	/** True when a rule switches forced colors off for an element. */
+	function optsOutOfForcedColors(get) {
+		return get("forced-color-adjust").trim().toLowerCase() === "none";
+	}
+	/** The border lines a rule draws or changes by width or style. A color alone is not a line. */
+	function borderLines(get) {
+		return SIDES.map((side) => ({
+			side,
+			width: get(`border-${side}-width`).trim().toLowerCase(),
+			style: get(`border-${side}-style`).trim().toLowerCase()
+		})).filter(({ width, style }) => (width !== "" || style !== "") && (width === "" || drawsWith(width)) && (style === "" || isLineStyle(style)));
+	}
+	/** Border shorthands that can set a width or a style; with `var()` their value is unknown. */
+	var BORDER_LINE_SHORTHANDS = [
+		"border",
+		"border-style",
+		"border-width",
+		"border-block",
+		"border-inline",
+		...SIDES.map((side) => `border-${side}`)
+	];
+	/**
+	* What is left in forced colors of the sign a focus rule draws:
+	* - `certain`: an outline (also a transparent one), an underline, an image, a system color, or a
+	*   shorthand with `var()` that may hold one of them;
+	* - border lines: they are a sign only where the border is different without focus;
+	* - null: nothing. A box shadow, a gradient, a background color and a border color are gone,
+	*   whatever a variable in them holds.
+	*/
+	function forcedFocusSign(get) {
+		if (drawsOutline(get)) return "certain";
+		if (drawsWith(get("text-decoration-line"))) return "certain";
+		if (/url\(|image\(|image-set\(|var\(/i.test(get("background-image"))) return "certain";
+		if (isSystemColor(get("background-color"))) return "certain";
+		if (SIDES.some((side) => isSystemColor(get(`border-${side}-color`)))) return "certain";
+		if ([
+			"background",
+			"text-decoration",
+			...BORDER_LINE_SHORTHANDS
+		].some((name) => hasVariable(get(name)))) return "certain";
+		const lines = borderLines(get);
+		return lines.length === 0 ? null : lines;
+	}
+	/** True when a rule draws a border or an outline, for the edge of a form field. */
+	function drawsForcedLine(get) {
+		return drawsOutline(get) || borderLines(get).length > 0 || BORDER_LINE_SHORTHANDS.some((name) => hasVariable(get(name)));
+	}
+	var NAMED_WIDTHS = {
+		thin: 1,
+		medium: 3,
+		thick: 5
+	};
+	/** A declared width in pixels, or null when it is in another unit. */
+	function widthInPixels(value) {
+		const named = NAMED_WIDTHS[value];
+		if (named !== void 0) return named;
+		return /^\d*\.?\d+px$/.test(value) ? Number.parseFloat(value) : null;
+	}
+	/**
+	* True when border lines of a focus rule make the border of an element different from what it
+	* is without focus: another width or style. The same line in another color is no change in
+	* forced colors. A width that cannot be compared counts as a change.
+	*/
+	function borderChanges(lines, current) {
+		return lines.some(({ side, width, style }) => {
+			const currentStyle = current(`border-${side}-style`);
+			if (style !== "" && style !== currentStyle) return true;
+			if (!isLineStyle(currentStyle)) return false;
+			if (width === "") return false;
+			const pixels = widthInPixels(width);
+			return pixels === null || Math.abs(pixels - Number.parseFloat(current(`border-${side}-width`))) >= .5;
+		});
+	}
 	// src/content/focusStyle.ts
+	/**
+	* The focus indicator check (TASK-34, option A). It reads the page's own style sheets and never
+	* moves focus. The first part works on selector text and declared values only, so it can be
+	* tested without a browser; the second part walks the style sheets of a document or a shadow root.
+	*
+	* What it does not do: work out the cascade (specificity, `@layer` order, `!important`), evaluate
+	* `@container` conditions, read style sheets of other addresses, or see a focus style that a
+	* script sets with a class. Every finding goes to the manual review.
+	*
+	* The same walk also collects what the style sheets say when forced colors are on (TASK-49),
+	* apart from what they say now, so that the first check does not change.
+	*/
 	var FOCUS_PSEUDO_CLASSES = /* @__PURE__ */ new Set([
 		"focus",
 		"focus-visible",
@@ -54336,20 +54528,6 @@
 			match
 		};
 	}
-	/** True for a length of zero: `0`, `0px`, `0.0em`. */
-	function isZeroLength(value) {
-		return /^[+-]?0*\.?0+([a-z]+)?$/i.test(value.trim());
-	}
-	/** True for a color that cannot be seen: `transparent`, or any color with an alpha of 0. */
-	function isTransparentColor(value) {
-		const text = value.trim().toLowerCase();
-		if (text === "transparent") return true;
-		const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/.exec(text)?.[1];
-		if (hex !== void 0) return hex.length === 4 ? hex.endsWith("0") : hex.endsWith("00");
-		const rgb = parseRgb(text);
-		if (rgb !== null) return rgb.a === 0;
-		return parseAlpha(text) === 0;
-	}
 	/** True when a rule takes the outline away: no style, no width, or a color that cannot be seen. */
 	function removesOutline(get) {
 		const style = get("outline-style").trim().toLowerCase();
@@ -54357,27 +54535,6 @@
 		const color = get("outline-color");
 		return style === "none" || width !== "" && isZeroLength(width) || color !== "" && isTransparentColor(color);
 	}
-	var EMPTY_VALUES = /* @__PURE__ */ new Set([
-		"",
-		"none",
-		"initial",
-		"unset",
-		"inherit"
-	]);
-	function drawsWith(value) {
-		const text = value.trim().toLowerCase();
-		return !EMPTY_VALUES.has(text) && !isZeroLength(text) && !isTransparentColor(text);
-	}
-	var SIDES = [
-		"top",
-		"right",
-		"bottom",
-		"left",
-		"block-start",
-		"block-end",
-		"inline-start",
-		"inline-end"
-	];
 	var SIGN_PROPERTIES = [
 		"box-shadow",
 		"background-color",
@@ -54425,11 +54582,25 @@
 			return false;
 		}
 	}
-	function mediaApplies$1(media) {
+	/** Narrows down when a rule applies by the media around it. Null when it never does. */
+	function withMedia(applies, media) {
 		const text = media?.mediaText ?? "";
-		return text === "" || window.matchMedia(text).matches;
+		if (text === "") return applies;
+		const now = window.matchMedia(text).matches;
+		const query = forcedMediaQuery(text);
+		const forced = query === text ? now : window.matchMedia(query).matches;
+		const result = {
+			...applies,
+			now: applies.now && now,
+			forced: applies.forced && forced
+		};
+		return result.now || result.forced ? result : null;
 	}
-	function addRule(styles, selector, get, certain) {
+	function addRule(styles, selector, get, applies) {
+		if (applies.now) addCurrentRule(styles, selector, get, applies.certain);
+		if (applies.forced) addForcedRule(styles.forced, selector, get, applies);
+	}
+	function addCurrentRule(styles, selector, get, certain) {
 		const removes = removesOutline(get);
 		const draws = drawsFocusSign(get);
 		if (!removes && !draws) return;
@@ -54439,47 +54610,85 @@
 			if (draws && (read.kind === "focus" || read.kind === "focus-nearby")) styles.signs.push(read.match);
 		}
 	}
+	function addForcedRule(forced, selector, get, applies) {
+		const removes = applies.certain && removesForcedOutline(get);
+		const sign = forcedFocusSign(get);
+		const optsOut = optsOutOfForcedColors(get);
+		const line = !applies.now && drawsForcedLine(get);
+		if (!removes && sign === null && !optsOut && !line) return;
+		for (const part of splitSelectorList(selector)) {
+			const { kind, match } = readFocusSelector(part);
+			if (kind === "skip") continue;
+			if (kind !== "focus-nearby") {
+				if (removes) forced.removals.push(match);
+				if (optsOut) forced.optOuts.push(match);
+			}
+			if (kind === "plain") {
+				if (line) forced.lines.push(match);
+			} else if (sign !== null) forced.kept.push({
+				match,
+				borders: kind === "focus" && sign !== "certain" ? sign : null
+			});
+		}
+	}
 	/**
-	* Walks a list of rules. `parent` is the selector of the style rule around nested rules;
-	* `certain` is false inside conditions that are not worked out, such as `@container`:
-	* there a rule may draw a sign, but it is never counted as taking the outline away.
+	* Walks a list of rules. `parent` is the selector of the style rule around nested rules.
+	* Where `applies.certain` is false a rule may draw a sign, but it is never counted as taking
+	* the outline away.
 	*/
-	function visitRules$1(styles, rules, parent, certain) {
+	function visitRules$1(styles, rules, parent, applies) {
 		for (const rule of Array.from(rules)) if (rule instanceof CSSStyleRule) {
 			const selector = parent === null ? rule.selectorText : resolveNested(rule.selectorText, parent);
-			addRule(styles, selector, (property) => rule.style.getPropertyValue(property), certain);
-			visitRules$1(styles, rule.cssRules, selector, certain);
+			addRule(styles, selector, (property) => rule.style.getPropertyValue(property), applies);
+			visitRules$1(styles, rule.cssRules, selector, applies);
 		} else if (typeof CSSNestedDeclarations !== "undefined" && rule instanceof CSSNestedDeclarations) {
-			if (parent !== null) addRule(styles, parent, (property) => rule.style.getPropertyValue(property), certain);
+			if (parent !== null) addRule(styles, parent, (property) => rule.style.getPropertyValue(property), applies);
 		} else if (rule instanceof CSSImportRule) {
-			if (mediaApplies$1(rule.media) && rule.styleSheet !== null) visitSheet$1(styles, rule.styleSheet);
+			const inside = withMedia(applies, rule.media);
+			if (inside !== null && rule.styleSheet !== null) visitSheet$1(styles, rule.styleSheet, inside);
 		} else if (rule instanceof CSSMediaRule) {
-			if (mediaApplies$1(rule.media)) visitRules$1(styles, rule.cssRules, parent, certain);
+			const inside = withMedia(applies, rule.media);
+			if (inside !== null) visitRules$1(styles, rule.cssRules, parent, inside);
 		} else if (rule instanceof CSSSupportsRule) {
-			if (CSS.supports(rule.conditionText)) visitRules$1(styles, rule.cssRules, parent, certain);
-		} else if (typeof CSSLayerBlockRule !== "undefined" && rule instanceof CSSLayerBlockRule) visitRules$1(styles, rule.cssRules, parent, certain);
+			if (CSS.supports(rule.conditionText)) visitRules$1(styles, rule.cssRules, parent, applies);
+		} else if (typeof CSSLayerBlockRule !== "undefined" && rule instanceof CSSLayerBlockRule) visitRules$1(styles, rule.cssRules, parent, applies);
 		else if (typeof CSSScopeRule !== "undefined" && rule instanceof CSSScopeRule || typeof CSSStartingStyleRule !== "undefined" && rule instanceof CSSStartingStyleRule) continue;
-		else if (rule instanceof CSSGroupingRule) visitRules$1(styles, rule.cssRules, parent, false);
+		else if (rule instanceof CSSGroupingRule) visitRules$1(styles, rule.cssRules, parent, {
+			...applies,
+			certain: false
+		});
 	}
-	function visitSheet$1(styles, sheet) {
-		if (sheet.disabled || !mediaApplies$1(sheet.media)) return;
+	function visitSheet$1(styles, sheet, around) {
+		if (sheet.disabled) return;
+		const applies = withMedia(around, sheet.media);
+		if (applies === null) return;
 		let rules;
 		try {
 			rules = sheet.cssRules;
 		} catch {
-			if (!isFontService(sheet.href)) styles.unreadable += 1;
+			if (applies.now && !isFontService(sheet.href)) styles.unreadable += 1;
 			return;
 		}
-		visitRules$1(styles, rules, null, true);
+		visitRules$1(styles, rules, null, applies);
 	}
 	/** Reads every style sheet of a document or a shadow root, also the adopted ones. */
 	function readFocusStyles(root) {
 		const styles = {
 			removals: [],
 			signs: [],
-			unreadable: 0
+			unreadable: 0,
+			forced: {
+				removals: [],
+				kept: [],
+				optOuts: [],
+				lines: []
+			}
 		};
-		for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) visitSheet$1(styles, sheet);
+		for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) visitSheet$1(styles, sheet, {
+			now: true,
+			forced: true,
+			certain: true
+		});
 		return styles;
 	}
 	function safeMatches(element, selector) {
@@ -54499,14 +54708,52 @@
 	function inlineDeclarations(element) {
 		return element instanceof HTMLElement || element instanceof SVGElement ? (property) => element.style.getPropertyValue(property) : null;
 	}
+	/** True when a focus rule applies to an element, or draws on an element inside it. */
+	function reaches(element, selector) {
+		return safeMatches(element, selector) || safeContains(element, selector);
+	}
+	function outlineRemoved(element, styles) {
+		const inline = inlineDeclarations(element);
+		return inline !== null && removesOutline(inline) || styles.removals.some((selector) => safeMatches(element, selector));
+	}
 	/**
 	* True when the page takes the outline away from an element in focus and no focus rule
 	* draws a sign instead, on the element, on its `::before` or `::after`, or on an element inside it.
 	*/
 	function focusSignMissing(element, styles) {
+		return outlineRemoved(element, styles) && !styles.signs.some((selector) => reaches(element, selector));
+	}
+	/** True when the page keeps its own colors on an element in forced colors, so nothing on it is lost. */
+	function keepsOwnColors(element, forced) {
+		if (window.getComputedStyle(element).getPropertyValue("forced-color-adjust") === "none") return true;
+		return forced.optOuts.some((selector) => {
+			try {
+				return element.closest(selector) !== null;
+			} catch {
+				return false;
+			}
+		});
+	}
+	/** True when a rule for forced colors only draws a border or an outline on an element. */
+	function hasForcedLine(element, forced) {
+		return forced.lines.some((selector) => safeMatches(element, selector));
+	}
+	/**
+	* True when an element shows keyboard focus now, but nothing of it is left in forced colors
+	* (TASK-49): the page takes the outline away and draws only what forced colors remove. An
+	* element without any sign belongs to `focusSignMissing`, so no element is in both.
+	*/
+	function focusSignLostInForcedColors(element, styles) {
+		const { forced } = styles;
+		if (!outlineRemoved(element, styles) || !styles.signs.some((selector) => reaches(element, selector))) return false;
 		const inline = inlineDeclarations(element);
-		if (!(inline !== null && removesOutline(inline) || styles.removals.some((selector) => safeMatches(element, selector)))) return false;
-		return !styles.signs.some((selector) => safeMatches(element, selector) || safeContains(element, selector));
+		if (!(inline !== null && removesForcedOutline(inline) || forced.removals.some((selector) => safeMatches(element, selector))) || keepsOwnColors(element, forced)) return false;
+		return !forced.kept.some(({ match, borders }) => {
+			if (!reaches(element, match)) return false;
+			if (borders === null || !safeMatches(element, match) || element.matches(":focus, :focus-within")) return true;
+			const computed = window.getComputedStyle(element);
+			return borderChanges(borders, (property) => computed.getPropertyValue(property));
+		});
 	}
 	/** Elements the browser makes focusable by themselves. */
 	var NATIVE_FOCUSABLE = "a[href], area[href], button, input, select, textarea, summary";
@@ -54858,6 +55105,14 @@
 	/** True for a line the browser draws: a style other than none and a width above 0. */
 	function isDrawn(line) {
 		return line.style !== "none" && line.style !== "hidden" && Number.parseFloat(line.width) > 0;
+	}
+	/**
+	* True when an element has a border or an outline, whatever its color: forced colors (TASK-49)
+	* draw such a line in a system color, also a transparent one. `auto` is the browser's own focus
+	* ring, not the edge of a field.
+	*/
+	function hasLine(look) {
+		return look.borders.some(isDrawn) || isDrawn(look.outline) && look.outline.style !== "auto";
 	}
 	/**
 	* Whether a field stands out from the background around it.
@@ -55346,8 +55601,32 @@
 					incomplete: "The background around the field or the look of its edge could not be worked out"
 				}
 			}
+		},
+		{
+			id: "plain-focus-sign-forced",
+			evaluate: (node) => !focusSignLostInForcedColors(node, focusStylesFor(node)),
+			metadata: {
+				impact: "serious",
+				messages: {
+					pass: "Something of the focus sign stays in forced colors, or the element has no focus sign to lose",
+					fail: "Focus is shown only by a shadow, a background or a color, which forced colors remove"
+				}
+			}
+		},
+		{
+			id: "plain-field-edge-forced",
+			evaluate: (node) => !fieldEdgeLostInForcedColors(node),
+			metadata: {
+				impact: "serious",
+				messages: {
+					pass: "A border or an outline shows the edge of the field in forced colors, or the field has no visible edge to lose",
+					fail: "The edge of the field is shown only by a shadow or a background, which forced colors remove"
+				}
+			}
 		}
 	];
+	/** No success criterion is about forced colors, so the rules below link to what the mode does. */
+	var FORCED_COLORS = "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors";
 	var UNDERSTANDING = "https://www.w3.org/WAI/WCAG22/Understanding/";
 	/** What `axe.configure` gets: our checks and rules, added to the ones axe has. */
 	var OWN_RULES_SPEC = {
@@ -55603,6 +55882,32 @@
 					help: "The edge of a form field should stand out from the page",
 					helpUrl: `${UNDERSTANDING}non-text-contrast.html`
 				}
+			},
+			{
+				id: "plain-focus-forced-colors",
+				selector: FOCUSABLE_SELECTOR,
+				matches: isKeyboardFocusable,
+				reviewOnFail: true,
+				tags: ["plain-a11y", "best-practice"],
+				all: ["plain-focus-sign-forced"],
+				metadata: {
+					description: "Finds focusable elements whose focus sign is drawn only with styles that forced colors remove",
+					help: "Keyboard focus should stay visible in forced colors",
+					helpUrl: FORCED_COLORS
+				}
+			},
+			{
+				id: "plain-field-forced-colors",
+				selector: "input, textarea, select",
+				matches: isBorderField,
+				reviewOnFail: true,
+				tags: ["plain-a11y", "best-practice"],
+				all: ["plain-field-edge-forced"],
+				metadata: {
+					description: "Finds form fields whose edge is drawn only with styles that forced colors remove",
+					help: "The edge of a form field should stay visible in forced colors",
+					helpUrl: FORCED_COLORS
+				}
 			}
 		]
 	};
@@ -55693,6 +55998,7 @@
 	function edgeLevels(field) {
 		const fieldBox = boxOf(field);
 		const levels = [{
+			element: field,
 			looks: [edgeLook(style(field))],
 			surroundings: surroundingsOf(field)
 		}];
@@ -55709,6 +56015,7 @@
 				if (piece !== inner && computed.position === "absolute" && isShown(computed) && coversField(boxOf(piece), fieldBox)) looks.push(edgeLook(computed));
 			}
 			levels.push({
+				element: frame,
 				looks,
 				surroundings: surroundingsOf(frame)
 			});
@@ -55716,6 +56023,17 @@
 			frame = parentOf(frame);
 		}
 		return levels;
+	}
+	/**
+	* True when the edge of a field is visible now, but only through a background or a shadow, so
+	* nothing of it is left in forced colors (TASK-49). A field whose edge is weak or cannot be told
+	* belongs to `plain-field-border-contrast`, so no field is in both.
+	*/
+	function fieldEdgeLostInForcedColors(field) {
+		const levels = edgeLevels(field);
+		if (fieldFrameResult(levels, canvasColor) !== true) return false;
+		if (levels.some((level) => level.looks.some(hasLine))) return false;
+		return !keepsOwnColors(field, focusStylesFor(field).forced) && !levels.some(({ element }) => hasForcedLine(element, focusStylesFor(element).forced));
 	}
 	// src/report/violations.ts
 	/** WCAG success criteria from axe tags: `wcag143` is 1.4.3, `wcag1411` is 1.4.11. */
@@ -56587,6 +56905,20 @@
 			title: "Form field is hard to tell apart from the page",
 			whoIsAffected: "People with low vision, and anyone looking at a screen in bright light: they may not notice the field, or see where it starts and ends.",
 			howToFix: "Give the field a border or a fill color that stands out from the page around it, with a contrast of at least 3:1. A line only under the field is enough when it is that dark.",
+			role: "design"
+		},
+		{
+			id: "plain-focus-forced-colors",
+			title: "Keyboard focus may disappear in a contrast theme",
+			whoIsAffected: "Keyboard users who turn on a contrast theme in Windows or their own colors in Firefox: the browser then removes shadows and background colors, so nothing shows where they are on the page.",
+			howToFix: "Keep the shadow or color and add “outline: 2px solid transparent” to the same focus style: it is invisible normally and appears in a contrast theme. To check, turn on “forced-colors: active” in the Rendering tab of Chrome DevTools and press Tab to reach the element.",
+			role: "design"
+		},
+		{
+			id: "plain-field-forced-colors",
+			title: "Form field may lose its edge in a contrast theme",
+			whoIsAffected: "People who turn on a contrast theme in Windows or their own colors in Firefox: the browser then removes shadows and background colors, so they may not see where the field is.",
+			howToFix: "Keep the look of the field and add “border: 1px solid transparent”: it is invisible normally and appears in a contrast theme. To check, turn on “forced-colors: active” in the Rendering tab of Chrome DevTools and look at the field.",
 			role: "design"
 		}
 	].map((entry) => [entry.id, entry]));

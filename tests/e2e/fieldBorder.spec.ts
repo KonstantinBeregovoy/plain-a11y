@@ -9,7 +9,7 @@ test.describe('form field border below 3:1 (TASK-42)', () => {
     const result = await tools.check(page, popup);
     expect(result.items).toEqual([]);
     // axe cannot tell the text contrast over the gradient or under the box drawn over a field either.
-    expect(result.review.map((item) => item.id).sort()).toEqual(['color-contrast', RULE]);
+    expect(result.review.map((item) => item.id).sort()).toEqual(['color-contrast', RULE, 'plain-field-forced-colors']);
     const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
     expect(targets['color-contrast']).toEqual(['#outlined', '#gradient']);
     // Below 3:1, and the field over a gradient, which cannot be told.
@@ -26,6 +26,8 @@ test.describe('form field border below 3:1 (TASK-42)', () => {
       '#gradient',
       ['#host', '#shadow-field'],
     ]);
+    // Good now, but drawn only by a shadow or a fill, which forced colors remove (TASK-49).
+    expect(targets['plain-field-forced-colors']).toEqual(['#ring', '#filled', '#hugged']);
   });
 
   test('does not move focus or change the page', async ({ tools }) => {
