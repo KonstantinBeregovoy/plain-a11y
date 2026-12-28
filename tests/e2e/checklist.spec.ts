@@ -15,9 +15,9 @@ async function openChecklist(tools: Tools): Promise<{ page: Page; popup: Page }>
   await tools.check(page, popup);
   await page.bringToFront();
   await popup.reload();
-  await expect(popup.getByText('Check by hand: 0 of 9 done')).toBeVisible();
+  await expect(popup.getByText('Check by hand: 0 of 10 done')).toBeVisible();
   await popup.getByRole('button', { name: 'Show the checklist' }).click();
-  await expect(popup.getByRole('checkbox')).toHaveCount(9);
+  await expect(popup.getByRole('checkbox')).toHaveCount(10);
   return { page, popup };
 }
 
@@ -30,14 +30,14 @@ test.describe('the manual checklist (TASK-45)', () => {
     const { page, popup } = await openChecklist(tools);
     await popup.getByRole('checkbox', { name: 'Everything works with the keyboard alone' }).check();
     await popup.getByRole('checkbox', { name: 'The page works when zoomed in' }).check();
-    await expect(popup.getByText('Check by hand: 2 of 9 done')).toBeVisible();
+    await expect(popup.getByText('Check by hand: 2 of 10 done')).toBeVisible();
     await expect.poll(async () => checklistKeys(tools)).toHaveLength(1);
     // Nothing goes to storage.local: the ticks are not kept after the browser closes.
     expect((await tools.storageKeys()).local.some((key) => key.includes('checklist'))).toBe(false);
 
     await page.bringToFront();
     await popup.reload();
-    await expect(popup.getByText('Check by hand: 2 of 9 done')).toBeVisible();
+    await expect(popup.getByText('Check by hand: 2 of 10 done')).toBeVisible();
     await popup.getByRole('button', { name: 'Show the checklist' }).click();
     await expect(popup.getByRole('checkbox', { name: 'The page works when zoomed in' })).toBeChecked();
     await expect(popup.getByRole('checkbox', { name: 'Nothing traps the keyboard' })).not.toBeChecked();
@@ -51,7 +51,7 @@ test.describe('the manual checklist (TASK-45)', () => {
     await tools.check(page, popup);
     await page.bringToFront();
     await popup.reload();
-    await expect(popup.getByText('Check by hand: 1 of 9 done')).toBeVisible();
+    await expect(popup.getByText('Check by hand: 1 of 10 done')).toBeVisible();
   });
 
   test('starts empty in another tab, and is forgotten when the tab is closed', async ({ tools }) => {
@@ -63,7 +63,7 @@ test.describe('the manual checklist (TASK-45)', () => {
     await tools.check(other, popup);
     await other.bringToFront();
     await popup.reload();
-    await expect(popup.getByText('Check by hand: 0 of 9 done')).toBeVisible();
+    await expect(popup.getByText('Check by hand: 0 of 10 done')).toBeVisible();
 
     await page.close();
     await expect.poll(async () => checklistKeys(tools)).toHaveLength(0);
@@ -108,7 +108,7 @@ test.describe('the manual checklist (TASK-45)', () => {
     await page.bringToFront();
     await popup.reload();
     await popup.getByRole('button', { name: 'Show the checklist' }).click();
-    await expect(popup.getByRole('checkbox')).toHaveCount(9);
+    await expect(popup.getByRole('checkbox')).toHaveCount(10);
     expect(await popup.evaluate(() => document.body.getBoundingClientRect().width)).toBe(320);
     const layout = await popup.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

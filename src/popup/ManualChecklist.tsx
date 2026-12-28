@@ -48,7 +48,7 @@ export function ManualChecklist({ done, onToggle, shown, onChangeShown }: Props)
                   <label htmlFor={inputId}>{item.title}</label>
                   <p id={`${inputId}-how`}>{item.how}</p>
                   <p className="meta">
-                    Role: {ROLE_LABELS[item.role]}. WCAG {item.wcag}.
+                    Role: {ROLE_LABELS[item.role]}. {item.wcag === null ? 'No WCAG criterion' : `WCAG ${item.wcag}`}.
                   </p>
                 </div>
               </li>

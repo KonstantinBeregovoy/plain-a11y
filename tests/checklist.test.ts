@@ -29,8 +29,12 @@ describe('the manual checklist items', () => {
     for (const item of CHECKLIST) {
       expect(item.title.trim()).not.toBe('');
       expect(item.how.trim()).not.toBe('');
-      expect(item.wcag).toMatch(/^\d\.\d\.\d+(, \d\.\d\.\d+)*$/);
+      if (item.wcag !== null) expect(item.wcag).toMatch(/^\d\.\d\.\d+(, \d\.\d\.\d+)*$/);
     }
+  });
+
+  it('name no criterion only for contrast themes, which no criterion is about (TASK-49)', () => {
+    expect(CHECKLIST.filter((item) => item.wcag === null).map((item) => item.id)).toEqual(['forced-colors']);
   });
 });
 

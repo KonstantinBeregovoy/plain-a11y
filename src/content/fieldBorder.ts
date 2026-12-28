@@ -99,6 +99,15 @@ function isDrawn(line: Line): boolean {
 }
 
 /**
+ * True when an element has a border or an outline, whatever its color: forced colors (TASK-49)
+ * draw such a line in a system color, also a transparent one. `auto` is the browser's own focus
+ * ring, not the edge of a field.
+ */
+export function hasLine(look: FieldLook): boolean {
+  return look.borders.some(isDrawn) || (isDrawn(look.outline) && look.outline.style !== 'auto');
+}
+
+/**
  * Whether a field stands out from the background around it.
  * - `true`: its background, one side of its border, its outline or a sharp box shadow has a
  *   contrast of at least 3:1 with the surroundings.

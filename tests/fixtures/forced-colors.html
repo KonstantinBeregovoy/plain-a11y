@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Page whose focus signs and field edges meet forced colors</title>
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      main > p { margin: 0; padding: 12px; }
+      /* Without a border, because Chromium itself recolors the border of a focused form control in forced colors. */
+      .c { display: inline-block; min-height: 24px; min-width: 24px; padding: 8px 16px; border: 0; background: #eeeeee; color: #1a1a1a; text-decoration: none; }
+      .framed { border: 2px solid #767676; }
+
+      /* Found: the outline is taken away and everything drawn instead is gone in forced colors. */
+      .shadow:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      .tint:focus-visible { outline: none; background-color: #fde68a; }
+      .gradient:focus { outline: 0; background-image: linear-gradient(#fde68a, #fbbf24); }
+      .border-color:focus { outline: none; border-color: #1a4fb4; }
+      .same-border:focus { outline: none; border: 2px solid #1a4fb4; }
+      .shadow-var:focus { outline: none; box-shadow: var(--ring); }
+      .tint-var:focus { outline: none; background-color: var(--tint); }
+      .after-tint { position: relative; }
+      .after-tint:focus { outline: none; }
+      .after-tint:focus::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background-color: #1a4fb4; }
+      .always-outline { outline: 2px solid transparent; }
+      .always-outline:focus { box-shadow: 0 0 0 4px #1a4fb4; }
+      .media-weak:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      @media (forced-colors: active) { .media-weak:focus { box-shadow: 0 0 0 4px #ffff00; } }
+      .nested { &:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; } }
+      :root { --ring: 0 0 0 4px #1a4fb4; --tint: #fde68a; --line: 3px solid #1a4fb4; }
+
+      /* Not found: something stays. */
+      .clear-outline:focus { outline: 2px solid transparent; box-shadow: 0 0 0 4px #1a4fb4; }
+      .new-border:focus { outline: none; border: 3px solid #1a4fb4; }
+      .wide-border:focus { outline: none; border-width: 5px; border-color: #1a4fb4; }
+      .underline:focus { outline: none; text-decoration: underline; background-color: #fde68a; }
+      .image:focus { outline: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath fill='%231a4fb4' d='M0 0h4v8H0z'/%3E%3C/svg%3E"); }
+      .border-var:focus { outline: none; border: var(--line); }
+      .system:focus { outline: none; background-color: Highlight; }
+      .after-line { position: relative; }
+      .after-line:focus { outline: none; }
+      .after-line:focus::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; border-bottom: 4px solid #1a4fb4; }
+      .media-outline:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      @media (forced-colors: active) { .media-outline:focus { outline: 2px solid CanvasText; } }
+      .media-screen:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      @media screen and (forced-colors: active) { .media-screen:focus { outline: 2px solid Highlight; } }
+      @media (forced-colors: none) { .only-none:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; } }
+      .own-colors { forced-color-adjust: none; }
+      .own-colors:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      .own-on-focus:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; forced-color-adjust: none; }
+      .media-own:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }
+      @media (forced-colors: active) { .media-own { forced-color-adjust: none; } }
+
+      /* No sign at all: plain-focus-outline-removed, not the forced colors rule. */
+      .nothing:focus { outline: none; }
+
+      .label { display: block; margin-top: 16px; }
+      .field { min-height: 24px; padding: 4px; border: 0; color: #000000; background: #ffffff; }
+      .dark { color: #ffffff; background: #595959; }
+      .ring { box-shadow: 0 0 0 1px #767676; }
+      .bar { display: flex; width: 240px; }
+      .bar .field { flex: 1; background: transparent; }
+      .shadow-bar { box-shadow: 0 0 0 1px #767676; }
+      .border-bar { border: 1px solid transparent; box-shadow: 0 0 0 1px #767676; }
+      .clear-border { border: 1px solid transparent; }
+      .clear-line { outline: 1px solid transparent; }
+      .clear-line:focus { outline: 3px solid #1a4fb4; }
+      @media (forced-colors: active) {
+        .field-media { border: 1px solid CanvasText; }
+        .bar-media { outline: 1px solid; }
+        .field-tint { background: #000000; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Focus and fields in forced colors</h1>
+
+      <!-- plain-focus-forced-colors: found. -->
+      <p><button id="shadow" class="c shadow" type="button">Shadow</button></p>
+      <p><a id="shadow-link" class="c shadow" href="#shadow-link">Shadow on a link</a></p>
+      <p><button id="tint" class="c tint" type="button">Background color</button></p>
+      <p><a id="gradient" class="c gradient" href="#gradient">Gradient</a></p>
+      <p><a id="border-color" class="c framed border-color" href="#border-color">Border color only</a></p>
+      <p><a id="same-border" class="c framed same-border" href="#same-border">Same border in another color</a></p>
+      <p><button id="shadow-var" class="c shadow-var" type="button">Shadow from a variable</button></p>
+      <p><button id="tint-var" class="c tint-var" type="button">Background color from a variable</button></p>
+      <p><button id="after-tint" class="c after-tint" type="button">Bar drawn by a background</button></p>
+      <p><a id="always-outline" class="c always-outline" href="#always-outline">Transparent outline also without focus</a></p>
+      <p><button id="media-weak" class="c media-weak" type="button">Only a shadow in the forced colors rule</button></p>
+      <p><button id="nested" class="c nested" type="button">Nested rule</button></p>
+      <p><span id="host"></span></p>
+
+      <!-- Not found. -->
+      <p><button id="clear-outline" class="c clear-outline" type="button">Shadow and a transparent outline</button></p>
+      <p><a id="new-border" class="c new-border" href="#new-border">New border</a></p>
+      <p><a id="wide-border" class="c framed wide-border" href="#wide-border">Wider border</a></p>
+      <p><a id="underline" class="c underline" href="#underline">Underline</a></p>
+      <p><button id="image" class="c image" type="button">Background image</button></p>
+      <p><button id="border-var" class="c border-var" type="button">Border from a variable</button></p>
+      <p><button id="system" class="c system" type="button">System color</button></p>
+      <p><button id="after-line" class="c after-line" type="button">Line drawn by a border</button></p>
+      <p><button id="media-outline" class="c media-outline" type="button">Outline for forced colors</button></p>
+      <p><button id="media-screen" class="c media-screen" type="button">Outline for screens with forced colors</button></p>
+      <p><button id="only-none" class="c only-none" type="button">Outline kept in forced colors</button></p>
+      <p><button id="own-colors" class="c own-colors" type="button">Own colors kept</button></p>
+      <p><button id="own-on-focus" class="c own-on-focus" type="button">Own colors kept on focus</button></p>
+      <p><button id="media-own" class="c media-own" type="button">Own colors kept by a forced colors rule</button></p>
+      <p><button id="own-inline" class="c shadow" type="button" style="forced-color-adjust: none">Own colors kept by the style attribute</button></p>
+      <p><button id="default" class="c" type="button">Outline of the browser</button></p>
+
+      <!-- plain-focus-outline-removed. -->
+      <p><button id="nothing" class="c nothing" type="button">No sign at all</button></p>
+
+      <!-- plain-field-forced-colors: found. -->
+      <label class="label" for="f-ring">Shadow ring</label>
+      <input id="f-ring" class="field ring" type="text" />
+      <label class="label" for="f-fill">Filled field</label>
+      <input id="f-fill" class="field dark" type="email" />
+      <label class="label" for="f-note">Filled text area</label>
+      <textarea id="f-note" class="field dark" style="resize: none"></textarea>
+      <label class="label" for="f-select">Filled select</label>
+      <select id="f-select" class="field dark" style="appearance: none"><option>One</option></select>
+      <label class="label" for="f-bar">Bar with a shadow</label>
+      <div class="bar shadow-bar"><input id="f-bar" class="field" type="search" /></div>
+      <label class="label" for="f-media-tint">Another background in forced colors</label>
+      <input id="f-media-tint" class="field dark field-tint" type="text" />
+
+      <!-- Not found. -->
+      <label class="label" for="f-clear-border">Transparent border</label>
+      <input id="f-clear-border" class="field dark clear-border" type="text" />
+      <label class="label" for="f-clear-line">Transparent outline</label>
+      <input id="f-clear-line" class="field dark clear-line" type="text" />
+      <label class="label" for="f-border-bar">Bar with a transparent border</label>
+      <div class="bar border-bar"><input id="f-border-bar" class="field" type="search" /></div>
+      <label class="label" for="f-media">Border for forced colors</label>
+      <input id="f-media" class="field dark field-media" type="text" />
+      <label class="label" for="f-media-bar">Bar with an outline for forced colors</label>
+      <div class="bar shadow-bar bar-media"><input id="f-media-bar" class="field" type="search" /></div>
+      <label class="label" for="f-own">Own colors kept</label>
+      <input id="f-own" class="field dark own-colors" type="text" />
+      <label class="label" for="f-own-inline">Own colors kept by the style attribute</label>
+      <input id="f-own-inline" class="field dark" type="text" style="forced-color-adjust: none" />
+      <label class="label" for="f-disabled">Disabled</label>
+      <input id="f-disabled" class="field dark" type="text" disabled />
+      <label class="label" for="f-read-only">Read-only</label>
+      <input id="f-read-only" class="field dark" type="text" readonly value="Text" />
+
+      <!-- plain-field-border-contrast. -->
+      <label class="label" for="f-nothing">No edge at all</label>
+      <input id="f-nothing" class="field" type="text" />
+    </main>
+    <script>
+      // Inside an open shadow root: found, and kept by a forced colors rule.
+      document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML =
+        '<style>button { padding: 8px 16px; border: 0; background: #eeeeee; color: #1a1a1a; }' +
+        'button:focus { outline: none; box-shadow: 0 0 0 4px #1a4fb4; }' +
+        '@media (forced-colors: active) { .ok:focus { outline: 2px solid; } }</style>' +
+        '<button id="in-shadow" type="button">In a shadow root</button> ' +
+        '<button id="in-shadow-ok" class="ok" type="button">In a shadow root, with a forced colors rule</button>';
+    </script>
+  </body>
+</html>

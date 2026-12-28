@@ -1015,6 +1015,25 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Give the field a border or a fill color that stands out from the page around it, with a contrast of at least 3:1. A line only under the field is enough when it is that dark.',
     role: 'design',
   },
+  // TASK-49: what disappears in forced colors (contrast themes in Windows, own colors in Firefox).
+  {
+    id: 'plain-focus-forced-colors',
+    title: 'Keyboard focus may disappear in a contrast theme',
+    whoIsAffected:
+      'Keyboard users who turn on a contrast theme in Windows or their own colors in Firefox: the browser then removes shadows and background colors, so nothing shows where they are on the page.',
+    howToFix:
+      'Keep the shadow or color and add “outline: 2px solid transparent” to the same focus style: it is invisible normally and appears in a contrast theme. To check, turn on “forced-colors: active” in the Rendering tab of Chrome DevTools and press Tab to reach the element.',
+    role: 'design',
+  },
+  {
+    id: 'plain-field-forced-colors',
+    title: 'Form field may lose its edge in a contrast theme',
+    whoIsAffected:
+      'People who turn on a contrast theme in Windows or their own colors in Firefox: the browser then removes shadows and background colors, so they may not see where the field is.',
+    howToFix:
+      'Keep the look of the field and add “border: 1px solid transparent”: it is invisible normally and appears in a contrast theme. To check, turn on “forced-colors: active” in the Rendering tab of Chrome DevTools and look at the field.',
+    role: 'design',
+  },
 ];
 
 const byId = new Map(dictionary.map((entry) => [entry.id, entry]));

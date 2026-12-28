@@ -768,7 +768,7 @@ describe('the manual checklist (TASK-45)', () => {
   it('is hidden after a check until opened, and is clean for axe both ways', async () => {
     await mount();
     await clickByName('Check page');
-    expect(container.textContent).toContain('Check by hand: 0 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 0 of 10 done');
     expect(container.querySelector('.checklist-items')).toBeNull();
     const toggle = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Show the checklist');
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
@@ -779,7 +779,9 @@ describe('the manual checklist (TASK-45)', () => {
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     expect(toggle?.textContent).toBe('Hide the checklist');
     expect(document.activeElement).toBe(toggle);
-    expect(container.querySelectorAll('.checklist-items input[type="checkbox"]').length).toBe(9);
+    expect(container.querySelectorAll('.checklist-items input[type="checkbox"]').length).toBe(10);
+    // Contrast themes are not the subject of any success criterion, and the item says so.
+    expect(container.textContent).toContain('Role: Design. No WCAG criterion.');
     expect(await violationsOf()).toEqual([]);
   });
 
@@ -799,11 +801,11 @@ describe('the manual checklist (TASK-45)', () => {
     await clickByName('Show the checklist');
     await tick('The page works when zoomed in');
     await tick('Everything works with the keyboard alone');
-    expect(container.textContent).toContain('Check by hand: 2 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 2 of 10 done');
     expect(session['checklist:7']).toEqual({ url: 'https://example.com/', done: ['keyboard', 'zoom'] });
 
     await tick('The page works when zoomed in');
-    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 1 of 10 done');
     expect(session['checklist:7']).toEqual({ url: 'https://example.com/', done: ['keyboard'] });
   });
 
@@ -812,7 +814,7 @@ describe('the manual checklist (TASK-45)', () => {
     kept = { url: 'https://example.com/', checkedAt: Date.now(), items: [], review: [], aaa: [] };
     stubWithSession(7);
     await mount();
-    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 1 of 10 done');
     await clickByName('Show the checklist');
     expect(checkbox('Video has captions and audio has a text version').checked).toBe(true);
   });
@@ -823,7 +825,7 @@ describe('the manual checklist (TASK-45)', () => {
     stubWithSession(7);
     await mount();
     await clickByName('Check page');
-    expect(container.textContent).toContain('Check by hand: 0 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 0 of 10 done');
   });
 
   it('still ticks without storage', async () => {
@@ -831,7 +833,7 @@ describe('the manual checklist (TASK-45)', () => {
     await clickByName('Check page');
     await clickByName('Show the checklist');
     await tick('Forms say what to enter and what went wrong');
-    expect(container.textContent).toContain('Check by hand: 1 of 9 done');
+    expect(container.textContent).toContain('Check by hand: 1 of 10 done');
   });
 });
 

@@ -1,4 +1,20 @@
-import { parseAlpha, parseRgb } from './caret';
+import {
+  drawsWith,
+  EMPTY_VALUES,
+  isTransparentColor,
+  isZeroLength,
+  SIDES,
+  type Declarations,
+} from './cssValues';
+import {
+  borderChanges,
+  drawsForcedLine,
+  forcedFocusSign,
+  forcedMediaQuery,
+  optsOutOfForcedColors,
+  removesForcedOutline,
+  type BorderLine,
+} from './forcedColors';
 
 /**
  * The focus indicator check (TASK-34, option A). It reads the page's own style sheets and never
@@ -8,10 +24,10 @@ import { parseAlpha, parseRgb } from './caret';
  * What it does not do: work out the cascade (specificity, `@layer` order, `!important`), evaluate
  * `@container` conditions, read style sheets of other addresses, or see a focus style that a
  * script sets with a class. Every finding goes to the manual review.
+ *
+ * The same walk also collects what the style sheets say when forced colors are on (TASK-49),
+ * apart from what they say now, so that the first check does not change.
  */
-
-/** Reads one declared property of a rule, as `CSSStyleDeclaration.getPropertyValue` does. */
-export type Declarations = (property: string) => string;
 
 const FOCUS_PSEUDO_CLASSES = new Set(['focus', 'focus-visible', 'focus-within']);
 /** Pseudo-elements that can draw a focus sign for their element. Any other one is skipped. */
@@ -203,22 +219,6 @@ export function readFocusSelector(selector: string): FocusSelector {
   return { kind: focusInSubject && !pseudoElement ? 'focus' : 'focus-nearby', match };
 }
 
-/** True for a length of zero: `0`, `0px`, `0.0em`. */
-export function isZeroLength(value: string): boolean {
-  return /^[+-]?0*\.?0+([a-z]+)?$/i.test(value.trim());
-}
-
-/** True for a color that cannot be seen: `transparent`, or any color with an alpha of 0. */
-export function isTransparentColor(value: string): boolean {
-  const text = value.trim().toLowerCase();
-  if (text === 'transparent') return true;
-  const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/.exec(text)?.[1];
-  if (hex !== undefined) return hex.length === 4 ? hex.endsWith('0') : hex.endsWith('00');
-  const rgb = parseRgb(text);
-  if (rgb !== null) return rgb.a === 0;
-  return parseAlpha(text) === 0;
-}
-
 /** True when a rule takes the outline away: no style, no width, or a color that cannot be seen. */
 export function removesOutline(get: Declarations): boolean {
   const style = get('outline-style').trim().toLowerCase();
@@ -227,14 +227,6 @@ export function removesOutline(get: Declarations): boolean {
   return style === 'none' || (width !== '' && isZeroLength(width)) || (color !== '' && isTransparentColor(color));
 }
 
-const EMPTY_VALUES = new Set(['', 'none', 'initial', 'unset', 'inherit']);
-
-function drawsWith(value: string): boolean {
-  const text = value.trim().toLowerCase();
-  return !EMPTY_VALUES.has(text) && !isZeroLength(text) && !isTransparentColor(text);
-}
-
-const SIDES = ['top', 'right', 'bottom', 'left', 'block-start', 'block-end', 'inline-start', 'inline-end'];
 const BORDER_PROPERTIES = SIDES.flatMap((side) => ['color', 'style', 'width'].map((part) => `border-${side}-${part}`));
 const SIGN_PROPERTIES = ['box-shadow', 'background-color', 'background-image', 'text-decoration-line', ...BORDER_PROPERTIES];
 
@@ -277,6 +269,29 @@ export function isFontService(href: string | null): boolean {
   }
 }
 
+/** A focus rule that still draws a sign in forced colors. */
+export interface KeptSign {
+  /** The selector, for `matches()`. */
+  match: string;
+  /**
+   * Null when the sign is there for sure. Otherwise the rule only sets these border lines, and
+   * they are a sign only on an element whose border is different without focus.
+   */
+  borders: readonly BorderLine[] | null;
+}
+
+/** What the style sheets say when forced colors are on (TASK-49). All selectors are for `matches()`. */
+export interface ForcedStyles {
+  /** Rules that take the outline away also in forced colors. */
+  removals: string[];
+  /** Focus rules whose sign stays visible in forced colors. */
+  kept: KeptSign[];
+  /** Rules that switch forced colors off for an element, by themselves or while it has focus. */
+  optOuts: string[];
+  /** Rules that apply only in forced colors and draw a border or an outline without any focus state. */
+  lines: string[];
+}
+
 /** What the style sheets of one document or shadow root say about focus. */
 export interface FocusStyles {
   /** Selectors (for `matches()`) of rules that take the outline away from an element or from its focus state. */
@@ -285,14 +300,34 @@ export interface FocusStyles {
   signs: string[];
   /** Style sheets that could not be read, such as sheets from other addresses. */
   unreadable: number;
+  forced: ForcedStyles;
 }
 
-function mediaApplies(media: MediaList | null | undefined): boolean {
+/** When a rule applies: on the page as it is now, and on the same page in forced colors. */
+interface Applies {
+  now: boolean;
+  forced: boolean;
+  /** False inside conditions that are not worked out, such as `@container`. */
+  certain: boolean;
+}
+
+/** Narrows down when a rule applies by the media around it. Null when it never does. */
+function withMedia(applies: Applies, media: MediaList | null | undefined): Applies | null {
   const text = media?.mediaText ?? '';
-  return text === '' || window.matchMedia(text).matches;
+  if (text === '') return applies;
+  const now = window.matchMedia(text).matches;
+  const query = forcedMediaQuery(text);
+  const forced = query === text ? now : window.matchMedia(query).matches;
+  const result = { ...applies, now: applies.now && now, forced: applies.forced && forced };
+  return result.now || result.forced ? result : null;
 }
 
-function addRule(styles: FocusStyles, selector: string, get: Declarations, certain: boolean): void {
+function addRule(styles: FocusStyles, selector: string, get: Declarations, applies: Applies): void {
+  if (applies.now) addCurrentRule(styles, selector, get, applies.certain);
+  if (applies.forced) addForcedRule(styles.forced, selector, get, applies);
+}
+
+function addCurrentRule(styles: FocusStyles, selector: string, get: Declarations, certain: boolean): void {
   const removes = removesOutline(get);
   const draws = drawsFocusSign(get);
   if (!removes && !draws) return;
@@ -303,27 +338,52 @@ function addRule(styles: FocusStyles, selector: string, get: Declarations, certa
   }
 }
 
+function addForcedRule(forced: ForcedStyles, selector: string, get: Declarations, applies: Applies): void {
+  const removes = applies.certain && removesForcedOutline(get);
+  const sign = forcedFocusSign(get);
+  const optsOut = optsOutOfForcedColors(get);
+  // A line that is drawn without forced colors too is in the computed style of the field already.
+  const line = !applies.now && drawsForcedLine(get);
+  if (!removes && sign === null && !optsOut && !line) return;
+  for (const part of splitSelectorList(selector)) {
+    const { kind, match } = readFocusSelector(part);
+    if (kind === 'skip') continue;
+    if (kind !== 'focus-nearby') {
+      if (removes) forced.removals.push(match);
+      if (optsOut) forced.optOuts.push(match);
+    }
+    if (kind === 'plain') {
+      if (line) forced.lines.push(match);
+    } else if (sign !== null) {
+      // The border of a pseudo-element or of another element is not compared: it counts as a sign.
+      forced.kept.push({ match, borders: kind === 'focus' && sign !== 'certain' ? sign : null });
+    }
+  }
+}
+
 /**
- * Walks a list of rules. `parent` is the selector of the style rule around nested rules;
- * `certain` is false inside conditions that are not worked out, such as `@container`:
- * there a rule may draw a sign, but it is never counted as taking the outline away.
+ * Walks a list of rules. `parent` is the selector of the style rule around nested rules.
+ * Where `applies.certain` is false a rule may draw a sign, but it is never counted as taking
+ * the outline away.
  */
-function visitRules(styles: FocusStyles, rules: CSSRuleList, parent: string | null, certain: boolean): void {
+function visitRules(styles: FocusStyles, rules: CSSRuleList, parent: string | null, applies: Applies): void {
   for (const rule of Array.from(rules)) {
     if (rule instanceof CSSStyleRule) {
       const selector = parent === null ? rule.selectorText : resolveNested(rule.selectorText, parent);
-      addRule(styles, selector, (property) => rule.style.getPropertyValue(property), certain);
-      visitRules(styles, rule.cssRules, selector, certain);
+      addRule(styles, selector, (property) => rule.style.getPropertyValue(property), applies);
+      visitRules(styles, rule.cssRules, selector, applies);
     } else if (typeof CSSNestedDeclarations !== 'undefined' && rule instanceof CSSNestedDeclarations) {
-      if (parent !== null) addRule(styles, parent, (property) => rule.style.getPropertyValue(property), certain);
+      if (parent !== null) addRule(styles, parent, (property) => rule.style.getPropertyValue(property), applies);
     } else if (rule instanceof CSSImportRule) {
-      if (mediaApplies(rule.media) && rule.styleSheet !== null) visitSheet(styles, rule.styleSheet);
+      const inside = withMedia(applies, rule.media);
+      if (inside !== null && rule.styleSheet !== null) visitSheet(styles, rule.styleSheet, inside);
     } else if (rule instanceof CSSMediaRule) {
-      if (mediaApplies(rule.media)) visitRules(styles, rule.cssRules, parent, certain);
+      const inside = withMedia(applies, rule.media);
+      if (inside !== null) visitRules(styles, rule.cssRules, parent, inside);
     } else if (rule instanceof CSSSupportsRule) {
-      if (CSS.supports(rule.conditionText)) visitRules(styles, rule.cssRules, parent, certain);
+      if (CSS.supports(rule.conditionText)) visitRules(styles, rule.cssRules, parent, applies);
     } else if (typeof CSSLayerBlockRule !== 'undefined' && rule instanceof CSSLayerBlockRule) {
-      visitRules(styles, rule.cssRules, parent, certain);
+      visitRules(styles, rule.cssRules, parent, applies);
     } else if (
       (typeof CSSScopeRule !== 'undefined' && rule instanceof CSSScopeRule) ||
       (typeof CSSStartingStyleRule !== 'undefined' && rule instanceof CSSStartingStyleRule)
@@ -332,29 +392,36 @@ function visitRules(styles: FocusStyles, rules: CSSRuleList, parent: string | nu
       continue;
     } else if (rule instanceof CSSGroupingRule) {
       // @container and anything newer: the condition is not worked out.
-      visitRules(styles, rule.cssRules, parent, false);
+      visitRules(styles, rule.cssRules, parent, { ...applies, certain: false });
     }
   }
 }
 
-function visitSheet(styles: FocusStyles, sheet: CSSStyleSheet): void {
-  if (sheet.disabled || !mediaApplies(sheet.media)) return;
+function visitSheet(styles: FocusStyles, sheet: CSSStyleSheet, around: Applies): void {
+  if (sheet.disabled) return;
+  const applies = withMedia(around, sheet.media);
+  if (applies === null) return;
   let rules: CSSRuleList;
   try {
     rules = sheet.cssRules;
   } catch {
     // A style sheet from another address: the browser does not let a script read it.
-    if (!isFontService(sheet.href)) styles.unreadable += 1;
+    if (applies.now && !isFontService(sheet.href)) styles.unreadable += 1;
     return;
   }
-  visitRules(styles, rules, null, true);
+  visitRules(styles, rules, null, applies);
 }
 
 /** Reads every style sheet of a document or a shadow root, also the adopted ones. */
 export function readFocusStyles(root: Document | ShadowRoot): FocusStyles {
-  const styles: FocusStyles = { removals: [], signs: [], unreadable: 0 };
+  const styles: FocusStyles = {
+    removals: [],
+    signs: [],
+    unreadable: 0,
+    forced: { removals: [], kept: [], optOuts: [], lines: [] },
+  };
   for (const sheet of [...Array.from(root.styleSheets), ...root.adoptedStyleSheets]) {
-    visitSheet(styles, sheet);
+    visitSheet(styles, sheet, { now: true, forced: true, certain: true });
   }
   return styles;
 }
@@ -381,17 +448,64 @@ function inlineDeclarations(element: Element): Declarations | null {
     : null;
 }
 
+/** True when a focus rule applies to an element, or draws on an element inside it. */
+function reaches(element: Element, selector: string): boolean {
+  return safeMatches(element, selector) || safeContains(element, selector);
+}
+
+function outlineRemoved(element: Element, styles: FocusStyles): boolean {
+  const inline = inlineDeclarations(element);
+  return (
+    (inline !== null && removesOutline(inline)) || styles.removals.some((selector) => safeMatches(element, selector))
+  );
+}
+
 /**
  * True when the page takes the outline away from an element in focus and no focus rule
  * draws a sign instead, on the element, on its `::before` or `::after`, or on an element inside it.
  */
 export function focusSignMissing(element: Element, styles: FocusStyles): boolean {
+  return outlineRemoved(element, styles) && !styles.signs.some((selector) => reaches(element, selector));
+}
+
+/** True when the page keeps its own colors on an element in forced colors, so nothing on it is lost. */
+export function keepsOwnColors(element: Element, forced: ForcedStyles): boolean {
+  if (window.getComputedStyle(element).getPropertyValue('forced-color-adjust') === 'none') return true;
+  // The property is inherited, so a rule on an element around this one counts too.
+  return forced.optOuts.some((selector) => {
+    try {
+      return element.closest(selector) !== null;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** True when a rule for forced colors only draws a border or an outline on an element. */
+export function hasForcedLine(element: Element, forced: ForcedStyles): boolean {
+  return forced.lines.some((selector) => safeMatches(element, selector));
+}
+
+/**
+ * True when an element shows keyboard focus now, but nothing of it is left in forced colors
+ * (TASK-49): the page takes the outline away and draws only what forced colors remove. An
+ * element without any sign belongs to `focusSignMissing`, so no element is in both.
+ */
+export function focusSignLostInForcedColors(element: Element, styles: FocusStyles): boolean {
+  const { forced } = styles;
+  if (!outlineRemoved(element, styles) || !styles.signs.some((selector) => reaches(element, selector))) return false;
   const inline = inlineDeclarations(element);
   const removed =
-    (inline !== null && removesOutline(inline)) ||
-    styles.removals.some((selector) => safeMatches(element, selector));
-  if (!removed) return false;
-  return !styles.signs.some((selector) => safeMatches(element, selector) || safeContains(element, selector));
+    (inline !== null && removesForcedOutline(inline)) ||
+    forced.removals.some((selector) => safeMatches(element, selector));
+  if (!removed || keepsOwnColors(element, forced)) return false;
+  return !forced.kept.some(({ match, borders }) => {
+    if (!reaches(element, match)) return false;
+    // An element that has focus right now shows its focus border already, so there is nothing to compare with.
+    if (borders === null || !safeMatches(element, match) || element.matches(':focus, :focus-within')) return true;
+    const computed = window.getComputedStyle(element);
+    return borderChanges(borders, (property) => computed.getPropertyValue(property));
+  });
 }
 
 /** Elements the browser makes focusable by themselves. */

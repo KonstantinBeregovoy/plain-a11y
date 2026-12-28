@@ -11,8 +11,11 @@ import {
 import { hasPasswordPurpose, hasUsernamePurpose, isPasswordField, isSignInName } from './autocomplete';
 import {
   FOCUSABLE_SELECTOR,
+  focusSignLostInForcedColors,
   focusSignMissing,
+  hasForcedLine,
   isKeyboardFocusable,
+  keepsOwnColors,
   openShadowRoots,
   readFocusStyles,
   type FocusStyles,
@@ -22,6 +25,7 @@ import { isSignInSecretField, pasteBlocker } from './paste';
 import {
   coversField,
   fieldFrameResult,
+  hasLine,
   isFrame,
   isSqueezed,
   type Box,
@@ -34,7 +38,7 @@ import { motionState } from './motion';
 
 /**
  * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35,
- * TASK-39, TASK-40, TASK-41, TASK-42). They are review-only (`reviewOnFail`): a failure goes to “Needs
+ * TASK-39, TASK-40, TASK-41, TASK-42, TASK-49). They are review-only (`reviewOnFail`): a failure goes to “Needs
  * manual review”, never to the issues.
  * The motion checks (TASK-41) are AAA rules instead: they fail, and `OWN_AAA_RULE_IDS` sends them
  * to the “AAA recommendations” block.
@@ -46,7 +50,8 @@ import { motionState } from './motion';
  * attributes as text and cannot see listeners added by a script; the error check cannot tell an
  * error text from a hint, and does not see an error that is only announced or only near the field;
  * the field edge check sees a field and the wrappers close around it as they are, against the
- * backgrounds of their parents.
+ * backgrounds of their parents; the forced colors checks work out what would be left from the styles,
+ * because a page cannot switch forced colors on.
  * Ids start with `plain-` so they never clash with axe rules.
  */
 export const OWN_RULE_IDS: readonly string[] = [
@@ -65,6 +70,8 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-motion-reduced',
   'plain-motion-styles-unreadable',
   'plain-field-border-contrast',
+  'plain-focus-forced-colors',
+  'plain-field-forced-colors',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -332,7 +339,32 @@ const checks: Check[] = [
       },
     },
   },
+  {
+    id: 'plain-focus-sign-forced',
+    evaluate: (node) => !focusSignLostInForcedColors(node, focusStylesFor(node)),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'Something of the focus sign stays in forced colors, or the element has no focus sign to lose',
+        fail: 'Focus is shown only by a shadow, a background or a color, which forced colors remove',
+      },
+    },
+  },
+  {
+    id: 'plain-field-edge-forced',
+    evaluate: (node) => !fieldEdgeLostInForcedColors(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'A border or an outline shows the edge of the field in forced colors, or the field has no visible edge to lose',
+        fail: 'The edge of the field is shown only by a shadow or a background, which forced colors remove',
+      },
+    },
+  },
 ];
+
+/** No success criterion is about forced colors, so the rules below link to what the mode does. */
+const FORCED_COLORS = 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors';
 
 const UNDERSTANDING = 'https://www.w3.org/WAI/WCAG22/Understanding/';
 
@@ -535,6 +567,32 @@ const rules: Rule[] = [
       helpUrl: `${UNDERSTANDING}non-text-contrast.html`,
     },
   },
+  {
+    id: 'plain-focus-forced-colors',
+    selector: FOCUSABLE_SELECTOR,
+    matches: isKeyboardFocusable,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'best-practice'],
+    all: ['plain-focus-sign-forced'],
+    metadata: {
+      description: 'Finds focusable elements whose focus sign is drawn only with styles that forced colors remove',
+      help: 'Keyboard focus should stay visible in forced colors',
+      helpUrl: FORCED_COLORS,
+    },
+  },
+  {
+    id: 'plain-field-forced-colors',
+    selector: 'input, textarea, select',
+    matches: isBorderField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'best-practice'],
+    all: ['plain-field-edge-forced'],
+    metadata: {
+      description: 'Finds form fields whose edge is drawn only with styles that forced colors remove',
+      help: 'The edge of a form field should stay visible in forced colors',
+      helpUrl: FORCED_COLORS,
+    },
+  },
 ];
 
 /** What `axe.configure` gets: our checks and rules, added to the ones axe has. */
@@ -617,14 +675,21 @@ function holdsLabel(wrapper: Element, field: Element): boolean {
 /** At most this many wrappers around a field are measured. */
 const MAX_FRAMES = 5;
 
+/** A level around the field with the element it is measured on. */
+interface FieldLevel extends EdgeLevel {
+  element: Element;
+}
+
 /**
  * The field, and each wrapper that fits closely around it and holds no label of it, with what
  * may draw the edge there: the wrapper itself, its `::before` and `::after`, and positioned
  * elements in it that lie over the whole field (a box drawn only to show the edge).
  */
-function edgeLevels(field: Element): EdgeLevel[] {
+function edgeLevels(field: Element): FieldLevel[] {
   const fieldBox = boxOf(field);
-  const levels: EdgeLevel[] = [{ looks: [edgeLook(style(field))], surroundings: surroundingsOf(field) }];
+  const levels: FieldLevel[] = [
+    { element: field, looks: [edgeLook(style(field))], surroundings: surroundingsOf(field) },
+  ];
   let inner = field;
   let frame = parentOf(field);
   for (
@@ -643,9 +708,24 @@ function edgeLevels(field: Element): EdgeLevel[] {
         looks.push(edgeLook(computed));
       }
     }
-    levels.push({ looks, surroundings: surroundingsOf(frame) });
+    levels.push({ element: frame, looks, surroundings: surroundingsOf(frame) });
     inner = frame;
     frame = parentOf(frame);
   }
   return levels;
+}
+
+/**
+ * True when the edge of a field is visible now, but only through a background or a shadow, so
+ * nothing of it is left in forced colors (TASK-49). A field whose edge is weak or cannot be told
+ * belongs to `plain-field-border-contrast`, so no field is in both.
+ */
+function fieldEdgeLostInForcedColors(field: Element): boolean {
+  const levels = edgeLevels(field);
+  if (fieldFrameResult(levels, canvasColor) !== true) return false;
+  if (levels.some((level) => level.looks.some(hasLine))) return false;
+  return (
+    !keepsOwnColors(field, focusStylesFor(field).forced) &&
+    !levels.some(({ element }) => hasForcedLine(element, focusStylesFor(element).forced))
+  );
 }
