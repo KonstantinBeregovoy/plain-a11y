@@ -8,7 +8,15 @@ import {
   type Keyframe,
   type Rgba,
 } from './caret';
-import { hasPasswordPurpose, hasUsernamePurpose, isPasswordField, isSignInName } from './autocomplete';
+import {
+  hasContactPurpose,
+  hasPasswordPurpose,
+  hasUsernamePurpose,
+  isContactField,
+  isPasswordField,
+  isSignInName,
+} from './autocomplete';
+import { hasNameOfItsOwn, isSharedLabelField } from './sharedLabel';
 import {
   FOCUSABLE_SELECTOR,
   focusSignLostInForcedColors,
@@ -38,14 +46,16 @@ import { motionState } from './motion';
 
 /**
  * Our own checks, added to axe as ordinary rules (TASK-28, TASK-30, TASK-32, TASK-33, TASK-34, TASK-35,
- * TASK-39, TASK-40, TASK-41, TASK-42, TASK-49). They are review-only (`reviewOnFail`): a failure goes to “Needs
+ * TASK-39, TASK-40, TASK-41, TASK-42, TASK-49,
+ * TASK-50). They are review-only (`reviewOnFail`): a failure goes to “Needs
  * manual review”, never to the issues.
  * The motion checks (TASK-41) are AAA rules instead: they fail, and `OWN_AAA_RULE_IDS` sends them
  * to the “AAA recommendations” block.
  * The caret checks cannot see whether the page shows focus another way without focusing
  * the field; the icon name check cannot know what a given screen reader announces; the
  * placeholder hint check reads the shape of the text, not its meaning; the autocomplete checks
- * cannot tell a sign-in form from a sign-up form; the focus checks read only the style sheets the
+ * cannot tell a sign-in form from a sign-up form, or the person's own email or phone from someone
+ * else's; the focus checks read only the style sheets the
  * browser lets a script read, and never move focus; the paste check reads inline `onpaste`
  * attributes as text and cannot see listeners added by a script; the error check cannot tell an
  * error text from a hint, and does not see an error that is only announced or only near the field;
@@ -72,6 +82,8 @@ export const OWN_RULE_IDS: readonly string[] = [
   'plain-field-border-contrast',
   'plain-focus-forced-colors',
   'plain-field-forced-colors',
+  'plain-contact-autocomplete',
+  'plain-shared-label',
 ];
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
@@ -257,6 +269,28 @@ const checks: Check[] = [
       messages: {
         pass: 'The sign-in name field has autocomplete username',
         fail: 'The field before the password has no autocomplete username',
+      },
+    },
+  },
+  {
+    id: 'plain-contact-purpose',
+    evaluate: (node) => hasContactPurpose(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The email or telephone field has an autocomplete word',
+        fail: 'The email or telephone field has no autocomplete word',
+      },
+    },
+  },
+  {
+    id: 'plain-shared-label-name',
+    evaluate: (node) => hasNameOfItsOwn(node),
+    metadata: {
+      impact: 'serious',
+      messages: {
+        pass: 'The field has a name besides the label it shares',
+        fail: 'The label around the field belongs to another control, and the field has no other name',
       },
     },
   },
@@ -591,6 +625,32 @@ const rules: Rule[] = [
       description: 'Finds form fields whose edge is drawn only with styles that forced colors remove',
       help: 'The edge of a form field should stay visible in forced colors',
       helpUrl: FORCED_COLORS,
+    },
+  },
+  {
+    id: 'plain-contact-autocomplete',
+    selector: 'input',
+    matches: isContactField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag21aa', 'wcag135'],
+    all: ['plain-contact-purpose'],
+    metadata: {
+      description: 'Finds email and telephone fields without an autocomplete word',
+      help: 'An email or telephone field should tell the browser what it asks for',
+      helpUrl: `${UNDERSTANDING}identify-input-purpose.html`,
+    },
+  },
+  {
+    id: 'plain-shared-label',
+    selector: 'input, select, textarea',
+    matches: isSharedLabelField,
+    reviewOnFail: true,
+    tags: ['plain-a11y', 'wcag2a', 'wcag412'],
+    all: ['plain-shared-label-name'],
+    metadata: {
+      description: 'Finds fields inside a label that belongs to another control, with no other name',
+      help: 'Each field should have a label of its own',
+      helpUrl: `${UNDERSTANDING}name-role-value.html`,
     },
   },
 ];

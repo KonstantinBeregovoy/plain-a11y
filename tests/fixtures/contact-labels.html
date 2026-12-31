@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Contact fields and shared labels</title>
+    <!-- TASK-50: email and telephone fields without autocomplete, and fields that share a label. -->
+    <style>
+      body { background: #ffffff; color: #000000; font: 16px/1.5 sans-serif; }
+      label, p { display: block; margin-top: 16px; }
+      input, select, textarea, button { color: #000000; background: #ffffff; border: 1px solid #555555; padding: 4px; min-height: 32px; min-width: 32px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Contact fields and shared labels</h1>
+
+      <h2>Email and telephone fields</h2>
+
+      <!-- plain-contact-autocomplete: no attribute, turned off, turned on, empty. -->
+      <label>Email <input id="mail-none" type="email" /></label>
+      <label>Phone <input id="tel-off" type="tel" autocomplete="off" /></label>
+      <label>Second email <input id="mail-on" type="email" autocomplete="on" /></label>
+      <label>Second phone <input id="tel-empty" type="tel" autocomplete="" /></label>
+
+      <!-- Nothing: the purpose is given. -->
+      <label>Work email <input id="mail-good" type="email" autocomplete="email" /></label>
+      <label>Mobile <input id="tel-good" type="tel" autocomplete="section-a mobile tel" /></label>
+
+      <!-- Nothing: a field nobody can type into, and a field of another type. -->
+      <label>Account email <input id="mail-readonly" type="email" readonly value="a@example.com" /></label>
+      <label>Old phone <input id="tel-disabled" type="tel" disabled /></label>
+      <label>City <input id="city" type="text" /></label>
+
+      <h2>A label around several controls</h2>
+
+      <!-- plain-shared-label: the label belongs to the first control only. -->
+      <label>Price range <input id="range-from" type="text" /> <input id="range-to" type="text" /></label>
+      <label>Country code and number <select id="code"><option>+972</option></select> <input id="number" type="text" /></label>
+      <label>Age <button type="button">Why we ask</button> <input id="age" type="number" /></label>
+      <label>Height <input id="height" type="text" /> <select id="unit"><option>cm</option></select></label>
+
+      <!-- Nothing: the second field has a name of its own. -->
+      <label>Weight <input id="weight" type="text" /> <select id="weight-unit" aria-label="Unit"><option>kg</option></select></label>
+      <label for="named-to">To</label>
+      <label>From <input id="named-from" type="text" /> <input id="named-to" type="text" /></label>
+
+      <!-- Nothing here: named only by its placeholder, so plain-placeholder-label reports it. -->
+      <label>Dates <input id="date-from" type="text" /> <input id="date-to" type="text" placeholder="Until" /></label>
+
+      <!-- Nothing: one control in the label; a hidden input is not a control. -->
+      <label><input type="hidden" name="token" value="1" /> Nickname <input id="nick" type="text" /></label>
+    </main>
+  </body>
+</html>

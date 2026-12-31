@@ -51,3 +51,23 @@ export function isSignInName(node: Element): boolean {
 export function hasUsernamePurpose(field: Element): boolean {
   return autocompleteWords(field).includes('username');
 }
+
+/** Input types that say by themselves that the field asks for contact details (TASK-50). */
+const CONTACT_INPUT_TYPES = new Set(['email', 'tel']);
+
+/**
+ * An email or telephone field a person can type into. The sign-in name before a password is left
+ * out: `plain-username-autocomplete` asks for `username` there, so one field gives one item.
+ */
+export function isContactField(node: Element): boolean {
+  if (!(node instanceof HTMLInputElement) || node.disabled || node.readOnly) return false;
+  return CONTACT_INPUT_TYPES.has(node.type) && !isSignInName(node);
+}
+
+/**
+ * Whether a field says what the browser may fill in: any word of `autocomplete` other than `on`
+ * and `off`. A word that does not exist is axe's `autocomplete-valid` to report.
+ */
+export function hasContactPurpose(field: Element): boolean {
+  return autocompleteWords(field).some((word) => word !== 'on' && word !== 'off');
+}
