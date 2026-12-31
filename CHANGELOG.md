@@ -4,6 +4,18 @@ All notable changes to the extension, newest first. The website has its own repo
 
 How it is kept: each version has a heading `## <version> - <date>`, with the date as `YYYY-MM-DD`. The date is the day the version first appeared in a store (the Chrome Web Store or addons.mozilla.org), not the day of the commit. A version that is still under review has no date yet and says “under review”; the date is filled in when the first store approves it. Changes are grouped under Added, Changed, Fixed, Privacy and Internal, and a stage's task file is named where there is one. Changes merged into `main` but not yet in a store are listed under “Unreleased” until the next version.
 
+## 0.2.9 - under review
+
+### Added
+- A check for email and telephone fields that do not tell the browser what they ask for: `type="email"` or `type="tel"` without `autocomplete`, or with `on` or `off`. The browser may then not fill them in. The field type is the sign, so it works in any language. It goes to “Needs manual review”, because a field for someone else’s email needs nothing (`tasks/TASK-50.md`).
+- A check for fields that share a label: a `<label>` names only one control, so a second field inside it can have no name, and axe says nothing about it. It goes to “Needs manual review” (`tasks/TASK-50.md`).
+
+### Privacy
+- No change: the same three permissions, nothing is sent anywhere.
+
+### Internal
+- The Claude Code plugin has the same checks, version 0.1.3.
+
 ## 0.2.8 - 2026-12-30
 
 ### Added

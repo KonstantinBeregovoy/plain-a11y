@@ -32,7 +32,7 @@ You can outline the problem element on the page, filter the list by role, and co
 
 ## What I did not build
 
-I did not write my own accessibility engine. That is expensive and easy to get wrong. The checking is done by [axe-core](https://github.com/dequelabs/axe-core), the open-source engine behind many accessibility tools. The extension mostly changes what the result looks like: 102 rules, each with a title, who is affected, how to fix it and a role. Eight of them are small checks of my own, for things the engine does not catch, such as a text cursor that is hard to see or a field whose only label is its grey hint text. They never add to the count of problems; they only ask a person to look.
+I did not write my own accessibility engine. That is expensive and easy to get wrong. The checking is done by [axe-core](https://github.com/dequelabs/axe-core), the open-source engine behind many accessibility tools. The extension mostly changes what the result looks like: 114 rules, each with a title, who is affected, how to fix it and a role. Twenty of them are small checks of my own, for things the engine does not catch, such as a text cursor that is hard to see or a field whose only label is its grey hint text. They never add to the count of problems; they ask a person to look, or give an optional recommendation.
 
 ## Three promises
 
@@ -50,7 +50,7 @@ This is the first of seven posts:
 
 1. Why it exists (this one).
 2. How it is built: the architecture and the limits that shaped it.
-3. The dictionary: 102 rules in plain language, and the tests that keep it honest.
+3. The dictionary: 114 rules in plain language, and the tests that keep it honest.
 4. Ten things my tests missed and a real browser found.
 5. How the whole thing was made with an AI coding agent, including the times the agent was wrong.
 6. How I test a Chrome extension in a real browser.

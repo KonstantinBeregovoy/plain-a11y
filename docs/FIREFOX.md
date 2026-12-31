@@ -63,6 +63,8 @@ Checked again on 25 December 2026, in Firefox Developer Edition 163.0, the same 
 
 Checked again on 27 December 2026, in Firefox Developer Edition 163.0, the same way, for release 0.2.8 (`tasks/TASK-49.md`): all 20 fixture pages give the same issues, review items and AAA items, with the same elements, as in Chromium. With own colors on (`browser.display.document_color_use` = 2) every focus sign found on `forced-colors.html` is really gone, and the exceptions stay.
 
+Checked on 31 December 2026 for release 0.2.9 (`tasks/TASK-50.md`), in a smaller way: the check file of the Claude Code plugin, run in the Firefox of Playwright, gives the same issues, review items and AAA items, with the same elements, as in Chromium on all 21 fixture pages. The built extension was not loaded into Firefox this time.
+
 Found only in Firefox and fixed in this stage: for `history.pushState` and a change of the `#fragment` Firefox sends `tabs.onUpdated` with status `complete` and a new `url`, not status `loading` as Chrome does. Without the fix the kept result and the badge stayed after such a change (single-page sites). `startsNewPage` in `src/background/lastResult.ts` now treats both as a new page.
 
 Not checked, so a person should do it before sending the package:
