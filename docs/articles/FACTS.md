@@ -1,6 +1,6 @@
 # Facts for the articles
 
-One page with the numbers and claims that the drafts use, and the command that proves each. They were checked on 12 December 2026, on `main` of both repositories, with version 0.2.3 in both stores. A value marked “not re-checked on 12 December 2026” could not be checked locally and is kept from an earlier check. Check them again before you publish a part, and change this file first, then the text.
+One page with the numbers and claims that the drafts use, and the command that proves each. They were checked on 12 December 2026, on `main` of both repositories, with version 0.2.3 in both stores. The number of rules with an entry and the two test counts were checked again on 31 December 2026, for version 0.2.9. A value marked “not re-checked on 12 December 2026” could not be checked locally and is kept from an earlier check. Check them again before you publish a part, and change this file first, then the text.
 
 ## The product
 
@@ -10,7 +10,7 @@ One page with the numbers and claims that the drafts use, and the command that p
 | In the Chrome Web Store | since 30 October 2026 (version 0.1.0); version 0.2.3 since 11 December 2026 (not re-checked on 12 December 2026) | the store page, `docs/PROJECT_LOG.md` |
 | On addons.mozilla.org (desktop Firefox 140 or newer) | since 14 November 2026 (version 0.2.1); version 0.2.3 since 10 December 2026 (not re-checked on 12 December 2026) | the store page, `docs/PROJECT_LOG.md`, `CHANGELOG.md` |
 | axe-core | 4.14.1, pinned; 105 rules, 90 on by default | `node -e "const a=require('axe-core');console.log(a.version,a.getRules().length)"` |
-| Rules with a plain-language entry | 102 (90 default, `target-size`, 3 AAA, 8 own checks: 3 of the text cursor, 1 of buttons and links named by an icon, 2 of placeholders, 2 of sign-in fields) | `tests/dictionary.test.ts` |
+| Rules with a plain-language entry | 114 (90 default, `target-size`, 3 AAA, 20 own checks) | `tests/dictionary.test.ts`, `tests/siteRules.test.ts` |
 | Permissions | `activeTab`, `scripting`, `storage`; no host permissions; the same in the Chrome and the Firefox build | `.output/chrome-mv3/manifest.json`, `.output/firefox-mv3/manifest.json` |
 | Runtime dependencies | `axe-core`, `react`, `react-dom` | `package.json` |
 | Package size | about 287 KB zip for Chrome and about 287 KB for Firefox (axe-core is most of it) | `npm run zip`, `npm run zip:firefox` |
@@ -22,8 +22,8 @@ One page with the numbers and claims that the drafts use, and the command that p
 
 | Fact | Value | How to check |
 | --- | --- | --- |
-| Unit and component tests (Vitest) | 231, about 3,000 lines | `npm run test` |
-| Browser tests (Playwright) | 46 in Chromium, about 800 lines, 12.5 s for the whole run | `npm run test:e2e`, `npx playwright test --list` |
+| Unit and component tests (Vitest) | 423 | `npm run test` |
+| Browser tests (Playwright) | 131 in Chromium | `npm run test:e2e`, `npx playwright test --list` |
 | Website tests | 105 | `npm test` in the site repository |
 | Popup states audited with axe in a real browser | 14 (7 states, light and dark), plus others for review and AAA: 0 violations (not re-checked on 12 December 2026: scripts outside the repository). The browser tests still run axe on the popup page in light and dark: 0 violations | `docs/PROJECT_LOG.md`, `tests/e2e/popup.spec.ts` |
 | Website audit | 4 pages, widths 1280 and 320, light and dark: 16 runs, 0 violations, no sideways scroll (not re-checked on 12 December 2026; the site has 5 pages now, the changelog page came later) | a script outside the repository, see part 7 |

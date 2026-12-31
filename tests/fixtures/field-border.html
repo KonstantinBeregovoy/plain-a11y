@@ -41,7 +41,7 @@
 
       <!-- Below 3:1: no border, and the background of the page. -->
       <label for="no-border">No border</label>
-      <input id="no-border" class="styled" type="email" style="border: 0" />
+      <input id="no-border" class="styled" type="email" autocomplete="email" style="border: 0" />
 
       <!-- Below 3:1: an underline field with a pale line (#cccccc), 1.6:1. -->
       <label for="underline-pale">Pale underline</label>
@@ -72,7 +72,7 @@
 
       <!-- Passes: a dark border in modern color syntax (about #5e5e5e). -->
       <label for="oklch-dark">Dark oklch border</label>
-      <input id="oklch-dark" class="styled" type="tel" style="border-color: oklch(0.45 0 0)" />
+      <input id="oklch-dark" class="styled" type="tel" autocomplete="tel" style="border-color: oklch(0.45 0 0)" />
 
       <!-- Passes: no border, but a box-shadow ring (#767676) draws the edge. In forced colors it is gone: plain-field-forced-colors (TASK-49), as for the two filled fields below. -->
       <label for="ring">Shadow ring</label>

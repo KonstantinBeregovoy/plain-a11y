@@ -21,12 +21,12 @@
 
       <!-- plain-error-not-linked: the error is next to the field, but not linked. -->
       <label for="no-link">Email</label>
-      <input id="no-link" type="email" aria-invalid="true" value="jane@" />
+      <input id="no-link" type="email" autocomplete="email" aria-invalid="true" value="jane@" />
       <p class="error">Enter an email address like name@example.com</p>
 
       <!-- plain-error-not-linked: the linked element is hidden. -->
       <label for="hidden-target">Phone</label>
-      <input id="hidden-target" type="tel" aria-invalid="true" aria-describedby="hidden-target-error" />
+      <input id="hidden-target" type="tel" autocomplete="tel" aria-invalid="true" aria-describedby="hidden-target-error" />
       <p id="hidden-target-error" class="error" hidden>Enter a phone number</p>
 
       <!-- plain-error-not-linked: the linked element is inside a hidden part of the page. -->

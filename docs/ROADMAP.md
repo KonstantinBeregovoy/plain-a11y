@@ -87,7 +87,8 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 3. **A Claude Code skill with the same checks.** Stage 46, started on 21 December 2026 at the owner's request: a plugin in `plugin/plain-a11y` that runs the checks of the extension on a page under development, installable from this repository and to be submitted to the Anthropic plugin directory by the owner (`tasks/TASK-46.md`). It is a first base for the “Check in CI” idea in the backlog.
 4. **Release 0.2.7: links to the rules.** Stage 48, done on 25 December 2026 (`tasks/TASK-48.md`): “Learn more” on every finding, links with the same text in the AAA block, twelve corrected rule texts.
 5. **Release 0.2.8: forced colors.** Stage 49, done on 27 December 2026 (`tasks/TASK-49.md`): focus signs and field edges that disappear in a contrast theme, and a tenth item of “Check by hand”.
-6. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
+6. **Release 0.2.9: contact fields and shared labels.** Stage 50, done on 31 December 2026 (`tasks/TASK-50.md`): email and telephone fields without `autocomplete`, and fields inside a label that belongs to another control.
+7. **Check a selected block of the page.** Let the person pick a part of the page and run the check only there. A mode switch: whole page, by parts, pick on the page; modes 1 and 2 first, mode 3 as a separate task. Plan and open questions: `tasks/TASK-29.md`. It was first in this list until 13 December 2026; the owner may move it back.
 
 ## Website (plain-a11y-site)
 
@@ -105,7 +106,7 @@ The order was agreed with the owner on 13 December 2026 (after a review of other
 - **Check in CI (idea, needs decisions).** A command-line tool and later a GitHub Action that opens given addresses in headless Chromium with Playwright, runs axe-core with the same options and the same dictionary, and prints the same report as Markdown for a pull request comment: issues, items to review by hand and AAA recommendations, grouped by role. It still needs a browser, because axe measures colours and sizes on the rendered page. Suggested by a reader in a LinkedIn conversation in November 2026. Open questions: pages behind a login (a saved session or a login script); which results fail a build (never the manual review or AAA, and a baseline so that old problems do not block every build); a new package or repository and how it shares `src/dictionary` and `src/report` with the extension; the privacy text (it runs on the user's own machines and sends nothing). Ask the person who suggested it what they need before any work.
 - **Next/previous element** when one issue affects several elements.
 - **More form and focus checks (ideas).** Collected on 8 December 2026, not decided yet:
-  - identity and contact fields (name, address, phone) without `autocomplete`; needs word lists in many languages, with a risk of false alarms;
+  - identity fields such as name and address without `autocomplete`; needs word lists in many languages, with a risk of false alarms (email and telephone fields are done in stage 50: their type is enough);
   - fields shown as invalid before the person typed anything;
   - fields filled in by the browser and marked by colour only;
   - a custom modal built from a `div`, and `autofocus` outside a dialog;

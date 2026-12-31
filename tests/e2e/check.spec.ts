@@ -114,6 +114,7 @@ test.describe('the check, through the real path', () => {
     const result = await tools.check(page, popup);
     expect(result.items).toEqual([]);
     expect(ids(result.review)).toEqual([
+      'plain-contact-autocomplete',
       'plain-password-autocomplete',
       'plain-placeholder-hint',
       'plain-placeholder-label',
@@ -124,10 +125,42 @@ test.describe('the check, through the real path', () => {
     expect(targets['plain-placeholder-hint']).toEqual(['#birth', '#code', '#birth-de']);
     expect(targets['plain-password-autocomplete']).toEqual(['#login-pass', '#off-pass']);
     expect(targets['plain-username-autocomplete']).toEqual(['#login-name', '#off-name']);
+    // An email field that only asks for an email, not a sign-in name (TASK-50).
+    expect(targets['plain-contact-autocomplete']).toEqual(['#ph-email']);
+  });
+
+  test('puts email and phone fields without autocomplete and fields that share a label into the review (TASK-50)', async ({ tools }) => {
+    const page = await tools.open('contact-labels.html');
+    const popup = await tools.popup();
+    const result = await tools.check(page, popup);
+    expect(result.items).toEqual([]);
+    // `#named-to` has two labels, which axe itself asks to look at.
+    expect(ids(result.review)).toEqual([
+      'form-field-multiple-labels',
+      'plain-contact-autocomplete',
+      'plain-placeholder-label',
+      'plain-shared-label',
+    ]);
+    const targets = Object.fromEntries(result.review.map((item) => [item.id, item.targets]));
+    expect(targets['plain-contact-autocomplete']).toEqual(['#mail-none', '#tel-off', '#mail-on', '#tel-empty']);
+    expect(targets['plain-shared-label']).toEqual(['#range-to', '#number', '#age', '#unit']);
+    expect(targets['plain-placeholder-label']).toEqual(['#date-to']);
+    // Chrome really gives these fields no name.
+    for (const id of ['#range-to', '#number', '#age']) {
+      await expect(page.locator(id), id).toHaveAccessibleName('');
+    }
+    await expect(page.locator('#range-from')).toHaveAccessibleName('Price range');
   });
 
   test('finds no placeholder or autocomplete item on the other pages', async ({ tools }) => {
-    const formRules = ['plain-placeholder-label', 'plain-placeholder-hint', 'plain-password-autocomplete', 'plain-username-autocomplete'];
+    const formRules = [
+      'plain-placeholder-label',
+      'plain-placeholder-hint',
+      'plain-password-autocomplete',
+      'plain-username-autocomplete',
+      'plain-contact-autocomplete',
+      'plain-shared-label',
+    ];
     for (const name of ['basic.html', 'clean.html', 'review.html', 'aaa.html', 'mismatch.html', 'shadow.html', 'caret.html', 'button-names.html']) {
       const page = await tools.open(name);
       const popup = await tools.popup();

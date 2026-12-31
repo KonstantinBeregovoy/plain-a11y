@@ -937,6 +937,24 @@ export const dictionary: readonly DictionaryEntry[] = [
       'Ask developers to mark the field before the password as the user name, also when people sign in with their email.',
     role: 'code',
   },
+  // TASK-50: email and telephone fields, and fields that share one label.
+  {
+    id: 'plain-contact-autocomplete',
+    title: 'Email or phone field does not say what it asks for',
+    whoIsAffected:
+      'People with memory, attention or movement difficulties: the browser may not fill in the field, so they have to type it themselves.',
+    howToFix:
+      'If the field asks for the person’s own email or phone number, ask developers to mark it so that the browser can fill it in. A field for someone else’s details needs no change.',
+    role: 'code',
+  },
+  {
+    id: 'plain-shared-label',
+    title: 'Field shares a label and has no name of its own',
+    whoIsAffected:
+      'People who use a screen reader or voice control: the label belongs only to another control inside it, so this field has no name for them.',
+    howToFix: 'Ask developers to give each field a label of its own.',
+    role: 'code',
+  },
   // TASK-34: the focus indicator, read from the page's style sheets.
   {
     id: 'plain-focus-outline-removed',

@@ -17,7 +17,7 @@ function idsOf(group: string): string[] {
 describe('the rules for the website (TASK-47)', () => {
   it('has every rule of the dictionary once, with its texts and its role, and the version', () => {
     expect(version).toBe('1.2.3');
-    expect(rules).toHaveLength(112);
+    expect(rules).toHaveLength(114);
     expect(
       rules.map(({ id, title, whoIsAffected, howToFix, role }) => ({ id, title, whoIsAffected, howToFix, role })),
     ).toEqual(dictionary);
@@ -26,14 +26,14 @@ describe('the rules for the website (TASK-47)', () => {
   it('puts every rule in the part of the result where the extension shows it', () => {
     expect(idsOf('aaa')).toEqual([...AAA_BLOCK_RULE_IDS].sort());
     const ownReview = [...OWN_RULE_IDS, FOCUS_LOSS_RULE_ID].filter((id) => !AAA_BLOCK_RULE_IDS.includes(id));
-    expect(ownReview).toHaveLength(16);
+    expect(ownReview).toHaveLength(18);
     expect(idsOf('review')).toEqual([...ownReview, ...REVIEW_ONLY_RULES, ...AXE_REVIEW_RULE_IDS].sort());
     expect(idsOf('issue')).toHaveLength(80);
   });
 
   it('marks our own checks, and only them', () => {
     const own = rules.filter((rule) => rule.own).map((rule) => rule.id);
-    expect(own).toHaveLength(18);
+    expect(own).toHaveLength(20);
     expect(own.every((id) => id.startsWith('plain-'))).toBe(true);
     expect(rules.filter((rule) => !rule.own && rule.id.startsWith('plain-'))).toEqual([]);
   });

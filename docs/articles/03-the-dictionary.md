@@ -1,5 +1,5 @@
 ---
-title: '102 accessibility rules in plain language, and the tests behind them'
+title: '114 accessibility rules in plain language, and the tests behind them'
 description: 'How the plain-language dictionary of Plain A11y is written: who is affected, how to fix it, which role, and the tests that fail when it falls behind axe-core.'
 date: 2026-11-07
 kind: article
@@ -26,7 +26,7 @@ I did not write the list from memory. axe-core can tell you its rules (`axe.getR
 
 The last part came with a test that matters more than the others: **the set of ids in the dictionary must equal the set of rules axe runs by default, plus the few we turn on ourselves** (`target-size` and three AAA rules, and now my own checks too). The test fails on a missing rule and on an extra one.
 
-The numbers today: axe-core 4.14.1 has 105 rules, 90 of them on by default. Five are deprecated and off. Six experimental rules are off and written down in the roadmap to be re-checked once a month. Versions 0.2.2 and 0.2.3 also added eight checks of my own, added to axe as extra rules: three for the text cursor, one for buttons and links named only by the title inside their icon, two for placeholders and two for sign-in fields. They only ever ask for a manual review. So the dictionary has 90 + 1 + 3 + 8 = 102 entries.
+The numbers today: axe-core 4.14.1 has 105 rules, 90 of them on by default. Five are deprecated and off. Six experimental rules are off and written down in the roadmap to be re-checked once a month. Versions 0.2.2 and 0.2.3 also added eight checks of my own, added to axe as extra rules: three for the text cursor, one for buttons and links named only by the title inside their icon, two for placeholders and two for sign-in fields. Later versions added twelve more, up to 0.2.9. All of them ask for a manual review, except the two for endless motion, which give an AAA recommendation. So the dictionary has 90 + 1 + 3 + 20 = 114 entries.
 
 ## The version is pinned, and why
 

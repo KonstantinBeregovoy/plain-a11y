@@ -54932,6 +54932,143 @@
 	function hasUsernamePurpose(field) {
 		return autocompleteWords(field).includes("username");
 	}
+	/** Input types that say by themselves that the field asks for contact details (TASK-50). */
+	var CONTACT_INPUT_TYPES = /* @__PURE__ */ new Set(["email", "tel"]);
+	/**
+	* An email or telephone field a person can type into. The sign-in name before a password is left
+	* out: `plain-username-autocomplete` asks for `username` there, so one field gives one item.
+	*/
+	function isContactField(node) {
+		if (!(node instanceof HTMLInputElement) || node.disabled || node.readOnly) return false;
+		return CONTACT_INPUT_TYPES.has(node.type) && !isSignInName(node);
+	}
+	/**
+	* Whether a field says what the browser may fill in: any word of `autocomplete` other than `on`
+	* and `off`. A word that does not exist is axe's `autocomplete-valid` to report.
+	*/
+	function hasContactPurpose(field) {
+		return autocompleteWords(field).some((word) => word !== "on" && word !== "off");
+	}
+	// src/content/placeholder.ts
+	/**
+	* Helpers for the own checks of placeholders (TASK-32). axe accepts a placeholder as the name
+	* of a field, but the placeholder disappears as soon as the person types, so a field named only
+	* by it, or a format given only in it, needs a look.
+	*/
+	/** Input types where a placeholder is shown. Search fields are left out on purpose. */
+	var PLACEHOLDER_INPUT_TYPES = /* @__PURE__ */ new Set([
+		"text",
+		"email",
+		"url",
+		"tel",
+		"password",
+		"number"
+	]);
+	function attr$2(element, name) {
+		return (element.getAttribute(name) ?? "").trim();
+	}
+	/** Hidden by an attribute or by its own style. */
+	function isHidden$1(element) {
+		if (attr$2(element, "aria-hidden") === "true" || element.hasAttribute("hidden")) return true;
+		const view = element.ownerDocument.defaultView;
+		if (view === null) return false;
+		const style = view.getComputedStyle(element);
+		return style.display === "none" || style.visibility === "hidden";
+	}
+	/** The text of the elements that an id list attribute (`aria-labelledby`, `aria-describedby`) points to. */
+	function referencedText(element, name, skipHidden) {
+		const doc = element.ownerDocument;
+		return attr$2(element, name).split(/\s+/).filter(Boolean).map((id) => doc.getElementById(id)).filter((target) => target !== null && !(skipHidden && isHidden$1(target))).map((target) => (target.textContent ?? "").trim()).join(" ").trim();
+	}
+	function isSearchField(field) {
+		return attr$2(field, "role") === "searchbox" || field.closest("search, [role=\"search\"]") !== null;
+	}
+	/**
+	* A text field with a non-empty placeholder: an input of a text-like type (or with no type)
+	* or a text area, enabled, and not a search field.
+	*/
+	function isPlaceholderField(node) {
+		let enabled;
+		if (node instanceof HTMLInputElement) enabled = PLACEHOLDER_INPUT_TYPES.has(node.type) && !node.disabled;
+		else if (node instanceof HTMLTextAreaElement) enabled = !node.disabled;
+		else return false;
+		return enabled && attr$2(node, "placeholder") !== "" && !isSearchField(node);
+	}
+	/**
+	* The name of a field from anything other than its placeholder: the text of its labels,
+	* `aria-label`, `aria-labelledby`, `title`. Empty when the placeholder is the only name.
+	*/
+	function ownName(field) {
+		const parts = [
+			attr$2(field, "aria-label"),
+			referencedText(field, "aria-labelledby", false),
+			attr$2(field, "title")
+		];
+		if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) for (const label of Array.from(field.labels ?? [])) parts.push((label.textContent ?? "").trim());
+		return parts.filter(Boolean).join(" ");
+	}
+	/** Two or more parts like “DD”, “MM”, “YYYY” joined by `/`, `.`, `-` or `:`, in any alphabet. */
+	function hasMask(text) {
+		return text.replace(/\s*([/.:-])\s*/gu, "$1").split(/\s+/u).some((word) => {
+			const parts = word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").split(/[/.:-]/u);
+			return parts.length >= 2 && parts.every((part) => /^(\p{L})\1*$/u.test(part)) && parts.some((part) => part.length >= 2);
+		});
+	}
+	/**
+	* Whether a text looks like a format or a rule, read by its shape and not by its words, so that
+	* it works in any language: a digit (“At least 8 characters”, “12/05/1990”), a mask (“DD/MM/YYYY”,
+	* “hh:mm”), or a run of filler characters (“___”, “###”, “XXXX”). A rule written only in words
+	* is missed; a number that is not a rule (“Address line 2”) asks for a review that was not needed.
+	*/
+	function looksLikeHint(text) {
+		if (/\p{Nd}/u.test(text)) return true;
+		if (/_{2,}|#{2,}|X{3,}|x{3,}/u.test(text)) return true;
+		return hasMask(text);
+	}
+	/** Whether the format is also given outside the placeholder: in a linked visible hint, or in the label. */
+	function hintGivenElsewhere(field) {
+		if (referencedText(field, "aria-describedby", true) !== "") return true;
+		return looksLikeHint(ownName(field));
+	}
+	// src/content/sharedLabel.ts
+	/**
+	* Helpers for the own check of a label around several controls (TASK-50). A `<label>` names only
+	* one control: the one in its `for`, or else the first one inside it. axe accepts the label
+	* around a field as its name even when the label belongs to another control, so a second field
+	* in the same label can have no name while axe says nothing.
+	*/
+	/** Controls a label can name. A hidden input is not one of them. */
+	var LABELABLE_SELECTOR = "button, input:not([type=\"hidden\" i]), meter, output, progress, select, textarea";
+	/** Inputs that are buttons: their name comes from their own value or picture. */
+	var BUTTON_TYPES = /* @__PURE__ */ new Set([
+		"button",
+		"image",
+		"reset",
+		"submit",
+		"hidden"
+	]);
+	function isFormField(node) {
+		if (node instanceof HTMLInputElement) return !BUTTON_TYPES.has(node.type) && !node.disabled;
+		return (node instanceof HTMLSelectElement || node instanceof HTMLTextAreaElement) && !node.disabled;
+	}
+	/**
+	* A field inside a `<label>` that holds more than one control and belongs to another one of them.
+	* A field named only by its placeholder is left to `plain-placeholder-label`, so one field gives
+	* one item.
+	*/
+	function isSharedLabelField(node) {
+		if (!isFormField(node)) return false;
+		const label = node.closest("label");
+		if (label === null || label.control === node) return false;
+		if (label.querySelectorAll(LABELABLE_SELECTOR).length < 2) return false;
+		return !(isPlaceholderField(node) && ownName(node) === "");
+	}
+	/** Whether the field has a name anyway: another label, `aria-label`, `aria-labelledby` or `title`. */
+	function hasNameOfItsOwn(field) {
+		if (ownName(field) !== "") return true;
+		if (!(field instanceof HTMLSelectElement)) return false;
+		return Array.from(field.labels).some((label) => (label.textContent ?? "").trim() !== "");
+	}
 	// src/content/iconName.ts
 	/**
 	* Helpers for the own check of buttons and links named only by the title inside an SVG icon
@@ -54941,12 +55078,12 @@
 	*/
 	/** Elements the check looks at: buttons and links. */
 	var CONTROL_SELECTOR = "button, [role=\"button\"], a[href], [role=\"link\"]";
-	function attr$2(element, name) {
+	function attr$1(element, name) {
 		return (element.getAttribute(name) ?? "").trim();
 	}
 	/** Hidden from screen readers by an attribute, or not rendered because of its style. */
-	function isHidden$1(element) {
-		if (attr$2(element, "aria-hidden") === "true" || element.hasAttribute("hidden")) return true;
+	function isHidden(element) {
+		if (attr$1(element, "aria-hidden") === "true" || element.hasAttribute("hidden")) return true;
 		const view = element.ownerDocument.defaultView;
 		if (view === null) return false;
 		const style = view.getComputedStyle(element);
@@ -54955,14 +55092,14 @@
 	/** Hidden by itself or by an ancestor up to (and with) the control. */
 	function isHiddenInside(element, control) {
 		for (let current = element; current !== null; current = current.parentElement) {
-			if (isHidden$1(current)) return true;
+			if (isHidden(current)) return true;
 			if (current === control) return false;
 		}
 		return false;
 	}
 	/** The text of the elements an `aria-labelledby` points to. */
 	function labelledByText(element) {
-		const ids = attr$2(element, "aria-labelledby").split(/\s+/).filter(Boolean);
+		const ids = attr$1(element, "aria-labelledby").split(/\s+/).filter(Boolean);
 		const doc = element.ownerDocument;
 		return ids.map((id) => (doc.getElementById(id)?.textContent ?? "").trim()).join(" ").trim();
 	}
@@ -54978,7 +55115,7 @@
 	* `aria-label`, no `aria-labelledby`, not hidden, and a non-empty title as a direct child.
 	*/
 	function titledSvgs(control) {
-		return Array.from(control.querySelectorAll("svg")).filter((svg) => attr$2(svg, "role") === "" && attr$2(svg, "aria-label") === "" && attr$2(svg, "aria-labelledby") === "" && titleText(svg) !== "" && !isHiddenInside(svg, control));
+		return Array.from(control.querySelectorAll("svg")).filter((svg) => attr$1(svg, "role") === "" && attr$1(svg, "aria-label") === "" && attr$1(svg, "aria-labelledby") === "" && titleText(svg) !== "" && !isHiddenInside(svg, control));
 	}
 	/**
 	* Whether the content of an element gives a name, leaving out SVGs that only have a title.
@@ -54988,22 +55125,22 @@
 	function contentHasName(element) {
 		for (const child of Array.from(element.childNodes)) {
 			if (child.nodeType === 3 && (child.textContent ?? "").trim() !== "") return true;
-			if (!(child instanceof Element) || isHidden$1(child)) continue;
-			if (attr$2(child, "aria-label") !== "" || labelledByText(child) !== "") {
-				if (!isSvg(child) || attr$2(child, "role") !== "") return true;
+			if (!(child instanceof Element) || isHidden(child)) continue;
+			if (attr$1(child, "aria-label") !== "" || labelledByText(child) !== "") {
+				if (!isSvg(child) || attr$1(child, "role") !== "") return true;
 				continue;
 			}
 			if (isSvg(child)) continue;
-			if (child.localName === "img" && attr$2(child, "alt") !== "") return true;
+			if (child.localName === "img" && attr$1(child, "alt") !== "") return true;
 			if (contentHasName(child)) return true;
 		}
 		return false;
 	}
 	/** Whether the control has a name from anything other than the title inside an SVG icon. */
 	function hasOtherName(control) {
-		if (attr$2(control, "aria-label") !== "") return true;
+		if (attr$1(control, "aria-label") !== "") return true;
 		if (labelledByText(control) !== "") return true;
-		if (attr$2(control, "title") !== "") return true;
+		if (attr$1(control, "title") !== "") return true;
 		if (control instanceof HTMLButtonElement) {
 			for (const label of Array.from(control.labels)) if ((label.textContent ?? "").trim() !== "") return true;
 		}
@@ -55194,87 +55331,6 @@
 		}
 		return unknown ? void 0 : false;
 	}
-	// src/content/placeholder.ts
-	/**
-	* Helpers for the own checks of placeholders (TASK-32). axe accepts a placeholder as the name
-	* of a field, but the placeholder disappears as soon as the person types, so a field named only
-	* by it, or a format given only in it, needs a look.
-	*/
-	/** Input types where a placeholder is shown. Search fields are left out on purpose. */
-	var PLACEHOLDER_INPUT_TYPES = /* @__PURE__ */ new Set([
-		"text",
-		"email",
-		"url",
-		"tel",
-		"password",
-		"number"
-	]);
-	function attr$1(element, name) {
-		return (element.getAttribute(name) ?? "").trim();
-	}
-	/** Hidden by an attribute or by its own style. */
-	function isHidden(element) {
-		if (attr$1(element, "aria-hidden") === "true" || element.hasAttribute("hidden")) return true;
-		const view = element.ownerDocument.defaultView;
-		if (view === null) return false;
-		const style = view.getComputedStyle(element);
-		return style.display === "none" || style.visibility === "hidden";
-	}
-	/** The text of the elements that an id list attribute (`aria-labelledby`, `aria-describedby`) points to. */
-	function referencedText(element, name, skipHidden) {
-		const doc = element.ownerDocument;
-		return attr$1(element, name).split(/\s+/).filter(Boolean).map((id) => doc.getElementById(id)).filter((target) => target !== null && !(skipHidden && isHidden(target))).map((target) => (target.textContent ?? "").trim()).join(" ").trim();
-	}
-	function isSearchField(field) {
-		return attr$1(field, "role") === "searchbox" || field.closest("search, [role=\"search\"]") !== null;
-	}
-	/**
-	* A text field with a non-empty placeholder: an input of a text-like type (or with no type)
-	* or a text area, enabled, and not a search field.
-	*/
-	function isPlaceholderField(node) {
-		let enabled;
-		if (node instanceof HTMLInputElement) enabled = PLACEHOLDER_INPUT_TYPES.has(node.type) && !node.disabled;
-		else if (node instanceof HTMLTextAreaElement) enabled = !node.disabled;
-		else return false;
-		return enabled && attr$1(node, "placeholder") !== "" && !isSearchField(node);
-	}
-	/**
-	* The name of a field from anything other than its placeholder: the text of its labels,
-	* `aria-label`, `aria-labelledby`, `title`. Empty when the placeholder is the only name.
-	*/
-	function ownName(field) {
-		const parts = [
-			attr$1(field, "aria-label"),
-			referencedText(field, "aria-labelledby", false),
-			attr$1(field, "title")
-		];
-		if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) for (const label of Array.from(field.labels ?? [])) parts.push((label.textContent ?? "").trim());
-		return parts.filter(Boolean).join(" ");
-	}
-	/** Two or more parts like “DD”, “MM”, “YYYY” joined by `/`, `.`, `-` or `:`, in any alphabet. */
-	function hasMask(text) {
-		return text.replace(/\s*([/.:-])\s*/gu, "$1").split(/\s+/u).some((word) => {
-			const parts = word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").split(/[/.:-]/u);
-			return parts.length >= 2 && parts.every((part) => /^(\p{L})\1*$/u.test(part)) && parts.some((part) => part.length >= 2);
-		});
-	}
-	/**
-	* Whether a text looks like a format or a rule, read by its shape and not by its words, so that
-	* it works in any language: a digit (“At least 8 characters”, “12/05/1990”), a mask (“DD/MM/YYYY”,
-	* “hh:mm”), or a run of filler characters (“___”, “###”, “XXXX”). A rule written only in words
-	* is missed; a number that is not a rule (“Address line 2”) asks for a review that was not needed.
-	*/
-	function looksLikeHint(text) {
-		if (/\p{Nd}/u.test(text)) return true;
-		if (/_{2,}|#{2,}|X{3,}|x{3,}/u.test(text)) return true;
-		return hasMask(text);
-	}
-	/** Whether the format is also given outside the placeholder: in a linked visible hint, or in the label. */
-	function hintGivenElsewhere(field) {
-		if (referencedText(field, "aria-describedby", true) !== "") return true;
-		return looksLikeHint(ownName(field));
-	}
 	// src/content/errorLink.ts
 	/**
 	* Helpers for the own check of error texts (TASK-40). A field marked invalid should have a
@@ -55321,7 +55377,7 @@
 	/** Hidden by itself or by any element around it, also across the host of a shadow root. */
 	function isHiddenInTree(element) {
 		for (let current = element; current !== null;) {
-			if (isHidden(current)) return true;
+			if (isHidden$1(current)) return true;
 			const parent = current.parentElement;
 			if (parent !== null) current = parent;
 			else {
@@ -55521,6 +55577,28 @@
 				messages: {
 					pass: "The sign-in name field has autocomplete username",
 					fail: "The field before the password has no autocomplete username"
+				}
+			}
+		},
+		{
+			id: "plain-contact-purpose",
+			evaluate: (node) => hasContactPurpose(node),
+			metadata: {
+				impact: "serious",
+				messages: {
+					pass: "The email or telephone field has an autocomplete word",
+					fail: "The email or telephone field has no autocomplete word"
+				}
+			}
+		},
+		{
+			id: "plain-shared-label-name",
+			evaluate: (node) => hasNameOfItsOwn(node),
+			metadata: {
+				impact: "serious",
+				messages: {
+					pass: "The field has a name besides the label it shares",
+					fail: "The label around the field belongs to another control, and the field has no other name"
 				}
 			}
 		},
@@ -55907,6 +55985,40 @@
 					description: "Finds form fields whose edge is drawn only with styles that forced colors remove",
 					help: "The edge of a form field should stay visible in forced colors",
 					helpUrl: FORCED_COLORS
+				}
+			},
+			{
+				id: "plain-contact-autocomplete",
+				selector: "input",
+				matches: isContactField,
+				reviewOnFail: true,
+				tags: [
+					"plain-a11y",
+					"wcag21aa",
+					"wcag135"
+				],
+				all: ["plain-contact-purpose"],
+				metadata: {
+					description: "Finds email and telephone fields without an autocomplete word",
+					help: "An email or telephone field should tell the browser what it asks for",
+					helpUrl: `${UNDERSTANDING}identify-input-purpose.html`
+				}
+			},
+			{
+				id: "plain-shared-label",
+				selector: "input, select, textarea",
+				matches: isSharedLabelField,
+				reviewOnFail: true,
+				tags: [
+					"plain-a11y",
+					"wcag2a",
+					"wcag412"
+				],
+				all: ["plain-shared-label-name"],
+				metadata: {
+					description: "Finds fields inside a label that belongs to another control, with no other name",
+					help: "Each field should have a label of its own",
+					helpUrl: `${UNDERSTANDING}name-role-value.html`
 				}
 			}
 		]
@@ -56849,6 +56961,20 @@
 			title: "Sign-in name field does not tell password managers what it is",
 			whoIsAffected: "People who rely on a password manager: it may not fill in the user name or save it together with the password.",
 			howToFix: "Ask developers to mark the field before the password as the user name, also when people sign in with their email.",
+			role: "code"
+		},
+		{
+			id: "plain-contact-autocomplete",
+			title: "Email or phone field does not say what it asks for",
+			whoIsAffected: "People with memory, attention or movement difficulties: the browser may not fill in the field, so they have to type it themselves.",
+			howToFix: "If the field asks for the person’s own email or phone number, ask developers to mark it so that the browser can fill it in. A field for someone else’s details needs no change.",
+			role: "code"
+		},
+		{
+			id: "plain-shared-label",
+			title: "Field shares a label and has no name of its own",
+			whoIsAffected: "People who use a screen reader or voice control: the label belongs only to another control inside it, so this field has no name for them.",
+			howToFix: "Ask developers to give each field a label of its own.",
 			role: "code"
 		},
 		{
